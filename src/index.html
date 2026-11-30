@@ -1388,20 +1388,52 @@ const Sky = (() => {
         _R(x, a0 - 30 * u, top - 4 * u, a1 - a0 + 60 * u, 7 * u, m); _R(x, a0 - 30 * u, by - 22 * u, a1 - a0 + 60 * u, 6 * u, m);
         [a0, a1].forEach(p => _R(x, p - 10 * u, top, 20 * u, by - top, "#6b665e"));
         x.lineWidth = 1 * u; for(let p = a0 + 20 * u; p < a1 - 10 * u; p += 14 * u){ const k = (p - a0) / (a1 - a0), y = by - 4 * k * (1 - k) * (by - top + 45 * u); if(y > top) _L(x, p, top + 3 * u, p, y, m, 1.2 * u); } } },
-    { id: "pt-viseu", cc: "PT", name: "Sé e Igreja da Misericórdia", city: "Viseu", lat: 40.6566, lon: -7.9125, ground: "plaza", bg: "hills",
-      draw(x, W, by, u, lit){ const g = ST.gran, cx = W * .4;
-        _R(x, cx - 70 * u, by - 120 * u, 140 * u, 120 * u, g); _shade(x, cx - 70 * u, by - 120 * u, 140 * u, 120 * u);
-        [cx - 95 * u, cx + 50 * u].forEach(a => { _R(x, a, by - 190 * u, 45 * u, 190 * u, g); _shade(x, a, by - 190 * u, 45 * u, 190 * u, .3); _crenel(x, a - 2 * u, by - 190 * u, 49 * u, 4, 9 * u, g);
-          _W(lit, x, a + 16 * u, by - 160 * u, 13 * u, 22 * u, "rgba(40,40,45,.65)"); });
-        _P(x, [[cx - 50 * u, by - 120 * u], [cx, by - 150 * u], [cx + 50 * u, by - 120 * u]], g);
-        _C(x, cx, by - 95 * u, 12 * u, "rgba(40,40,45,.55)"); lit.push([cx - 8 * u, by - 103 * u, 16 * u, 16 * u]);
-        _R(x, cx - 14 * u, by - 46 * u, 28 * u, 46 * u, "rgba(40,35,30,.7)");
-        const mx2 = W * .8, w = ST.white;
-        _R(x, mx2 - 60 * u, by - 110 * u, 120 * u, 110 * u, w); _shade(x, mx2 - 60 * u, by - 110 * u, 120 * u, 110 * u, .18);
-        [mx2 - 72 * u, mx2 + 44 * u].forEach(a => { _R(x, a, by - 160 * u, 28 * u, 160 * u, w); _R(x, a - 2 * u, by - 160 * u, 32 * u, 5 * u, g); _D(x, a + 14 * u, by - 160 * u, 13 * u, 18 * u, g); _R(x, a + 13 * u, by - 186 * u, 2 * u, 9 * u, g); });
-        _P(x, [[mx2 - 44 * u, by - 110 * u], [mx2, by - 140 * u], [mx2 + 44 * u, by - 110 * u]], w); _R(x, mx2 - 46 * u, by - 112 * u, 92 * u, 4 * u, g);
-        for(let k = 0; k < 3; k++) _W(lit, x, mx2 - 34 * u + k * 28 * u, by - 85 * u, 12 * u, 24 * u, "rgba(60,55,50,.55)");
-        _R(x, mx2 - 12 * u, by - 42 * u, 24 * u, 42 * u, "rgba(60,45,35,.75)"); _R(x, mx2 - 60 * u, by - 4 * u, 120 * u, 4 * u, g); } },
+    { id: "pt-viseu", cc: "PT", name: "Sé de Viseu", city: "Viseu", lat: 40.6566, lon: -7.9125, ground: "plaza", bg: "hills",
+      draw(x, W, by, u, lit){ const g = ST.gran, w = "#eee9df", wd = "#cfc7b8", dk = "rgba(45,40,35,.72)", cx = W * .4;
+        /* à esquerda: Paço dos Três Escalões (Museu Grão Vasco), granito */
+        const L0 = cx - 260 * u, L1 = cx - 78 * u;
+        _P(x, [[L0, by - 116 * u], [L0 + 8 * u, by - 126 * u], [L1, by - 126 * u], [L1, by - 116 * u]], "#8e887c");
+        _R(x, L0, by - 116 * u, L1 - L0, 116 * u, g); _shade(x, L0, by - 116 * u, L1 - L0, 116 * u, .28);
+        _P(x, [[L0 + 2 * u, by - 124 * u], [L0 + 7 * u, by - 152 * u], [L0 + 12 * u, by - 124 * u]], g);
+        for(let a = L0 + 20 * u; a < L1 - 18 * u; a += 30 * u){ _W(lit, x, a, by - 98 * u, 11 * u, 16 * u, "rgba(45,42,40,.6)"); _W(lit, x, a, by - 60 * u, 11 * u, 22 * u, "rgba(45,42,40,.6)"); }
+        _R(x, L1 - 70 * u, by - 34 * u, 14 * u, 34 * u, "rgba(110,40,30,.8)"); _R(x, L1 - 74 * u, by - 82 * u, 22 * u, 16 * u, w);
+        /* à direita: claustro (piso branco sobre granito) e galeria de colunas */
+        const R0 = cx + 75 * u, R1 = cx + 225 * u;
+        _R(x, R0, by - 112 * u, R1 - R0, 44 * u, w); _R(x, R0 - 2 * u, by - 116 * u, R1 - R0 + 4 * u, 5 * u, "#9a6a54");
+        _R(x, R0, by - 68 * u, R1 - R0, 68 * u, g); _shade(x, R0, by - 112 * u, R1 - R0, 112 * u, .18);
+        for(let a = R0 + 12 * u; a < R1 - 14 * u; a += 30 * u){ _W(lit, x, a, by - 102 * u, 12 * u, 22 * u, "rgba(120,60,40,.75)"); _P(x, [[a - 3 * u, by - 104 * u], [a + 6 * u, by - 110 * u], [a + 15 * u, by - 104 * u]], wd); }
+        _R(x, R0 + 66 * u, by - 34 * u, 16 * u, 34 * u, "rgba(40,50,45,.75)");
+        _R(x, R1, by - 108 * u, 110 * u, 108 * u, g); _R(x, R1, by - 108 * u, 110 * u, 44 * u, "rgba(40,36,32,.55)"); _R(x, R1 - 2 * u, by - 112 * u, 114 * u, 5 * u, "#9a6a54");
+        for(let a = R1 + 4 * u; a < R1 + 108 * u; a += 15 * u) _R(x, a, by - 107 * u, 4 * u, 43 * u, w);
+        /* torres sineiras de granito com balaustrada e lanternim */
+        [cx - 77 * u, cx + 33 * u].forEach((a, i) => {
+          _R(x, a, by - 200 * u, 44 * u, 200 * u, g); _shade(x, a, by - 200 * u, 44 * u, 200 * u, .3);
+          for(let y = by - 190 * u; y < by; y += 14 * u) _R(x, a, y, 44 * u, 1 * u, "rgba(0,0,0,.06)");
+          [a + 9 * u, a + 25 * u].forEach(b => { _R(x, b, by - 186 * u, 10 * u, 16 * u, dk); _D(x, b + 5 * u, by - 186 * u, 5 * u, 5 * u, dk); });
+          _R(x, a + 18 * u, by - 118 * u, 8 * u, 16 * u, "rgba(45,40,35,.5)");
+          _R(x, a - 3 * u, by - 205 * u, 50 * u, 6 * u, w); for(let k = 0; k < 6; k++) _R(x, a - 2 * u + k * 9.4 * u, by - 213 * u, 3 * u, 8 * u, w); _R(x, a - 3 * u, by - 215 * u, 50 * u, 3 * u, w);
+          [a - 2 * u, a + 42 * u].forEach(b => { _R(x, b, by - 226 * u, 4 * u, 11 * u, w); _C(x, b + 2 * u, by - 228 * u, 2.2 * u, w); });
+          _R(x, a + 13 * u, by - 232 * u, 18 * u, 17 * u, w); _D(x, a + 22 * u, by - 232 * u, 10 * u, 12 * u, g); _C(x, a + 22 * u, by - 246 * u, 3 * u, g); _R(x, a + 21 * u, by - 258 * u, 2 * u, 10 * u, ST.iron);
+          if(i) { _C(x, a + 22 * u, by - 224 * u, 4 * u, "#3a3e46"); _C(x, a + 22 * u, by - 224 * u, 3 * u, w); } });
+        /* fachada maneirista em calcário branco, com nichos e santos */
+        _R(x, cx - 33 * u, by - 150 * u, 66 * u, 150 * u, w); _shade(x, cx - 33 * u, by - 150 * u, 66 * u, 150 * u, .14);
+        [by - 58 * u, by - 108 * u, by - 152 * u].forEach(y => _R(x, cx - 36 * u, y, 72 * u, 4 * u, wd));
+        [cx - 31 * u, cx - 13 * u, cx + 10 * u, cx + 28 * u].forEach(a => _R(x, a, by - 150 * u, 3 * u, 150 * u, wd));
+        _R(x, cx - 22 * u, by - 174 * u, 44 * u, 22 * u, w); _P(x, [[cx - 27 * u, by - 174 * u], [cx, by - 192 * u], [cx + 27 * u, by - 174 * u]], w);
+        _P(x, [[cx - 20 * u, by - 176 * u], [cx, by - 188 * u], [cx + 20 * u, by - 176 * u]], wd);
+        [cx - 26 * u, cx + 24 * u].forEach(a => { _R(x, a, by - 166 * u, 2 * u, 10 * u, wd); _C(x, a + 1 * u, by - 168 * u, 2 * u, w); });
+        _R(x, cx - 1.3 * u, by - 208 * u, 2.6 * u, 17 * u, g); _R(x, cx - 6 * u, by - 203 * u, 12 * u, 2.6 * u, g);
+        const niche = (px, py) => { _R(x, px - 4 * u, py, 8 * u, 14 * u, "rgba(70,62,52,.32)"); _D(x, px, py, 4 * u, 4 * u, "rgba(70,62,52,.32)"); _C(x, px, py + 3 * u, 1.8 * u, "#d9d2c4"); _R(x, px - 1.6 * u, py + 5 * u, 3.2 * u, 8 * u, "#d9d2c4"); };
+        niche(cx - 22 * u, by - 50 * u); niche(cx + 21 * u, by - 50 * u); niche(cx - 22 * u, by - 100 * u); niche(cx + 21 * u, by - 100 * u); niche(cx, by - 100 * u); niche(cx, by - 170 * u);
+        _W(lit, x, cx - 4 * u, by - 134 * u, 8 * u, 12 * u, "rgba(50,45,40,.55)"); _C(x, cx, by - 118 * u, 3 * u, "rgba(50,45,40,.45)");
+        _R(x, cx - 11 * u, by - 34 * u, 22 * u, 34 * u, dk); _D(x, cx, by - 34 * u, 11 * u, 11 * u, dk);
+        for(let k = 0; k < 4; k++) _R(x, cx - 10 * u, by - 30 * u + k * 8 * u, 20 * u, 1 * u, "rgba(120,110,95,.5)");
+        for(let i = 0; i < 4; i++) _R(x, cx - 64 * u + i * 6 * u, by - 3 * u * (i + 1), 128 * u - 12 * u * i, 3 * u, i % 2 ? "#bcb6a9" : "#b0aa9d");
+        /* pelourinho com cruz sobre degraus redondos */
+        const px = cx + 135 * u;
+        for(let i = 0; i < 4; i++){ x.fillStyle = i % 2 ? "#bcb6a9" : "#aaa497"; x.beginPath(); x.ellipse(px, by - 2 * u - i * 3 * u, (30 - 6 * i) * u, (6 - i) * u, 0, 0, 7); x.fill(); }
+        _R(x, px - 5 * u, by - 34 * u, 10 * u, 22 * u, "#9a9488"); _R(x, px - 2.5 * u, by - 150 * u, 5 * u, 118 * u, "#8f8a80"); _shade(x, px - 2.5 * u, by - 150 * u, 5 * u, 118 * u, .3);
+        _R(x, px - 5 * u, by - 154 * u, 10 * u, 5 * u, "#8f8a80"); _R(x, px - 1.2 * u, by - 176 * u, 2.4 * u, 22 * u, "#7d786f"); _R(x, px - 7 * u, by - 168 * u, 14 * u, 2.4 * u, "#7d786f"); } },
     { id: "pt-pena", cc: "PT", name: "Palácio da Pena", city: "Sintra", lat: 38.7876, lon: -9.3906, ground: "grass", bg: "forest",
       draw(x, W, by, u, lit){ const hb = by - 70 * u, cx = W * .62;
         _P(x, [[cx - 170 * u, by], [cx - 90 * u, hb + 10 * u], [cx + 80 * u, hb], [cx + 170 * u, by]], "#3f5a34");
