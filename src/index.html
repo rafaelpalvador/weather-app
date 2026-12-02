@@ -2766,7 +2766,7 @@ const Sky = (() => {
     if(!P) return null; const sv = { W, H, DPR, P, cw: cv.width, ch: cv.height }; let url = null; rh = rh || h; y0 = y0 || 0;
     try{ W = w; H = rh; DPR = 2; cv.width = w * 2; cv.height = rh * 2; ctx.setTransform(2, 0, 0, 2, 0, 0); P = Object.assign({}, sv.P, over || {}, { off: false });
       build(); const tn = performance.now(); last = tn - 16; draw(tn);
-      const out = document.createElement("canvas"); out.width = w * 2; out.height = h * 2; out.getContext("2d").drawImage(cv, 0, Math.round(y0 * 2), w * 2, h * 2, 0, 0, w * 2, h * 2); url = out.toDataURL("image/jpeg", q || .84); }
+      const out = document.createElement("canvas"); out.width = w * 2; out.height = h * 2; out.getContext("2d").drawImage(cv, 0, Math.round(y0 * 2), w * 2, h * 2, 0, 0, w * 2, h * 2); url = out.toDataURL("image/jpeg", q || .95); }
     catch(e){ console.warn("snapshot", e); }
     W = sv.W; H = sv.H; DPR = sv.DPR; P = sv.P; cv.width = sv.cw; cv.height = sv.ch; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); build(); draw(performance.now()); return url; }
   return {
@@ -2925,7 +2925,7 @@ const pkey = p => `${(+p.lat).toFixed(2)},${(+p.lon).toFixed(2)}`;
 const WSCN_KINDS = [["clear", 5, 0], ["partly", 45, 0], ["cloudy", 92, 0], ["rain", 95, 2.5], ["storm", 96, 6], ["snow", 92, 1.5], ["fog", 80, 0]];
 function widgetScene(){ const p = widgetPlace() || state.place || {}; if(cfg.scene !== "monument") return { scene: cfg.scene, monument: null };
   const id = cfg.monument && cfg.monument !== "auto" ? cfg.monument : Sky.pick(p.lat, p.lon, p.cc); return id ? { scene: "monument", monument: id } : { scene: "lake", monument: null }; }
-function widgetScenesKey(){ const w = widgetScene(); return JSON.stringify([3, w.scene, w.monument, isXmas(), cfg.person, new Date().getMonth()]); }
+function widgetScenesKey(){ const w = widgetScene(); return JSON.stringify([4, w.scene, w.monument, isXmas(), cfg.person, new Date().getMonth()]); }
 function makeWidgetScenes(force){
   if(!TAURI || WMODE || !IS_ANDROID || !state.data || cfg.anim === "off" || makeWidgetScenes.busy) return;
   const key = widgetScenesKey(), old = store.get("ceu.wscn") || {};
@@ -3773,12 +3773,12 @@ $("#setBody").addEventListener("pointermove", e => { if(!GL.drag || e.target.id 
 $("#setBody").addEventListener("pointerup", () => { GL.drag = null; });
 $("#setBody").addEventListener("input", e => { if(e.target.id !== "glW" && e.target.id !== "glH") return; const r = { ...glRect(GL.type) }; if(e.target.id === "glW"){ r.w = e.target.value / 100; r.x = Math.min(r.x, 1 - r.w); } else { r.h = e.target.value / 100; r.y = Math.min(r.y, 1 - r.h); } glSet(r); });
 /* recorte desfocado: desfoque forte, mais saturação e brilho, véu branco leve — como o vidro do sistema */
-function glassMake(type, im){ const r = glRect(type), W = im.width, H = im.height, sx = r.x * W, sy = r.y * H, sw = r.w * W, sh = r.h * H, ow = 720, oh = Math.round(ow * sh / sw), k = ow / sw;
+function glassMake(type, im){ const r = glRect(type), W = im.width, H = im.height, sx = r.x * W, sy = r.y * H, sw = r.w * W, sh = r.h * H, ow = 1080, oh = Math.round(ow * sh / sw), k = ow / sw;
   const c = document.createElement("canvas"); c.width = ow; c.height = oh; const x = c.getContext("2d"), pad = 60;
   x.filter = "blur(30px) saturate(1.3) brightness(1.04)"; x.drawImage(im, sx - pad / k, sy - pad / k, sw + 2 * pad / k, sh + 2 * pad / k, -pad, -pad, ow + 2 * pad, oh + 2 * pad); x.filter = "none";
   const g = x.createLinearGradient(0, 0, 0, oh); g.addColorStop(0, "rgba(255,255,255,.11)"); g.addColorStop(1, "rgba(255,255,255,.05)"); x.fillStyle = g; x.fillRect(0, 0, ow, oh);
   const rg = x.createRadialGradient(ow * .1, 0, 0, ow * .1, 0, ow * .7); rg.addColorStop(0, "rgba(255,255,255,.14)"); rg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = rg; x.fillRect(0, 0, ow, oh);
-  return c.toDataURL("image/jpeg", .9); }
+  return c.toDataURL("image/jpeg", .95); }
 async function glassApply(){ glassImg(async im => { const types = GL_TYPES.map(t => t[0]).filter(t => (cfg.glass || {})[t] || t === GL.type); let n = 0;
   for(const t of types){ const url = glassMake(t, im); if(TAURI){ try{ await TAURI.invoke("save_widget_image", { name: `ceu-glass-${t}.jpg`, b64: url }); n++; }catch(e){} } else { n++; if(window.__DEMO__){ const w = window.open(); if(w) w.document.write(`<img src="${url}" style="width:100%">`); } } }
   saveWidget(); toast(n ? "Vidro aplicado — toca no widget para atualizar" : "Não foi possível guardar"); }); }

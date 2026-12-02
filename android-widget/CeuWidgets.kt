@@ -53,10 +53,10 @@ object CeuWidgetData {
         val f = dir?.let { d -> names.map { File(d, it) }.firstOrNull { it.exists() } }
         if (f == null) null else {
             val o = BitmapFactory.Options()
-            o.inPreferredConfig = Bitmap.Config.RGB_565
+            o.inPreferredConfig = Bitmap.Config.ARGB_8888
             val b = BitmapFactory.decodeFile(f.absolutePath, o)
             /* mantém a imagem pequena para não ultrapassar o limite de memória dos widgets */
-            val maxW = if (sz == "s") 420 else 720
+            val maxW = if (sz == "s") 640 else 1100
             if (b != null && b.width > maxW) Bitmap.createScaledBitmap(b, maxW, (b.height * maxW.toFloat() / b.width).toInt(), true) else b
         }
     } catch (e: Throwable) { null }
@@ -65,9 +65,9 @@ object CeuWidgetData {
     private fun glassBitmap(ctx: Context, type: String): Bitmap? = try {
         val f = settingsFile(ctx)?.parentFile?.let { File(it, "ceu-glass-$type.jpg") }
         if (f == null || !f.exists()) null else {
-            val o = BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565
+            val o = BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.ARGB_8888
             val b = BitmapFactory.decodeFile(f.absolutePath, o)
-            if (b != null && b.width > 720) Bitmap.createScaledBitmap(b, 720, (b.height * 720f / b.width).toInt(), true) else b
+            if (b != null && b.width > 1100) Bitmap.createScaledBitmap(b, 1100, (b.height * 1100f / b.width).toInt(), true) else b
         }
     } catch (e: Throwable) { null }
 
