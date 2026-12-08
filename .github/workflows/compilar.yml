@@ -59,7 +59,16 @@ jobs:
           import glob, os, re, shutil
           G = "src-tauri/gen/android/app/src/main"
           ma = glob.glob(G + "/java/**/MainActivity.kt", recursive=True)[0]
-          pkg = re.search(r"^package\s+([\w.]+)", open(ma).read(), re.M).group(1)
+          ma_src = open(ma).read()
+          pkg = re.search(r"^package\s+([\w.]+)", ma_src, re.M).group(1)
+          if "onAppPaused" not in ma_src:
+              hook = "\n    override fun onPause() {\n        super.onPause()\n        CeuWidgetData.onAppPaused(this)\n    }\n"
+              if "{" in ma_src:
+                  idx = ma_src.rfind("}")
+                  ma_src = ma_src[:idx] + hook + ma_src[idx:]
+              else:
+                  ma_src = re.sub(r"(class\s+MainActivity\b[^\n]*)", r"\1 {" + hook + "}", ma_src, count=1)
+              open(ma, "w").write(ma_src)
           src = open("android-widget/CeuWidgets.kt").read()
           src = re.sub(r"^package\s+[\w.]+", "package " + pkg, src, count=1, flags=re.M)
           open(os.path.join(os.path.dirname(ma), "CeuWidgets.kt"), "w").write(src)
