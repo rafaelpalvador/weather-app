@@ -30,5 +30,6 @@
     <entry name="unitW" type="String"><default>kmh</default></entry>
     <entry name="unitP" type="String"><default>mm</default></entry>
     <entry name="unitPr" type="String"><default>hpa</default></entry>
+    <entry name="lang" type="String"><default>en</default></entry>
   </group>
 </kcfg>

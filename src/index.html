@@ -1185,7 +1185,7 @@ const KDEP = KDE && QP.get("lat") && +QP.get("lat") !== 0 ? { lat: +QP.get("lat"
 if(KDE) document.documentElement.classList.add("kde");
 const KO = (() => { if(!KDE) return {}; try{ return JSON.parse(QP.get("o") || "{}"); }catch(e){ return {}; } })();
 /* no widget do KDE as definições vêm do próprio widget (Configurar) */
-if(KDE){ ["sync", "anim", "scene", "monument", "xmas"].forEach(k => { if(KO[k] != null && KO[k] !== "") cfg[k] = KO[k]; }); if(KO.units) cfg.units = { ...cfg.units, ...KO.units }; }
+if(KDE){ ["sync", "anim", "scene", "monument", "xmas"].forEach(k => { if(KO[k] != null && KO[k] !== "") cfg[k] = KO[k]; }); if(KO.units) cfg.units = { ...cfg.units, ...KO.units }; const kl = QP.get("lang"); if(kl && LANGS.includes(kl)) cfg.lang = kl; }
 async function fetchJSON(url, ms = 12000){
   if(TAURI){
     const r = await TAURI.invoke("http_get", { url });
@@ -3589,7 +3589,7 @@ function saveWidget(){
   if(!TAURI || WMODE || !IS_ANDROID) return;
   const p = widgetPlace();
   if(!p) return;
-  TAURI.invoke("save_widget_data", { json: JSON.stringify({ lat: p.lat, lon: p.lon, name: p.name, source: state.source, tu: cfg.units.t, wmin: cfg.wsync, wstyle: cfg.wstyle, ts: Date.now() }) }).catch(() => {});
+  TAURI.invoke("save_widget_data", { json: JSON.stringify({ lat: p.lat, lon: p.lon, name: p.name, source: state.source, tu: cfg.units.t, wmin: cfg.wsync, wstyle: cfg.wstyle, lang: cfg.lang || "en", ts: Date.now() }) }).catch(() => {});
 }
 async function load(place, force){
   const my = ++state.req;

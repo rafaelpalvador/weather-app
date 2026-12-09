@@ -31,12 +31,14 @@ No telemóvel, adiciona o endereço do repositório no **Obtainium** para recebe
 
 ## Idioma / Language
 
-The app is in **English by default**. Change it in **Settings → Language** (first section): English, Português, Español or Deutsch. The choice is saved in `localStorage` (`ceu.cfg` → `lang`, also mirrored in `ceu.lang`) and applied on the next launch. All interface strings in `src/index.html` are translated — headings, settings, weather conditions, wind/pressure/humidity labels, air quality and pollen, IPMA warnings, model comparison, hourly/daily sections and toasts — with Portuguese kept as the Portuguese translation. The dictionary lives in `src/index.html` (`I18N`, keys are the original Portuguese strings, values are `[English, Portuguese, Spanish, German]`); `t(key)` returns the translation for the current language. Geocoding and reverse-geocoding requests also use the selected language. IPMA warning texts themselves come from the IPMA API in Portuguese and are shown as received; the native Android widgets (`android-widget/`) and the KDE plasmoid still show Portuguese labels.
+The app is in **English by default**. Change it in **Settings → Language** (first section): English, Português, Español or Deutsch. The choice is saved in `localStorage` (`ceu.cfg` → `lang`, also mirrored in `ceu.lang`) and applied on the next launch. All interface strings in `src/index.html` are translated — headings, settings, weather conditions, wind/pressure/humidity labels, air quality and pollen, IPMA warnings, model comparison, hourly/daily sections and toasts — with Portuguese kept as the Portuguese translation. The dictionary lives in `src/index.html` (`I18N`, keys are the original Portuguese strings, values are `[English, Portuguese, Spanish, German]`); `t(key)` returns the translation for the current language. Geocoding and reverse-geocoding requests also use the selected language. IPMA warning texts themselves come from the IPMA API in Portuguese and are shown as received; the native Android widgets (`android-widget/`) and the KDE plasmoid now follow the language chosen in the app (see below).
 
 ## Widgets do ecrã inicial (Android)
 `android-widget/` tem os widgets nativos (Kotlin + layouts + ícones). O workflow copia-os para o projeto Android gerado e regista-os no `AndroidManifest.xml`.
 - **Céu · Agora** (2×2), **Céu · Próximas horas** (4×2) e **Céu · Próximos dias** (4×2).
 - O app grava a localização em `ceu-widget.json`; o widget vai buscar a previsão ao Open-Meteo a cada 30 min (ou ao tocar no ícone de atualizar).
+- Os widgets não têm idioma próprio: espelham sempre o idioma escolhido no app. O app grava `lang` em `ceu-widget.json` e o widget lê-o (inglês se ainda não houver escolha guardada). Condições, "Máx./Mín.", "Sensação", "Hoje" e os dias da semana seguem esse idioma; os nomes dos widgets no seletor do Android são em inglês por serem fixos na instalação.
+- O plasmoide KDE (`kde-plasmoid/`) tem a sua própria escolha de idioma nas definições, que é passada à página do app (`?lang=`); os ecrãs de configuração usam o dicionário em `kde-plasmoid/contents/ui/i18n.js`.
 
 ## Estrutura
 ```

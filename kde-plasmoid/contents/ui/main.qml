@@ -69,6 +69,7 @@ PlasmoidItem {
             settings.showScrollBars: false
             url: !box.ready ? "about:blank" : Qt.resolvedUrl("app/index.html")
                  + "?widget=1&kde=1&style=" + root.style
+                 + "&lang=" + (root.c.lang || "en")
                  + "&lat=" + root.c.lat + "&lon=" + root.c.lon
                  + "&cc=" + encodeURIComponent(root.c.cc || "")
                  + "&name=" + encodeURIComponent(root.c.place || "")

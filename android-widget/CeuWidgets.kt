@@ -45,7 +45,9 @@ import kotlin.math.sqrt
 
 /* Widgets do ecrã inicial do Céu.
  * O app grava a localização e preferências em "ceu-widget.json" e as cenas em PNG;
- * o widget vai buscar a previsão ao Open-Meteo e guarda a última resposta para mostrar sem rede. */
+ * o widget vai buscar a previsão ao Open-Meteo e guarda a última resposta para mostrar sem rede.
+ * Idioma: o widget espelha sempre o idioma escolhido no app (cfg.lang, gravado como "lang"
+ * em ceu-widget.json); sem escolha guardada, inglês. Não há idioma próprio do widget. */
 object CeuWidgetData {
     const val ACTION_REFRESH = "app.ceu.tempo.WIDGET_REFRESH"
     private const val PREFS = "ceu_widget"
@@ -265,6 +267,55 @@ object CeuWidgetData {
         }
     }
 
+    /* ---------- idioma: espelha sempre o idioma escolhido no app ----------
+     * O app grava "lang" em ceu-widget.json (cfg.lang); sem escolha guardada, inglês.
+     * As chaves são as mesmas do dicionário I18N do app (src/index.html) e os valores
+     * [en, pt, es, de] foram copiados de lá, para o widget e o app concordarem. */
+    private val LANGS = arrayOf("en", "pt", "es", "de")
+
+    private fun widgetLang(ctx: Context): String {
+        val l = settings(ctx)?.optString("lang", "en") ?: "en"
+        return if (l in LANGS) l else "en"
+    }
+
+    private fun widgetLocale(lang: String): Locale = when (lang) {
+        "pt" -> Locale("pt", "PT")
+        "es" -> Locale("es", "ES")
+        "de" -> Locale("de", "DE")
+        else -> Locale.ENGLISH
+    }
+
+    private val TR = mapOf(
+        "Céu limpo" to arrayOf("Clear sky", "Céu limpo", "Cielo despejado", "Klarer Himmel"),
+        "Noite limpa" to arrayOf("Clear night", "Noite limpa", "Noche despejada", "Klare Nacht"),
+        "Pouco nublado" to arrayOf("Mostly clear", "Pouco nublado", "Poco nuboso", "Wenig bewölkt"),
+        "Noite pouco nublada" to arrayOf("Mostly clear night", "Noite pouco nublada", "Noche poco nubosa", "Wenig bewölkte Nacht"),
+        "Parcialmente nublado" to arrayOf("Partly cloudy", "Parcialmente nublado", "Parcialmente nublado", "Teilweise bewölkt"),
+        "Nublado" to arrayOf("Cloudy", "Nublado", "Nublado", "Bewölkt"),
+        "Nevoeiro" to arrayOf("Fog", "Nevoeiro", "Niebla", "Nebel"),
+        "Chuvisco" to arrayOf("Drizzle", "Chuvisco", "Llovizna", "Nieselregen"),
+        "Chuva fraca" to arrayOf("Light rain", "Chuva fraca", "Lluvia ligera", "Leichter Regen"),
+        "Chuva" to arrayOf("Rain", "Chuva", "Lluvia", "Regen"),
+        "Chuva forte" to arrayOf("Heavy rain", "Chuva forte", "Lluvia intensa", "Starker Regen"),
+        "Neve" to arrayOf("Snow", "Neve", "Nieve", "Schnee"),
+        "Aguaceiros" to arrayOf("Showers", "Aguaceiros", "Chubascos", "Schauer"),
+        "Aguaceiros fortes" to arrayOf("Heavy showers", "Aguaceiros fortes", "Chubascos intensos", "Starke Schauer"),
+        "Aguaceiros de neve" to arrayOf("Snow showers", "Aguaceiros de neve", "Chubascos de nieve", "Schneeschauer"),
+        "Trovoada" to arrayOf("Thunderstorm", "Trovoada", "Tormenta", "Gewitter"),
+        "Trovoada com granizo" to arrayOf("Thunderstorm with hail", "Trovoada com granizo", "Tormenta con granizo", "Gewitter mit Hagel"),
+        "Hoje" to arrayOf("Today", "Hoje", "Hoy", "Heute"),
+        "Máx." to arrayOf("Max.", "Máx.", "Máx.", "Max."),
+        "Mín." to arrayOf("Min.", "Mín.", "Mín.", "Min."),
+        "Sensação" to arrayOf("Feels like", "Sensação", "Sensación térmica", "Gefühlt"),
+        "Abre o app para definir o local" to arrayOf("Open the app to set the place", "Abre o app para definir o local", "Abre la app para definir el lugar", "Öffne die App, um den Ort festzulegen"),
+        "A obter a previsão…" to arrayOf("Getting the forecast…", "A obter a previsão…", "Obteniendo la previsión…", "Vorhersage wird abgerufen…")
+    )
+
+    private fun tr(lang: String, key: String): String {
+        val idx = LANGS.indexOf(lang).coerceAtLeast(0)
+        return TR[key]?.getOrNull(idx) ?: key
+    }
+
     /* ---------- textos e ícones ---------- */
     private fun kind(c: Int): String = when {
         c == 0 || c == 1 -> "clear"
@@ -277,23 +328,26 @@ object CeuWidgetData {
         else -> "cloudy"
     }
 
-    fun cond(c: Int, day: Boolean): String = when (c) {
-        0 -> if (day) "Céu limpo" else "Noite limpa"
-        1 -> if (day) "Pouco nublado" else "Noite pouco nublada"
-        2 -> "Parcialmente nublado"
-        3 -> "Nublado"
-        45, 48 -> "Nevoeiro"
-        51, 53, 55, 56, 57 -> "Chuvisco"
-        61 -> "Chuva fraca"
-        63 -> "Chuva"
-        65, 66, 67 -> "Chuva forte"
-        71, 73, 75, 77 -> "Neve"
-        80, 81 -> "Aguaceiros"
-        82 -> "Aguaceiros fortes"
-        85, 86 -> "Aguaceiros de neve"
-        95 -> "Trovoada"
-        96, 99 -> "Trovoada com granizo"
-        else -> "—"
+    fun cond(c: Int, day: Boolean, lang: String = "en"): String {
+        val key = when (c) {
+            0 -> if (day) "Céu limpo" else "Noite limpa"
+            1 -> if (day) "Pouco nublado" else "Noite pouco nublada"
+            2 -> "Parcialmente nublado"
+            3 -> "Nublado"
+            45, 48 -> "Nevoeiro"
+            51, 53, 55, 56, 57 -> "Chuvisco"
+            61 -> "Chuva fraca"
+            63 -> "Chuva"
+            65, 66, 67 -> "Chuva forte"
+            71, 73, 75, 77 -> "Neve"
+            80, 81 -> "Aguaceiros"
+            82 -> "Aguaceiros fortes"
+            85, 86 -> "Aguaceiros de neve"
+            95 -> "Trovoada"
+            96, 99 -> "Trovoada com granizo"
+            else -> return "—"
+        }
+        return tr(lang, key)
     }
 
     private fun isMonoIcon(c: Int, day: Boolean): Boolean = when (kind(c)) {
@@ -322,7 +376,10 @@ object CeuWidgetData {
     }
 
     private fun deg(v: Double): String = if (v.isNaN()) "–" else "${v.roundToInt()}°"
-    private val WD = arrayOf("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb")
+    /* Abreviatura do dia da semana no idioma do widget, via Locale
+     * (ex.: "Sun" / "dom" / "So"), sem abreviaturas fixas em português. */
+    private fun weekdayShort(lang: String, cal: Calendar): String =
+        SimpleDateFormat("EEE", widgetLocale(lang)).format(cal.time).trimEnd('.')
 
     private fun tzFor(j: JSONObject): TimeZone =
         if (j.has("utc_offset_seconds")) SimpleTimeZone(j.optInt("utc_offset_seconds", 0) * 1000, "LOC")
@@ -441,6 +498,7 @@ object CeuWidgetData {
 
     fun render(ctx: Context, type: String, opts: Bundle? = null): RemoteViews {
         val style = settings(ctx)?.optString("wstyle", "classic") ?: "classic"
+        val lang = widgetLang(ctx)
         val (wDp, hDp) = widgetSizeDp(ctx, opts, type)
         val v = RemoteViews(ctx.packageName, layoutFor(type))
         val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
@@ -474,7 +532,7 @@ object CeuWidgetData {
             v.setTextViewText(R.id.w_city, "Céu")
             v.setTextViewText(R.id.w_temp, "–")
             setWeatherIcon(v, R.id.w_icon, 3, true, light)
-            v.setTextViewText(R.id.w_cond, if (settings(ctx) == null) "Abre o app para definir o local" else "A obter a previsão…")
+            v.setTextViewText(R.id.w_cond, if (settings(ctx) == null) tr(lang, "Abre o app para definir o local") else tr(lang, "A obter a previsão…"))
             v.setTextViewText(R.id.w_hilo, "")
             return v
         }
@@ -510,14 +568,14 @@ object CeuWidgetData {
         v.setTextViewText(R.id.w_city, j.optString("_name", "").ifEmpty { "Céu" })
         v.setTextViewText(R.id.w_temp, deg(temp))
         setWeatherIcon(v, R.id.w_icon, code, day, light)
-        v.setTextViewText(R.id.w_cond, cond(code, day))
+        v.setTextViewText(R.id.w_cond, cond(code, day, lang))
 
-        val feelSuffix = if (!feel.isNaN() && !temp.isNaN() && abs(feel - temp) >= 2.0) " · Sens. ${deg(feel)}" else ""
+        val feelSuffix = if (!feel.isNaN() && !temp.isNaN() && abs(feel - temp) >= 2.0) " · ${tr(lang, "Sensação")} ${deg(feel)}" else ""
         val hiloTxt = when (type) {
             "clock" -> "↑${deg(hiToday)} ↓${deg(loToday)}$feelSuffix"
             "small" -> "↑${deg(hiToday)} ↓${deg(loToday)}$feelSuffix"
-            "scene" -> "Máx. ${deg(hiToday)}  Mín. ${deg(loToday)}$feelSuffix"
-            else -> "Máx. ${deg(hiToday)}  Mín. ${deg(loToday)}"
+            "scene" -> "${tr(lang, "Máx.")} ${deg(hiToday)}  ${tr(lang, "Mín.")} ${deg(loToday)}$feelSuffix"
+            else -> "${tr(lang, "Máx.")} ${deg(hiToday)}  ${tr(lang, "Mín.")} ${deg(loToday)}"
         }
         v.setTextViewText(R.id.w_hilo, hiloTxt)
 
@@ -573,14 +631,14 @@ object CeuWidgetData {
                     continue
                 }
                 val parts = dt.optString(i).split("-")
-                var label = "Hoje"
+                var label = tr(lang, "Hoje")
                 if (k > 0 && parts.size == 3) {
                     val y = parts[0].toIntOrNull()
                     val m = parts[1].toIntOrNull()
                     val dd = parts[2].toIntOrNull()
                     if (y != null && m != null && dd != null) {
                         cal.set(y, m - 1, dd)
-                        label = WD[cal.get(Calendar.DAY_OF_WEEK) - 1]
+                        label = weekdayShort(lang, cal)
                     }
                 }
                 v.setTextViewText(CELLS[k][0], label)
