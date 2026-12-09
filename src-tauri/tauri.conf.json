@@ -11,7 +11,7 @@
   "withGlobalTauri": true,
   "windows": [
    {
-    "title": "Céu — Previsão do tempo",
+    "title": "Céu — Weather forecast",
     "width": 460,
     "height": 900,
     "minWidth": 360,
@@ -34,6 +34,13 @@
    "icons/icon.ico"
   ],
   "category": "Weather",
-  "shortDescription": "Previsão do tempo pessoal"
+  "shortDescription": "Personal weather forecast",
+  "longDescription": "Personal weather forecast with hourly and daily forecasts, air quality, pollen and weather warnings.",
+  "windows": {
+   "nsis": {
+    "languages": ["English", "Portuguese", "Spanish", "German"],
+    "displayLanguageSelector": true
+   }
+  }
  }
 }

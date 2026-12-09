@@ -25,7 +25,7 @@ fn http_client() -> Result<&'static reqwest::Client, String> {
 #[tauri::command]
 async fn http_get(url: String) -> Result<HttpOut, String> {
     if !url.starts_with("https://") {
-        return Err("Só são permitidos endereços https".into());
+        return Err("Only https addresses are allowed".into());
     }
     let client = http_client()?;
     let rs = client
@@ -62,7 +62,7 @@ fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
             b'+' => 62,
             b'/' => 63,
             b'=' | b'\n' | b'\r' | b' ' => continue,
-            _ => return Err("base64 inválido".into()),
+            _ => return Err("Invalid base64".into()),
         } as u32;
         buf = (buf << 6) | v;
         bits += 6;
@@ -84,7 +84,7 @@ fn save_widget_image(app: tauri::AppHandle, name: String, b64: String) -> Result
         || name.contains("..")
         || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
     {
-        return Err("nome inválido".into());
+        return Err("Invalid name".into());
     }
     let data = b64_decode(b64.split(',').last().unwrap_or(""))?;
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -147,7 +147,7 @@ mod desk {
         Ok(())
     }
     pub fn glass(app: &AppHandle, on: bool) -> Result<(), String> {
-        let w = app.get_webview_window("widget").ok_or("sem widget")?;
+        let w = app.get_webview_window("widget").ok_or("No widget")?;
         if on {
             w.set_effects(EffectsBuilder::new().effect(Effect::Acrylic).build()).map_err(|e| e.to_string())
         } else {
@@ -233,9 +233,9 @@ pub fn run() {
                     if std::env::args().any(|a| a == "--widget") {
                         if let Some(m) = _app.get_webview_window("main") { let _ = m.hide(); }
                     }
-                    let show_w = MenuItem::with_id(_app, "widget", "Mostrar widget", true, None::<&str>)?;
-                    let open_m = MenuItem::with_id(_app, "open", "Abrir o Céu", true, None::<&str>)?;
-                    let quit = MenuItem::with_id(_app, "quit", "Sair", true, None::<&str>)?;
+                    let show_w = MenuItem::with_id(_app, "widget", "Show widget", true, None::<&str>)?;
+                    let open_m = MenuItem::with_id(_app, "open", "Open Céu", true, None::<&str>)?;
+                    let quit = MenuItem::with_id(_app, "quit", "Quit", true, None::<&str>)?;
                     let menu = Menu::with_items(_app, &[&show_w, &open_m, &quit])?;
                     let mut tray = TrayIconBuilder::new().menu(&menu).tooltip("Céu").on_menu_event(|app, ev| match ev.id.as_ref() {
                         "widget" => { let _ = desk::show(app); }
@@ -251,5 +251,5 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![http_get, save_widget_data, save_widget_image, show_desktop_widget, hide_desktop_widget, set_widget_glass, set_widget_size, open_main_window])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o app");
+        .expect("failed to start the app");
 }

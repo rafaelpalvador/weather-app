@@ -3,6 +3,62 @@
 # Uso: atualizar-ceu            (só descarrega se houver versão nova)
 #      atualizar-ceu --forcar   (descarrega sempre)
 set -u
+
+# Idioma das mensagens: segue o idioma do sistema (LANG), com inglês por
+# omissão. Pode forçar-se com CEU_LANG=en|pt|es|de (ex.: CEU_LANG=pt ./atualizar-ceu).
+CEU_LANG="${CEU_LANG:-${LANG:-en}}"
+CEU_LANG="${CEU_LANG%%.*}"; CEU_LANG="${CEU_LANG%%_*}"
+case "$CEU_LANG" in pt|es|de) : ;; *) CEU_LANG="en" ;; esac
+case "$CEU_LANG" in
+  pt)
+    L_LATEST='mais recente'
+    L_UPTODATE='✓ O Céu já está na versão mais recente (%s).'
+    L_DOWNLOAD='↓ A descarregar o Céu %s…'
+    L_RETRY='  ligação interrompida, a continuar (tentativa %s)…'
+    L_DL_FAIL='✗ Não foi possível descarregar o Céu.'
+    L_UPDATED='✓ Céu atualizado para %s.'
+    L_SHORTCUT='✓ Atalho "Céu" no menu de aplicações.'
+    L_KDE_UPD='✓ Widget do KDE atualizado (reinicia o Plasma ou termina a sessão para o ver: plasmashell --replace & disown).'
+    L_KDE_INST='✓ Widget do KDE instalado (procura "Céu" em Adicionar widgets).'
+    L_GENERIC='Previsão do tempo'
+    ;;
+  es)
+    L_LATEST='más reciente'
+    L_UPTODATE='✓ Céu ya está en la versión más reciente (%s).'
+    L_DOWNLOAD='↓ Descargando Céu %s…'
+    L_RETRY='  conexión interrumpida, reintentando (intento %s)…'
+    L_DL_FAIL='✗ No se pudo descargar Céu.'
+    L_UPDATED='✓ Céu actualizado a %s.'
+    L_SHORTCUT='✓ Acceso directo "Céu" en el menú de aplicaciones.'
+    L_KDE_UPD='✓ Widget de KDE actualizado (reinicia Plasma o cierra la sesión para verlo: plasmashell --replace & disown).'
+    L_KDE_INST='✓ Widget de KDE instalado (busca "Céu" en Añadir widgets).'
+    L_GENERIC='Previsión del tiempo'
+    ;;
+  de)
+    L_LATEST='neueste'
+    L_UPTODATE='✓ Céu ist bereits auf dem neuesten Stand (%s).'
+    L_DOWNLOAD='↓ Céu %s wird heruntergeladen…'
+    L_RETRY='  Verbindung unterbrochen, neuer Versuch (Versuch %s)…'
+    L_DL_FAIL='✗ Céu konnte nicht heruntergeladen werden.'
+    L_UPDATED='✓ Céu aktualisiert auf %s.'
+    L_SHORTCUT='✓ Verknüpfung "Céu" im Anwendungsmenü.'
+    L_KDE_UPD='✓ KDE-Widget aktualisiert (starte Plasma neu oder melde dich ab und wieder an, um es zu sehen: plasmashell --replace & disown).'
+    L_KDE_INST='✓ KDE-Widget installiert (suche "Céu" unter Widgets hinzufügen).'
+    L_GENERIC='Wettervorhersage'
+    ;;
+  *)
+    L_LATEST='latest'
+    L_UPTODATE='✓ Céu is already on the latest version (%s).'
+    L_DOWNLOAD='↓ Downloading Céu %s…'
+    L_RETRY='  connection interrupted, resuming (attempt %s)…'
+    L_DL_FAIL='✗ Could not download Céu.'
+    L_UPDATED='✓ Céu updated to %s.'
+    L_SHORTCUT='✓ "Céu" shortcut in the applications menu.'
+    L_KDE_UPD='✓ KDE widget updated (restart Plasma or log out and back in to see it: plasmashell --replace & disown).'
+    L_KDE_INST='✓ KDE widget installed (look for "Céu" in Add Widgets).'
+    L_GENERIC='Weather forecast'
+    ;;
+esac
 REPO="rafaelpalvador/weather-app"
 BASE="https://github.com/$REPO/releases/latest/download"
 RAW="https://raw.githubusercontent.com/$REPO/main"
@@ -17,7 +73,7 @@ baixar() { # baixar URL DESTINO — tenta várias vezes e continua de onde parou
   rm -f "$tmp"
   for n in 1 2 3 4 5 6 7 8; do
     if curl -fL --connect-timeout 15 -C - -o "$tmp" "$1"; then mv -f "$tmp" "$2"; return 0; fi
-    echo "  ligação interrompida, a continuar (tentativa $((n+1)))…"; sleep 2
+    printf "$L_RETRY\n" "$((n+1))"; sleep 2
   done
   rm -f "$tmp"; return 1
 }
@@ -26,15 +82,15 @@ TAG=$(curl -sfL "https://api.github.com/repos/$REPO/releases/latest" | grep -m1 
 ATUAL=$(cat "$DIR/.ceu-versao" 2>/dev/null)
 
 if [ -n "$TAG" ] && [ "$TAG" = "$ATUAL" ] && [ -x "$APP" ] && [ "${1:-}" != "--forcar" ]; then
-  echo "✓ O Céu já está na versão mais recente ($TAG)."
+  printf "$L_UPTODATE\n" "$TAG"
 else
-  echo "↓ A descarregar o Céu ${TAG:-mais recente}…"
-  if ! baixar "$BASE/Ceu-Linux.AppImage" "$APP.novo"; then echo "✗ Não foi possível descarregar o Céu."; exit 1; fi
+  printf "$L_DOWNLOAD\n" "${TAG:-$L_LATEST}"
+  if ! baixar "$BASE/Ceu-Linux.AppImage" "$APP.novo"; then printf '%s\n' "$L_DL_FAIL"; exit 1; fi
   pkill -f "$APP" 2>/dev/null
   find "$DIR" -maxdepth 1 -iname 'Ceu-Linux_*.AppImage' -delete 2>/dev/null   # cópias antigas do AppImageLauncher
   mv -f "$APP.novo" "$APP" && chmod +x "$APP"
   [ -n "$TAG" ] && echo "$TAG" > "$DIR/.ceu-versao"
-  echo "✓ Céu atualizado para ${TAG:-a versão mais recente}."
+  printf "$L_UPDATED\n" "${TAG:-$L_LATEST}"
 fi
 
 # atalho no menu de aplicações
@@ -44,25 +100,25 @@ cat > "$APPS/ceu.desktop" <<DESK
 [Desktop Entry]
 Type=Application
 Name=Céu
-GenericName=Previsão do tempo
-Comment=Previsão do tempo
+GenericName=$L_GENERIC
+Comment=$L_GENERIC
 Exec=$APP
 Icon=$ICON
 Terminal=false
 Categories=Utility;
-Keywords=tempo;meteorologia;clima;weather;ceu;
+Keywords=tempo;meteorologia;clima;weather;ceu;previsão;forecast;pronóstico;vorhersage;
 X-AppImage-Integrate=false
 DESK
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
-echo "✓ Atalho \"Céu\" no menu de aplicações."
+printf '%s\n' "$L_SHORTCUT"
 
 # widget do KDE Plasma
 if command -v kpackagetool6 >/dev/null; then
   if baixar "$BASE/Ceu-KDE.plasmoid" "/tmp/Ceu-KDE.plasmoid"; then
     if [ -d "$HOME/.local/share/plasma/plasmoids/pt.ceu.tempo" ]; then
-      kpackagetool6 -t Plasma/Applet -u /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && echo "✓ Widget do KDE atualizado (reinicia o Plasma ou termina a sessão para o ver: plasmashell --replace & disown)."
+      kpackagetool6 -t Plasma/Applet -u /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && printf '%s\n' "$L_KDE_UPD"
     else
-      kpackagetool6 -t Plasma/Applet -i /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && echo "✓ Widget do KDE instalado (procura \"Céu\" em Adicionar widgets)."
+      kpackagetool6 -t Plasma/Applet -i /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && printf '%s\n' "$L_KDE_INST"
     fi
     rm -f /tmp/Ceu-KDE.plasmoid
   fi
