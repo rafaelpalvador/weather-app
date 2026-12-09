@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -475,20 +475,20 @@ footer{font-size:11px;color:var(--faint);text-align:center;line-height:1.6;margi
   <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="nb"/>
   <feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="sky" aria-hidden="true"></canvas><div class="shade"></div>
-<div id="dw"><div class="dw-in"><div class="dw-top"><b id="dwCity">Céu</b><span id="dwUpd"></span></div><div class="dw-mid"><span id="dwIco" class="dw-ico"></span><div id="dwTemp" class="dw-t">–</div><div class="dw-c"><div id="dwCond">A carregar…</div><div id="dwHilo"></div></div></div><div id="dwHours" class="dw-h"></div><div id="dwDays" class="dw-d"></div></div></div>
+<div id="dw"><div class="dw-in"><div class="dw-top"><b id="dwCity">Céu</b><span id="dwUpd"></span></div><div class="dw-mid"><span id="dwIco" class="dw-ico"></span><div id="dwTemp" class="dw-t">–</div><div class="dw-c"><div id="dwCond">Loading…</div><div id="dwHilo"></div></div></div><div id="dwHours" class="dw-h"></div><div id="dwDays" class="dw-d"></div></div></div>
 <div id="dwMenu" hidden></div>
 
 <div class="ptr" id="ptr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
 
 <div class="wrap">
   <header class="top">
-    <button class="ib" id="cityBtn" aria-label="Cidades"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h12M4 12h9M4 18h12M18 12h4M20 10v4"/></svg></button>
+    <button class="ib" id="cityBtn" aria-label="Cities"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h12M4 12h9M4 18h12M18 12h4M20 10v4"/></svg></button>
     <div class="ttl" id="ttl">
-      <div class="city"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="cityName">A localizar…</span></div>
+      <div class="city"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="cityName">Locating…</span></div>
       <div class="dots" id="dots"></div>
-      <div class="sub loading" id="sub"><span id="subTxt">A obter a tua localização…</span></div>
+      <div class="sub loading" id="sub"><span id="subTxt">Getting your location…</span></div>
     </div>
-    <button class="ib" id="setBtn" aria-label="Mais opções"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg></button>
+    <button class="ib" id="setBtn" aria-label="More options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg></button>
   </header>
 
   <main id="app">
@@ -504,9 +504,9 @@ footer{font-size:11px;color:var(--faint);text-align:center;line-height:1.6;margi
     <section class="blk" id="nowcast" hidden></section>
     <section class="blk" id="daily"><div class="sk" style="height:260px"></div></section>
     <section class="cards" id="details" hidden></section>
-    <nav id="bbar"><button class="bb-b" id="bbMap" aria-label="Mapa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg></button>
+    <nav id="bbar"><button class="bb-b" id="bbMap" aria-label="Map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg></button>
       <div class="bb-dots" id="bbDots"></div>
-      <button class="bb-b" id="bbList" aria-label="Lista de locais"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
+      <button class="bb-b" id="bbList" aria-label="List of places"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
     <footer>Open-Meteo (CC BY 4.0) · ECMWF · DWD · NOAA · Météo-France · IPMA · BigDataCloud / OpenStreetMap</footer>
   </main>
 </div>
@@ -515,8 +515,8 @@ footer{font-size:11px;color:var(--faint);text-align:center;line-height:1.6;margi
   <div class="bd" data-close></div>
   <div class="pn">
     <div class="grab"></div>
-    <h3>Locais</h3>
-    <input class="inp" id="q" type="search" placeholder="Adicionar cidade (ex.: Joinville)" autocomplete="off" enterkeyhint="search">
+    <h3>Places</h3>
+    <input class="inp" id="q" type="search" placeholder="Add a city (e.g. Lisbon)" autocomplete="off" enterkeyhint="search">
     <div class="list" id="results"></div>
   </div>
 </div>
@@ -525,7 +525,7 @@ footer{font-size:11px;color:var(--faint);text-align:center;line-height:1.6;margi
   <div class="bd" data-close></div>
   <div class="pn">
     <div class="grab"></div>
-    <h3>Definições</h3>
+    <h3>Settings</h3>
     <div id="setBody"></div>
   </div>
 </div>
@@ -539,17 +539,628 @@ const $ = s => document.querySelector(s);
 const isNum = v => typeof v === "number" && isFinite(v);
 const R = v => isNum(v) ? Math.round(v) : "–";
 /* definições guardadas */
-const CFG0 = { units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, design: "classic", wstyle: "classic", hidden: [], hiAcc: false, wplace: "gps", showGps: true };
+const CFG0 = { lang: "en", units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, design: "classic", wstyle: "classic", hidden: [], hiAcc: false, wplace: "gps", showGps: true };
 const cfg = (() => { const c = store0("ceu.cfg") || {}; return { ...CFG0, ...c, units: { ...CFG0.units, ...(c.units || {}) } }; })();
 function store0(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
 if(cfg.scene === "land") cfg.scene = cfg.style === "burton" ? "gothic" : "lake";
 if(!cfg.monv){ cfg.scene = "monument"; cfg.monument = "auto"; cfg.monv = 1; try{ localStorage.setItem("ceu.cfg", JSON.stringify(cfg)); }catch(e){} }
 function saveCfg(){ try{ localStorage.setItem("ceu.cfg", JSON.stringify(cfg)); }catch(e){} }
+
+/* ---------- i18n: English is the default language ---------- */
+/* Dictionary keys are the original Portuguese strings; values are
+   [English, Portuguese, Spanish, German]. t(k) falls back to k. */
+const LANGS = ["en", "pt", "es", "de"];
+const LOCALES = { en: "en-GB", pt: "pt-PT", es: "es-ES", de: "de-DE" };
+const LANG_NAMES = { en: "English", pt: "Português", es: "Español", de: "Deutsch" };
+const I18N = {
+"Automático": ["Automatic", "Automático", "Automático", "Automatisch"],
+"Automático (recomendado)": ["Automatic (recommended)", "Automático (recomendado)", "Automático (recomendado)", "Automatisch (empfohlen)"],
+"O Open-Meteo combina os modelos de maior resolução para o teu local (ex.: AROME, ICON) com os modelos globais. Inclui chuva a cada 15 min.": ["Open-Meteo combines the highest-resolution models for your location (e.g. AROME, ICON) with the global models. Includes rain every 15 min.", "O Open-Meteo combina os modelos de maior resolução para o teu local (ex.: AROME, ICON) com os modelos globais. Inclui chuva a cada 15 min.", "Open-Meteo combina los modelos de mayor resolución para tu ubicación (p. ej., AROME, ICON) con los modelos globales. Incluye lluvia cada 15 min.", "Open-Meteo kombiniert die höchstauflösenden Modelle für deinen Standort (z. B. AROME, ICON) mit den globalen Modellen. Inklusive Regen alle 15 Min."],
+"ECMWF IFS 9 km": ["ECMWF IFS 9 km", "ECMWF IFS 9 km", "ECMWF IFS 9 km", "ECMWF IFS 9 km"],
+"O modelo global europeu, considerado o mais fiável a médio prazo (3–10 dias). Menos detalhe local nas primeiras horas.": ["The European global model, considered the most reliable in the medium term (3–10 days). Less local detail in the first hours.", "O modelo global europeu, considerado o mais fiável a médio prazo (3–10 dias). Menos detalhe local nas primeiras horas.", "El modelo global europeo, considerado el más fiable a medio plazo (3–10 días). Menos detalle local en las primeras horas.", "Das europäische globale Modell, das mittelfristig (3–10 Tage) als zuverlässigstes gilt. Weniger lokale Details in den ersten Stunden."],
+"A carregar…": ["Loading…", "A carregar…", "Cargando…", "Wird geladen…"],
+"A localizar…": ["Locating…", "A localizar…", "Localizando…", "Standort wird ermittelt…"],
+"A obter a tua localização…": ["Getting your location…", "A obter a tua localização…", "Obteniendo tu ubicación…", "Dein Standort wird ermittelt…"],
+"A atualizar…": ["Updating…", "A atualizar…", "Actualizando…", "Wird aktualisiert…"],
+"A sincronizar…": ["Syncing…", "A sincronizar…", "Sincronizando…", "Wird synchronisiert…"],
+"Sem ligação — a mostrar os últimos dados": ["No connection — showing the latest data", "Sem ligação — a mostrar os últimos dados", "Sin conexión: se muestran los últimos datos", "Keine Verbindung – letzte Daten werden angezeigt"],
+"Não foi possível obter a previsão": ["Could not get the forecast", "Não foi possível obter a previsão", "No se pudo obtener la previsión", "Vorhersage konnte nicht abgerufen werden"],
+"Permissão de localização negada — a usar localização aproximada": ["Location permission denied — using an approximate location", "Permissão de localização negada — a usar localização aproximada", "Permiso de ubicación denegado: se usa una ubicación aproximada", "Standortberechtigung verweigert – ungefähre Position wird verwendet"],
+"ECMWF indisponível — a usar o modo automático": ["ECMWF unavailable — using automatic mode", "ECMWF indisponível — a usar o modo automático", "ECMWF no disponible: se usa el modo automático", "ECMWF nicht verfügbar – automatischer Modus wird verwendet"],
+"Cidades": ["Cities", "Cidades", "Ciudades", "Städte"],
+"Mais opções": ["More options", "Mais opções", "Más opciones", "Mehr Optionen"],
+"Mapa": ["Map", "Mapa", "Mapa", "Karte"],
+"Lista de locais": ["List of places", "Lista de locais", "Lista de lugares", "Ortsliste"],
+"Locais": ["Places", "Locais", "Lugares", "Orte"],
+"Definições": ["Settings", "Definições", "Ajustes", "Einstellungen"],
+"Idioma": ["Language", "Idioma", "Idioma", "Sprache"],
+"Escolhe o idioma do app": ["Choose the app language", "Escolhe o idioma do app", "Elige el idioma de la app", "Sprache der App wählen"],
+"Adicionar cidade (ex.: Joinville)": ["Add a city (e.g. Lisbon)", "Adicionar cidade (ex.: Joinville)", "Añadir una ciudad (p. ej., Madrid)", "Stadt hinzufügen (z. B. Berlin)"],
+"Sem resultados.": ["No results.", "Sem resultados.", "Sin resultados.", "Keine Ergebnisse."],
+"Minha localização": ["My location", "Minha localização", "Mi ubicación", "Mein Standort"],
+"A minha localização": ["My location", "A minha localização", "Mi ubicación", "Mein Standort"],
+"Procura uma cidade acima para a adicionar. Depois desliza para os lados no ecrã principal para mudar de local.": ["Search for a city above to add it. Then swipe sideways on the main screen to change place.", "Procura uma cidade acima para a adicionar. Depois desliza para os lados no ecrã principal para mudar de local.", "Busca una ciudad arriba para añadirla. Después desliza hacia los lados en la pantalla principal para cambiar de lugar.", "Suche oben nach einer Stadt, um sie hinzuzufügen. Wische dann auf dem Hauptbildschirm zur Seite, um den Ort zu wechseln."],
+"Pesquisa indisponível": ["Search unavailable", "Pesquisa indisponível", "Búsqueda no disponible", "Suche nicht verfügbar"],
+"Subir": ["Move up", "Subir", "Subir", "Nach oben"],
+"Remover": ["Remove", "Remover", "Eliminar", "Entfernen"],
+"Local atual": ["Current location", "Local atual", "Ubicación actual", "Aktueller Standort"],
+"Localização atual": ["Current location", "Localização atual", "Ubicación actual", "Aktueller Standort"],
+"Adicionar": ["Add", "Adicionar", "Añadir", "Hinzufügen"],
+"Atividades": ["Activities", "Atividades", "Actividades", "Aktivitäten"],
+"Lua": ["Moon", "Lua", "Luna", "Mond"],
+"Local aproximado": ["Approximate location", "Local aproximado", "Ubicación aproximada", "Ungefährer Standort"],
+"localização aproximada": ["approximate location", "localização aproximada", "ubicación aproximada", "ungefährer Standort"],
+"sem GPS": ["no GPS", "sem GPS", "sin GPS", "kein GPS"],
+"sem IP": ["no IP", "sem IP", "sin IP", "keine IP"],
+"Lisboa": ["Lisbon", "Lisboa", "Lisboa", "Lissabon"],
+"Céu limpo": ["Clear sky", "Céu limpo", "Cielo despejado", "Klarer Himmel"],
+"Pouco nublado": ["Mostly clear", "Pouco nublado", "Poco nuboso", "Wenig bewölkt"],
+"Parcialmente nublado": ["Partly cloudy", "Parcialmente nublado", "Parcialmente nublado", "Teilweise bewölkt"],
+"Nublado": ["Cloudy", "Nublado", "Nublado", "Bewölkt"],
+"Nevoeiro": ["Fog", "Nevoeiro", "Niebla", "Nebel"],
+"Nevoeiro com geada": ["Fog with frost", "Nevoeiro com geada", "Niebla con helada", "Nebel mit Frost"],
+"Chuvisco fraco": ["Light drizzle", "Chuvisco fraco", "Llovizna ligera", "Leichter Nieselregen"],
+"Chuvisco": ["Drizzle", "Chuvisco", "Llovizna", "Nieselregen"],
+"Chuvisco forte": ["Heavy drizzle", "Chuvisco forte", "Llovizna intensa", "Starker Nieselregen"],
+"Chuvisco gelado": ["Freezing drizzle", "Chuvisco gelado", "Llovizna helada", "Gefrierender Nieselregen"],
+"Chuvisco gelado forte": ["Heavy freezing drizzle", "Chuvisco gelado forte", "Llovizna helada intensa", "Starker gefrierender Nieselregen"],
+"Chuva fraca": ["Light rain", "Chuva fraca", "Lluvia ligera", "Leichter Regen"],
+"Chuva": ["Rain", "Chuva", "Lluvia", "Regen"],
+"Chuva forte": ["Heavy rain", "Chuva forte", "Lluvia intensa", "Starker Regen"],
+"Chuva gelada": ["Freezing rain", "Chuva gelada", "Lluvia helada", "Gefrierender Regen"],
+"Chuva gelada forte": ["Heavy freezing rain", "Chuva gelada forte", "Lluvia helada intensa", "Starker gefrierender Regen"],
+"Neve fraca": ["Light snow", "Neve fraca", "Nieve ligera", "Leichter Schnee"],
+"Neve": ["Snow", "Neve", "Nieve", "Schnee"],
+"Neve forte": ["Heavy snow", "Neve forte", "Nieve intensa", "Starker Schnee"],
+"Grãos de neve": ["Snow grains", "Grãos de neve", "Gránulos de nieve", "Schneegriesel"],
+"Aguaceiros fracos": ["Light showers", "Aguaceiros fracos", "Chubascos ligeros", "Leichte Schauer"],
+"Aguaceiros": ["Showers", "Aguaceiros", "Chubascos", "Schauer"],
+"Aguaceiros fortes": ["Heavy showers", "Aguaceiros fortes", "Chubascos intensos", "Starke Schauer"],
+"Aguaceiros de neve": ["Snow showers", "Aguaceiros de neve", "Chubascos de nieve", "Schneeschauer"],
+"Aguaceiros de neve fortes": ["Heavy snow showers", "Aguaceiros de neve fortes", "Chubascos de nieve intensos", "Starke Schneeschauer"],
+"Trovoada": ["Thunderstorm", "Trovoada", "Tormenta", "Gewitter"],
+"Trovoada com granizo": ["Thunderstorm with hail", "Trovoada com granizo", "Tormenta con granizo", "Gewitter mit Hagel"],
+"Trovoada com granizo forte": ["Heavy thunderstorm with hail", "Trovoada com granizo forte", "Tormenta fuerte con granizo", "Schweres Gewitter mit Hagel"],
+"Noite limpa": ["Clear night", "Noite limpa", "Noche despejada", "Klare Nacht"],
+"Noite pouco nublada": ["Mostly clear night", "Noite pouco nublada", "Noche poco nubosa", "Wenig bewölkte Nacht"],
+"Dom": ["Sun", "Dom", "dom", "So"],
+"Seg": ["Mon", "Seg", "lun", "Mo"],
+"Ter": ["Tue", "Ter", "mar", "Di"],
+"Qua": ["Wed", "Qua", "mié", "Mi"],
+"Qui": ["Thu", "Qui", "jue", "Do"],
+"Sex": ["Fri", "Sex", "vie", "Fr"],
+"Sáb": ["Sat", "Sáb", "sáb", "Sa"],
+"Domingo": ["Sunday", "Domingo", "Domingo", "Sonntag"],
+"Segunda": ["Monday", "Segunda", "Lunes", "Montag"],
+"Terça": ["Tuesday", "Terça", "Martes", "Dienstag"],
+"Quarta": ["Wednesday", "Quarta", "Miércoles", "Mittwoch"],
+"Quinta": ["Thursday", "Quinta", "Jueves", "Donnerstag"],
+"Sexta": ["Friday", "Sexta", "Viernes", "Freitag"],
+"Sábado": ["Saturday", "Sábado", "Sábado", "Samstag"],
+"jan": ["Jan", "jan", "ene", "Jan"],
+"fev": ["Feb", "fev", "feb", "Feb"],
+"mar": ["Mar", "mar", "mar", "Mär"],
+"abr": ["Apr", "abr", "abr", "Apr"],
+"mai": ["May", "mai", "may", "Mai"],
+"jun": ["Jun", "jun", "jun", "Jun"],
+"jul": ["Jul", "jul", "jul", "Jul"],
+"ago": ["Aug", "ago", "ago", "Aug"],
+"set": ["Sep", "set", "sep", "Sep"],
+"out": ["Oct", "out", "oct", "Okt"],
+"nov": ["Nov", "nov", "nov", "Nov"],
+"dez": ["Dec", "dez", "dic", "Dez"],
+"Hoje": ["Today", "Hoje", "Hoy", "Heute"],
+"Agora": ["Now", "Agora", "Ahora", "Jetzt"],
+"agora": ["now", "agora", "ahora", "jetzt"],
+"nunca": ["never", "nunca", "nunca", "nie"],
+"Calma": ["Calm", "Calma", "Calma", "Windstille"],
+"Aragem": ["Light air", "Aragem", "Ventolina", "Leiser Zug"],
+"Vento fraco": ["Light breeze", "Vento fraco", "Brisa ligera", "Schwache Brise"],
+"Vento bonançoso": ["Gentle breeze", "Vento bonançoso", "Brisa suave", "Mäßige Brise"],
+"Vento moderado": ["Moderate breeze", "Vento moderado", "Brisa moderada", "Frische Brise"],
+"Vento fresco": ["Fresh breeze", "Vento fresco", "Brisa fresca", "Starker Wind"],
+"Vento muito fresco": ["Strong breeze", "Vento muito fresco", "Brisa fuerte", "Steifer Wind"],
+"Vento forte": ["Near gale", "Vento forte", "Viento fuerte", "Stürmischer Wind"],
+"Vento muito forte": ["Gale", "Vento muito forte", "Viento muy fuerte", "Sturm"],
+"Temporal": ["Strong gale", "Temporal", "Temporal", "Schwerer Sturm"],
+"Temporal desfeito": ["Storm", "Temporal desfeito", "Temporal fuerte", "Orkanartiger Sturm"],
+"Tempestade": ["Violent storm", "Tempestade", "Tempestad", "Orkan"],
+"Furacão": ["Hurricane", "Furacão", "Huracán", "Hurrikan"],
+"Baixo": ["Low", "Baixo", "Bajo", "Niedrig"],
+"Moderado": ["Moderate", "Moderado", "Moderado", "Mäßig"],
+"Elevado": ["High", "Elevado", "Alto", "Hoch"],
+"Muito elevado": ["Very high", "Muito elevado", "Muy alto", "Sehr hoch"],
+"Extremo": ["Extreme", "Extremo", "Extremo", "Extrem"],
+"Boa": ["Good", "Boa", "Buena", "Gut"],
+"Razoável": ["Fair", "Razoável", "Aceptable", "Mäßig"],
+"Moderada": ["Moderate", "Moderada", "Moderada", "Mäßig"],
+"Má": ["Poor", "Má", "Mala", "Schlecht"],
+"Muito má": ["Very poor", "Muito má", "Muy mala", "Sehr schlecht"],
+"Extremamente má": ["Extremely poor", "Extremamente má", "Extremadamente mala", "Extrem schlecht"],
+"Excelente": ["Excellent", "Excelente", "Excelente", "Exzellent"],
+"Muito boa": ["Very good", "Muito boa", "Muy buena", "Sehr gut"],
+"Fraca": ["Poor", "Fraca", "Débil", "Schwach"],
+"Muito fraca (nevoeiro)": ["Very poor (fog)", "Muito fraca (nevoeiro)", "Muy débil (niebla)", "Sehr schwach (Nebel)"],
+"Nenhum": ["None", "Nenhum", "Ninguno", "Kein"],
+"Sem proteção necessária.": ["No protection needed.", "Sem proteção necessária.", "No se necesita protección.", "Kein Schutz nötig."],
+"Óculos de sol e protetor a meio do dia.": ["Sunglasses and sunscreen at midday.", "Óculos de sol e protetor a meio do dia.", "Gafas de sol y protector al mediodía.", "Sonnenbrille und Sonnenschutz mittags."],
+"Protetor solar e chapéu; evita o sol das 12h às 16h.": ["Sunscreen and a hat; avoid the sun from 12pm to 4pm.", "Protetor solar e chapéu; evita o sol das 12h às 16h.", "Protector solar y sombrero; evita el sol de 12:00 a 16:00.", "Sonnenschutz und Hut; meide die Sonne von 12 bis 16 Uhr."],
+"Evita o sol a meio do dia; proteção máxima.": ["Avoid the midday sun; maximum protection.", "Evita o sol a meio do dia; proteção máxima.", "Evita el sol del mediodía; protección máxima.", "Meide die Mittagssonne; maximaler Schutz."],
+"o fumo sobe na vertical": ["smoke rises vertically", "o fumo sobe na vertical", "el humo sube en vertical", "Rauch steigt senkrecht auf"],
+"o fumo mostra a direção do vento": ["smoke shows the wind direction", "o fumo mostra a direção do vento", "el humo muestra la dirección del viento", "Rauch zeigt die Windrichtung"],
+"sente-se o vento na cara e as folhas mexem": ["wind felt on the face and leaves move", "sente-se o vento na cara e as folhas mexem", "se siente el viento en la cara y las hojas se mueven", "Wind im Gesicht spürbar, Blätter bewegen sich"],
+"folhas e ramos finos em movimento, bandeiras desfraldadas": ["leaves and thin branches move, flags fly", "folhas e ramos finos em movimento, bandeiras desfraldadas", "hojas y ramas finas en movimiento, banderas ondeando", "Blätter und dünne Zweige bewegen sich, Flaggen wehen"],
+"levanta poeira e papéis, os ramos pequenos mexem": ["dust and paper are lifted, small branches move", "levanta poeira e papéis, os ramos pequenos mexem", "levanta polvo y papeles, las ramas pequeñas se mueven", "Staub und Papier werden aufgewirbelt, kleine Zweige bewegen sich"],
+"as árvores pequenas baloiçam": ["small trees sway", "as árvores pequenas baloiçam", "los árboles pequeños se balancean", "Kleine Bäume schwanken"],
+"ramos grandes em movimento, difícil usar guarda-chuva": ["large branches move, hard to use an umbrella", "ramos grandes em movimento, difícil usar guarda-chuva", "ramas grandes en movimiento, difícil usar paraguas", "Große Zweige bewegen sich, Regenschirm kaum zu halten"],
+"árvores inteiras em movimento, custa andar contra o vento": ["whole trees move, hard to walk against the wind", "árvores inteiras em movimento, custa andar contra o vento", "árboles enteros en movimiento, cuesta andar contra el viento", "Ganze Bäume bewegen sich, Gehen gegen den Wind ist schwer"],
+"partem-se ramos das árvores": ["tree branches break", "partem-se ramos das árvores", "se rompen ramas de los árboles", "Äste brechen ab"],
+"pequenos danos em telhados": ["minor roof damage", "pequenos danos em telhados", "pequeños daños en los tejados", "Geringe Dachschäden"],
+"árvores arrancadas, danos importantes": ["trees uprooted, major damage", "árvores arrancadas, danos importantes", "árboles arrancados, daños importantes", "Bäume entwurzelt, schwere Schäden"],
+"danos generalizados": ["widespread damage", "danos generalizados", "daños generalizados", "Weit verbreitete Schäden"],
+"devastação": ["devastation", "devastação", "devastación", "Verwüstung"],
+"norte": ["north", "norte", "norte", "Nord"],
+"nor-nordeste": ["north-northeast", "nor-nordeste", "nornoreste", "Nordnordost"],
+"nordeste": ["northeast", "nordeste", "noreste", "Nordost"],
+"lés-nordeste": ["east-northeast", "lés-nordeste", "estenoreste", "Ostnordost"],
+"leste": ["east", "leste", "este", "Ost"],
+"lés-sudeste": ["east-southeast", "lés-sudeste", "estesureste", "Ostsüdost"],
+"sudeste": ["southeast", "sudeste", "sureste", "Südost"],
+"su-sudeste": ["south-southeast", "su-sudeste", "sursureste", "Südsüdost"],
+"sul": ["south", "sul", "sur", "Süd"],
+"su-sudoeste": ["south-southwest", "su-sudoeste", "sursuroeste", "Südsüdwest"],
+"sudoeste": ["southwest", "sudoeste", "suroeste", "Südwest"],
+"oés-sudoeste": ["west-southwest", "oés-sudoeste", "oestesuroeste", "Westsüdwest"],
+"oeste": ["west", "oeste", "oeste", "West"],
+"oés-noroeste": ["west-northwest", "oés-noroeste", "oestenoroeste", "Westnordwest"],
+"noroeste": ["northwest", "noroeste", "noroeste", "Nordwest"],
+"nor-noroeste": ["north-northwest", "nor-noroeste", "nornoroeste", "Nordnordwest"],
+"N": ["N", "N", "N", "N"],
+"NNE": ["NNE", "NNE", "NNE", "NNO"],
+"NE": ["NE", "NE", "NE", "NO"],
+"ENE": ["ENE", "ENE", "ENE", "ONO"],
+"E": ["E", "E", "E", "O"],
+"ESE": ["ESE", "ESE", "ESE", "OSO"],
+"SE": ["SE", "SE", "SE", "SO"],
+"SSE": ["SSE", "SSE", "SSE", "SSO"],
+"S": ["S", "S", "S", "S"],
+"SSO": ["SSW", "SSO", "SSO", "SSW"],
+"SO": ["SW", "SO", "SO", "SW"],
+"OSO": ["WSW", "OSO", "OSO", "WSW"],
+"O": ["W", "O", "O", "W"],
+"ONO": ["WNW", "ONO", "ONO", "WNW"],
+"NO": ["NW", "NO", "NO", "NW"],
+"NNO": ["NNW", "NNO", "NNO", "NNW"],
+"Ar muito seco, pode irritar pele e olhos.": ["Very dry air, it can irritate skin and eyes.", "Ar muito seco, pode irritar pele e olhos.", "Aire muy seco, puede irritar la piel y los ojos.", "Sehr trockene Luft, kann Haut und Augen reizen."],
+"Ar seco mas confortável.": ["Dry but comfortable air.", "Ar seco mas confortável.", "Aire seco pero cómodo.", "Trockene, aber angenehme Luft."],
+"Humidade confortável.": ["Comfortable humidity.", "Humidade confortável.", "Humedad cómoda.", "Angenehme Luftfeuchtigkeit."],
+"Bastante húmido, é provável formar-se orvalho.": ["Quite humid, dew is likely to form.", "Bastante húmido, é provável formar-se orvalho.", "Bastante húmedo, es probable que se forme rocío.", "Ziemlich feucht, Taubildung wahrscheinlich."],
+"Muito húmido, sensação abafada ou nevoeiro.": ["Very humid, muggy feeling or fog.", "Muito húmido, sensação abafada ou nevoeiro.", "Muy húmedo, sensación bochornosa o niebla.", "Sehr feucht, schwüles Gefühl oder Nebel."],
+"Seco": ["Dry", "Seco", "Seco", "Trocken"],
+"Confortável": ["Comfortable", "Confortável", "Cómodo", "Angenehm"],
+"Húmido": ["Humid", "Húmido", "Húmedo", "Feucht"],
+"Abafado": ["Muggy", "Abafado", "Bochornoso", "Schwül"],
+"Pressão baixa, tempo instável.": ["Low pressure, unsettled weather.", "Pressão baixa, tempo instável.", "Presión baja, tiempo inestable.", "Niedriger Druck, wechselhaftes Wetter."],
+"Pressão ligeiramente baixa.": ["Slightly low pressure.", "Pressão ligeiramente baixa.", "Presión ligeramente baja.", "Leicht niedriger Druck."],
+"Pressão normal, confortável.": ["Normal pressure, comfortable.", "Pressão normal, confortável.", "Presión normal, cómoda.", "Normaler Druck, angenehm."],
+"Pressão ligeiramente alta, tempo estável.": ["Slightly high pressure, stable weather.", "Pressão ligeiramente alta, tempo estável.", "Presión ligeramente alta, tiempo estable.", "Leicht hoher Druck, stabiles Wetter."],
+"Pressão alta, tempo seco e estável.": ["High pressure, dry and stable weather.", "Pressão alta, tempo seco e estável.", "Presión alta, tiempo seco y estable.", "Hoher Druck, trockenes und stabiles Wetter."],
+"Sem restrições para atividades ao ar livre.": ["No restrictions for outdoor activities.", "Sem restrições para atividades ao ar livre.", "Sin restricciones para actividades al aire libre.", "Keine Einschränkungen für Aktivitäten im Freien."],
+"Pessoas sensíveis devem moderar o esforço prolongado.": ["Sensitive people should moderate prolonged exertion.", "Pessoas sensíveis devem moderar o esforço prolongado.", "Las personas sensibles deben moderar el esfuerzo prolongado.", "Empfindliche Personen sollten längere Anstrengung moderieren."],
+"Reduz a atividade intensa ao ar livre.": ["Reduce intense outdoor activity.", "Reduz a atividade intensa ao ar livre.", "Reduce la actividad intensa al aire libre.", "Intensive Aktivitäten im Freien reduzieren."],
+"Evita atividades ao ar livre.": ["Avoid outdoor activities.", "Evita atividades ao ar livre.", "Evita las actividades al aire libre.", "Aktivitäten im Freien vermeiden."],
+"Risco de escaldão quase nulo.": ["Almost no sunburn risk.", "Risco de escaldão quase nulo.", "Riesgo de quemadura casi nulo.", "Fast kein Sonnenbrandrisiko."],
+"Usa protetor solar a meio do dia.": ["Use sunscreen at midday.", "Usa protetor solar a meio do dia.", "Usa protector solar al mediodía.", "Mittags Sonnenschutz verwenden."],
+"Protetor, chapéu e óculos; evita o sol das 12h às 16h.": ["Sunscreen, hat and sunglasses; avoid the sun from 12pm to 4pm.", "Protetor, chapéu e óculos; evita o sol das 12h às 16h.", "Protector, sombrero y gafas; evita el sol de 12:00 a 16:00.", "Sonnenschutz, Hut und Brille; meide die Sonne von 12 bis 16 Uhr."],
+"Lua nova": ["New moon", "Lua nova", "Luna nueva", "Neumond"],
+"Lua crescente": ["Waxing crescent", "Lua crescente", "Luna creciente", "Zunehmende Sichel"],
+"Quarto crescente": ["First quarter", "Quarto crescente", "Cuarto creciente", "Erstes Viertel"],
+"Crescente gibosa": ["Waxing gibbous", "Crescente gibosa", "Gibosa creciente", "Zunehmender Mond"],
+"Lua cheia": ["Full moon", "Lua cheia", "Luna llena", "Vollmond"],
+"Minguante gibosa": ["Waning gibbous", "Minguante gibosa", "Gibosa menguante", "Abnehmender Mond"],
+"Quarto minguante": ["Last quarter", "Quarto minguante", "Cuarto menguante", "Letztes Viertel"],
+"Lua minguante": ["Waning crescent", "Lua minguante", "Luna menguante", "Abnehmende Sichel"],
+"Gramíneas": ["Grass", "Gramíneas", "Gramíneas", "Gräser"],
+"Oliveira": ["Olive", "Oliveira", "Olivo", "Olive"],
+"Bétula": ["Birch", "Bétula", "Abedul", "Birke"],
+"Amieiro": ["Alder", "Amieiro", "Aliso", "Erle"],
+"Artemísia": ["Mugwort", "Artemísia", "Artemisa", "Beifuß"],
+"Ambrósia": ["Ragweed", "Ambrósia", "Ambrosía", "Ambrosia"],
+"Qualidade do ar": ["Air quality", "Qualidade do ar", "Calidad del aire", "Luftqualität"],
+"Índice UV": ["UV index", "Índice UV", "Índice UV", "UV-Index"],
+"Sensação térmica": ["Feels like", "Sensação térmica", "Sensación térmica", "Gefühlte Temperatur"],
+"Vento": ["Wind", "Vento", "Viento", "Wind"],
+"Mapa de precipitação": ["Precipitation map", "Mapa de precipitação", "Mapa de precipitación", "Niederschlagskarte"],
+"Pôr do sol": ["Sunset", "Pôr do sol", "Atardecer", "Sonnenuntergang"],
+"Nascer do sol": ["Sunrise", "Nascer do sol", "Amanecer", "Sonnenaufgang"],
+"Humidade": ["Humidity", "Humidade", "Humedad", "Luftfeuchtigkeit"],
+"Visibilidade": ["Visibility", "Visibilidade", "Visibilidad", "Sichtweite"],
+"Pressão": ["Pressure", "Pressão", "Presión", "Luftdruck"],
+"Atividades e bem-estar": ["Activities and well-being", "Atividades e bem-estar", "Actividades y bienestar", "Aktivitäten und Wohlbefinden"],
+"Pólen": ["Pollen", "Pólen", "Polen", "Pollen"],
+"Precipitação": ["Precipitation", "Precipitação", "Precipitación", "Niederschlag"],
+"Fase da lua": ["Moon phase", "Fase da lua", "Fase lunar", "Mondphase"],
+"Mapa": ["Map", "Mapa", "Mapa", "Karte"],
+"Sol": ["Sun", "Sol", "Sol", "Sonne"],
+"Temp.": ["Temp.", "Temp.", "Temp.", "Temp."],
+"UV": ["UV", "UV", "UV", "UV"],
+"Próximas 48 horas": ["Next 48 hours", "Próximas 48 horas", "Próximas 48 horas", "Nächste 48 Stunden"],
+"Chuva nas próximas 2 horas": ["Rain in the next 2 hours", "Chuva nas próximas 2 horas", "Lluvia en las próximas 2 horas", "Regen in den nächsten 2 Stunden"],
+"30 min": ["30 min", "30 min", "30 min", "30 Min."],
+"1 h": ["1 h", "1 h", "1 h", "1 Std."],
+"1h30": ["1h30", "1h30", "1h30", "1h30"],
+"2 h": ["2 h", "2 h", "2 h", "2 Std."],
+"Chuva": ["Rain", "Chuva", "Lluvia", "Regen"],
+"Rajadas": ["Gusts", "Rajadas", "Rachas", "Böen"],
+"Sensação": ["Feels like", "Sensação", "Sensación térmica", "Gefühlt"],
+"UV máx.": ["Max UV", "UV máx.", "UV máx.", "Max. UV"],
+"Amarelo": ["Yellow", "Amarelo", "Amarillo", "Gelb"],
+"Laranja": ["Orange", "Laranja", "Naranja", "Orange"],
+"Vermelho": ["Red", "Vermelho", "Rojo", "Rot"],
+"Previsão": ["Forecast", "Previsão", "Previsión", "Vorhersage"],
+"Windy (mapa completo)": ["Windy (full map)", "Windy (mapa completo)", "Windy (mapa completo)", "Windy (vollständige Karte)"],
+"Temperatura": ["Temperature", "Temperatura", "Temperatura", "Temperatur"],
+"Radar": ["Radar", "Radar", "Radar", "Radar"],
+"Nuvens": ["Clouds", "Nuvens", "Nubes", "Wolken"],
+"Extrema": ["Extreme", "Extrema", "Extrema", "Extrem"],
+"Forte": ["Strong", "Forte", "Fuerte", "Stark"],
+"Fraca": ["Weak", "Fraca", "Débil", "Schwach"],
+"Radar indisponível": ["Radar unavailable", "Radar indisponível", "Radar no disponible", "Radar nicht verfügbar"],
+"Fechar": ["Close", "Fechar", "Cerrar", "Schließen"],
+"Camadas": ["Layers", "Camadas", "Capas", "Ebenen"],
+"Reproduzir": ["Play", "Reproduzir", "Reproducir", "Abspielen"],
+"Estilo": ["Style", "Estilo", "Estilo", "Stil"],
+"Cena": ["Scene", "Cena", "Escena", "Szene"],
+"Vidro": ["Glass", "Vidro", "Cristal", "Glas"],
+"Escuro": ["Dark", "Escuro", "Oscuro", "Dunkel"],
+"Tamanho": ["Size", "Tamanho", "Tamaño", "Größe"],
+"Arranque": ["Startup", "Arranque", "Inicio", "Autostart"],
+"Iniciar com o Windows": ["Start with Windows", "Iniciar com o Windows", "Iniciar con Windows", "Mit Windows starten"],
+"Iniciar com o computador": ["Start with the computer", "Iniciar com o computador", "Iniciar con el equipo", "Mit dem Computer starten"],
+"Abrir o Céu": ["Open Céu", "Abrir o Céu", "Abrir Céu", "Céu öffnen"],
+"Esconder": ["Hide", "Esconder", "Ocultar", "Ausblenden"],
+"Fechar menu": ["Close menu", "Fechar menu", "Cerrar menú", "Menü schließen"],
+"Compacto": ["Compact", "Compacto", "Compacto", "Kompakt"],
+"Próximas horas": ["Next hours", "Próximas horas", "Próximas horas", "Nächste Stunden"],
+"Próximos dias": ["Next days", "Próximos dias", "Próximos días", "Nächste Tage"],
+"Relógio": ["Clock", "Relógio", "Reloj", "Uhr"],
+"Previsão Open-Meteo (ECMWF, DWD, NOAA, Météo-France) · avisos IPMA · mapas Esri, RainViewer e Windy · localização BigDataCloud / OpenStreetMap.": ["Open-Meteo forecast (ECMWF, DWD, NOAA, Météo-France) · IPMA warnings · Esri, RainViewer and Windy maps · BigDataCloud / OpenStreetMap location.", "Previsão Open-Meteo (ECMWF, DWD, NOAA, Météo-France) · avisos IPMA · mapas Esri, RainViewer e Windy · localização BigDataCloud / OpenStreetMap.", "Previsión de Open-Meteo (ECMWF, DWD, NOAA, Météo-France) · avisos de IPMA · mapas de Esri, RainViewer y Windy · ubicación de BigDataCloud / OpenStreetMap.", "Open-Meteo-Vorhersage (ECMWF, DWD, NOAA, Météo-France) · IPMA-Warnungen · Karten von Esri, RainViewer und Windy · Standort von BigDataCloud / OpenStreetMap."],
+"Previsão": ["Forecast", "Previsão", "Previsión", "Vorhersage"],
+"Atualização": ["Updates", "Atualização", "Actualización", "Aktualisierung"],
+"Atualizar sozinho": ["Auto-update", "Atualizar sozinho", "Actualizar solo", "Automatisch aktualisieren"],
+"Enquanto o app está aberto e ao voltar a ele": ["While the app is open and when you return to it", "Enquanto o app está aberto e ao voltar a ele", "Mientras la app está abierta y al volver a ella", "Während die App geöffnet ist und wenn du zu ihr zurückkehrst"],
+"15 min": ["15 min", "15 min", "15 min", "15 Min."],
+"1 h": ["1 h", "1 h", "1 h", "1 Std."],
+"Manual": ["Manual", "Manual", "Manual", "Manuell"],
+"Última atualização": ["Last update", "Última atualização", "Última actualización", "Letzte Aktualisierung"],
+"Atualizar agora": ["Update now", "Atualizar agora", "Actualizar ahora", "Jetzt aktualisieren"],
+"Localização": ["Location", "Localização", "Ubicación", "Standort"],
+"Usar a minha localização": ["Use my location", "Usar a minha localização", "Usar mi ubicación", "Meinen Standort verwenden"],
+"Aparece como primeiro local": ["Appears as the first place", "Aparece como primeiro local", "Aparece como primer lugar", "Erscheint als erster Ort"],
+"Sim": ["Yes", "Sim", "Sí", "Ja"],
+"Não": ["No", "Não", "No", "Nein"],
+"Precisão": ["Accuracy", "Precisão", "Precisión", "Genauigkeit"],
+"Alta é mais exata, mas gasta mais bateria": ["High is more accurate, but uses more battery", "Alta é mais exata, mas gasta mais bateria", "Alta es más exacta, pero gasta más batería", "Hoch ist genauer, verbraucht aber mehr Akku"],
+"Normal": ["Normal", "Normal", "Normal", "Normal"],
+"Alta": ["High", "Alta", "Alta", "Hoch"],
+"Unidades": ["Units", "Unidades", "Unidades", "Einheiten"],
+"Temperatura": ["Temperature", "Temperatura", "Temperatura", "Temperatur"],
+"Precipitação": ["Precipitation", "Precipitação", "Precipitación", "Niederschlag"],
+"Pressão": ["Pressure", "Pressão", "Presión", "Luftdruck"],
+"Aparência": ["Appearance", "Aparência", "Apariencia", "Darstellung"],
+"Clássico": ["Classic", "Clássico", "Clásico", "Klassisch"],
+"Liquid Glass": ["Liquid Glass", "Liquid Glass", "Liquid Glass", "Liquid Glass"],
+"Temperatura no topo": ["Temperature at the top", "Temperatura no topo", "Temperatura arriba", "Temperatur oben"],
+"Canto": ["Corner", "Canto", "Esquina", "Ecke"],
+"Centro": ["Centre", "Centro", "Centro", "Mitte"],
+"Cartões visíveis": ["Visible cards", "Cartões visíveis", "Tarjetas visibles", "Sichtbare Karten"],
+"Toca para mostrar ou esconder": ["Tap to show or hide", "Toca para mostrar ou esconder", "Toca para mostrar u ocultar", "Antippen zum Ein-/Ausblenden"],
+"Paisagem": ["Landscape", "Paisagem", "Paisaje", "Landschaft"],
+"Cena": ["Scene", "Cena", "Escena", "Szene"],
+"Muda com o tempo, a hora e a estação": ["Changes with the weather, time and season", "Muda com o tempo, a hora e a estação", "Cambia con el tiempo, la hora y la estación", "Ändert sich mit Wetter, Uhrzeit und Jahreszeit"],
+"Monumento": ["Landmark", "Monumento", "Monumento", "Wahrzeichen"],
+"Automático: o mais perto de ti": ["Automatic: the closest to you", "Automático: o mais perto de ti", "Automático: el más cercano a ti", "Automatisch: das nächstgelegene"],
+"Automático": ["Automatic", "Automático", "Automático", "Automatisch"],
+"Pessoa": ["Person", "Pessoa", "Persona", "Person"],
+"Veste-se conforme o tempo": ["Dresses according to the weather", "Veste-se conforme o tempo", "Se viste según el tiempo", "Kleidet sich dem Wetter entsprechend"],
+"Movimento": ["Motion", "Movimento", "Movimiento", "Bewegung"],
+"Estático ou desligado poupa bateria": ["Static or off saves battery", "Estático ou desligado poupa bateria", "Estático o apagado ahorra batería", "Statisch oder aus spart Akku"],
+"Animado": ["Animated", "Animado", "Animado", "Animiert"],
+"Estático": ["Static", "Estático", "Estático", "Statisch"],
+"Desligado": ["Off", "Desligado", "Apagado", "Aus"],
+"Natal": ["Christmas", "Natal", "Navidad", "Weihnachten"],
+"Automático de 1 a 26 de dezembro": ["Automatic from 1 to 26 December", "Automático de 1 a 26 de dezembro", "Automático del 1 al 26 de diciembre", "Automatisch vom 1. bis 26. Dezember"],
+"Sempre": ["Always", "Sempre", "Siempre", "Immer"],
+"Widgets do ecrã inicial": ["Home screen widgets", "Widgets do ecrã inicial", "Widgets de la pantalla de inicio", "Widgets auf dem Startbildschirm"],
+"Aplica-se automaticamente ao voltar ao ecrã inicial": ["Applies automatically when you return to the home screen", "Aplica-se automaticamente ao voltar ao ecrã inicial", "Se aplica automáticamente al volver a la pantalla de inicio", "Wird automatisch angewendet, wenn du zum Startbildschirm zurückkehrst"],
+"Local": ["Place", "Local", "Lugar", "Ort"],
+"Atualizar": ["Update", "Atualizar", "Actualizar", "Aktualisieren"],
+"2 h": ["2 h", "2 h", "2 h", "2 Std."],
+"3 h": ["3 h", "3 h", "3 h", "3 Std."],
+"Vidro fosco escuro": ["Dark frosted glass", "Vidro fosco escuro", "Cristal esmerilado oscuro", "Dunkles Milchglas"],
+"Vidro fosco claro": ["Light frosted glass", "Vidro fosco claro", "Cristal esmerilado claro", "Helles Milchglas"],
+"Imagem da cena": ["Scene image", "Imagem da cena", "Imagen de la escena", "Szenenbild"],
+"Widget no ambiente de trabalho": ["Desktop widget", "Widget no ambiente de trabalho", "Widget de escritorio", "Desktop-Widget"],
+"Mostrar": ["Show", "Mostrar", "Mostrar", "Anzeigen"],
+"Arrasta para mover · botão direito para estilo e tamanho": ["Drag to move · right-click for style and size", "Arrasta para mover · botão direito para estilo e tamanho", "Arrastra para mover · botón derecho para estilo y tamaño", "Zum Verschieben ziehen · Rechtsklick für Stil und Größe"],
+"Dados": ["Data", "Dados", "Datos", "Daten"],
+"Limpar cache": ["Clear cache", "Limpar cache", "Limpiar caché", "Cache leeren"],
+"Repor definições": ["Reset settings", "Repor definições", "Restablecer ajustes", "Einstellungen zurücksetzen"],
+"Cache limpa": ["Cache cleared", "Cache limpa", "Caché limpiada", "Cache geleert"],
+"Definições repostas": ["Settings reset", "Definições repostas", "Ajustes restablecidos", "Einstellungen zurückgesetzt"],
+"Estilo dos widgets atualizado": ["Widget style updated", "Estilo dos widgets atualizado", "Estilo de widgets actualizado", "Widget-Stil aktualisiert"],
+"Local dos widgets atualizado": ["Widget place updated", "Local dos widgets atualizado", "Lugar de widgets actualizado", "Widget-Ort aktualisiert"],
+"Monumentos do país": ["Landmarks of the country", "Monumentos do país", "Monumentos del país", "Wahrzeichen des Landes"],
+"Lago e montanhas": ["Lake and mountains", "Lago e montanhas", "Lago y montañas", "See und Berge"],
+"Mar e farol": ["Sea and lighthouse", "Mar e farol", "Mar y faro", "Meer und Leuchtturm"],
+"Cidade junto ao rio": ["City by the river", "Cidade junto ao rio", "Ciudad junto al río", "Stadt am Fluss"],
+"Campo com moinho": ["Field with a windmill", "Campo com moinho", "Campo con molino", "Feld mit Windmühle"],
+"Aldeia na serra": ["Village in the hills", "Aldeia na serra", "Aldea en la sierra", "Dorf in den Bergen"],
+"Gótico (Tim Burton)": ["Gothic (Tim Burton)", "Gótico (Tim Burton)", "Gótico (Tim Burton)", "Gotik (Tim Burton)"],
+"Só céu": ["Sky only", "Só céu", "Solo cielo", "Nur Himmel"],
+"Vidro real (imita o da Honor)": ["Real glass (like Honor's)", "Vidro real (imita o da Honor)", "Cristal real (como el de Honor)", "Echtes Glas (wie bei Honor)"],
+"Captura do ecrã inicial": ["Home screen screenshot", "Captura do ecrã inicial", "Captura de la pantalla de inicio", "Screenshot des Startbildschirms"],
+"Imagem guardada. Podes trocar quando mudares o papel de parede.": ["Image saved. You can change it when you change the wallpaper.", "Imagem guardada. Podes trocar quando mudares o papel de parede.", "Imagen guardada. Puedes cambiarla cuando cambies el fondo de pantalla.", "Bild gespeichert. Du kannst es ändern, wenn du das Hintergrundbild wechselst."],
+"Tira uma captura do ecrã inicial sem widgets na zona onde os vais pôr e escolhe-a aqui.": ["Take a screenshot of the home screen without widgets where you will place them, and choose it here.", "Tira uma captura do ecrã inicial sem widgets na zona onde os vais pôr e escolhe-a aqui.", "Haz una captura de la pantalla de inicio sin widgets en la zona donde los pondrás y elígela aquí.", "Mache einen Screenshot des Startbildschirms ohne Widgets dort, wo du sie platzieren willst, und wähle ihn hier."],
+"Escolher": ["Choose", "Escolher", "Elegir", "Auswählen"],
+"Widget": ["Widget", "Widget", "Widget", "Widget"],
+"Arrasta o retângulo para onde está o widget no ecrã": ["Drag the rectangle to where the widget is on the screen", "Arrasta o retângulo para onde está o widget no ecrã", "Arrastra el rectángulo hasta donde está el widget en la pantalla", "Ziehe das Rechteck dorthin, wo sich das Widget auf dem Bildschirm befindet"],
+"Largura": ["Width", "Largura", "Ancho", "Breite"],
+"Altura": ["Height", "Altura", "Alto", "Höhe"],
+"Desliza para mover; ajusta até o retângulo cobrir o widget. Repete para cada widget que tiveres.": ["Swipe to move; adjust until the rectangle covers the widget. Repeat for each widget you have.", "Desliza para mover; ajusta até o retângulo cobrir o widget. Repete para cada widget que tiveres.", "Desliza para mover; ajusta hasta que el rectángulo cubra el widget. Repite para cada widget que tengas.", "Wischen zum Verschieben; anpassen, bis das Rechteck das Widget abdeckt. Für jedes Widget wiederholen."],
+"Aplicar o vidro": ["Apply the glass", "Aplicar o vidro", "Aplicar el cristal", "Glas anwenden"],
+"Gera o fundo desfocado de cada widget": ["Generates the blurred background of each widget", "Gera o fundo desfocado de cada widget", "Genera el fondo desenfocado de cada widget", "Erzeugt den unscharfen Hintergrund jedes Widgets"],
+"Aplicar": ["Apply", "Aplicar", "Aplicar", "Anwenden"],
+"Captura guardada": ["Screenshot saved", "Captura guardada", "Captura guardada", "Screenshot gespeichert"],
+"Imagem demasiado grande para guardar": ["Image too large to save", "Imagem demasiado grande para guardar", "Imagen demasiado grande para guardar", "Bild zu groß zum Speichern"],
+"Vidro aplicado — volta ao ecrã inicial para ver": ["Glass applied — go back to the home screen to see it", "Vidro aplicado — volta ao ecrã inicial para ver", "Cristal aplicado: vuelve a la pantalla de inicio para verlo", "Glas angewendet – kehre zum Startbildschirm zurück, um es zu sehen"],
+"Não foi possível guardar": ["Could not save", "Não foi possível guardar", "No se pudo guardar", "Konnte nicht gespeichert werden"],
+"Parece bastante mais frio do que está.": ["It feels much colder than it is.", "Parece bastante mais frio do que está.", "Se siente mucho más frío de lo que está.", "Es fühlt sich viel kälter an, als es ist."],
+"O vento faz parecer mais frio.": ["The wind makes it feel colder.", "O vento faz parecer mais frio.", "El viento hace que se sienta más frío.", "Der Wind lässt es kälter erscheinen."],
+"Parece um pouco mais frio.": ["It feels a little colder.", "Parece um pouco mais frio.", "Se siente un poco más frío.", "Es fühlt sich etwas kälter an."],
+"A humidade faz parecer mais quente.": ["The humidity makes it feel warmer.", "A humidade faz parecer mais quente.", "La humedad hace que se sienta más cálido.", "Die Luftfeuchtigkeit lässt es wärmer erscheinen."],
+"Parece um pouco mais quente.": ["It feels a little warmer.", "Parece um pouco mais quente.", "Se siente un poco más cálido.", "Es fühlt sich etwas wärmer an."],
+"Semelhante à temperatura real.": ["Similar to the actual temperature.", "Semelhante à temperatura real.", "Similar a la temperatura real.", "Ähnlich wie die tatsächliche Temperatur."],
+"Temperatura real: ": ["Actual temperature: ", "Temperatura real: ", "Temperatura real: ", "Tatsächliche Temperatur: "],
+"Ponto de orvalho ": ["Dew point ", "Ponto de orvalho ", "Punto de rocío ", "Taupunkt "],
+"Baixa": ["Low", "Baixa", "Baja", "Niedrig"],
+"Alta": ["High", "Alta", "Alta", "Hoch"],
+"Vento de ": ["Wind from the ", "Vento de ", "Viento del ", "Wind aus "],
+"correr": ["running", "correr", "correr", "Laufen"],
+"pedalar": ["cycling", "pedalar", "pedalear", "Radfahren"],
+"Desaconselhável para caminhadas": ["Not recommended for hiking", "Desaconselhável para caminhadas", "No recomendable para senderismo", "Nicht zum Wandern empfohlen"],
+"Caminhadas com cuidado": ["Hiking with caution", "Caminhadas com cuidado", "Senderismo con precaución", "Wandern mit Vorsicht"],
+"Bom para caminhadas": ["Good for hiking", "Bom para caminhadas", "Bueno para senderismo", "Gut zum Wandern"],
+"Mau para pescar": ["Bad for fishing", "Mau para pescar", "Malo para pescar", "Schlecht zum Angeln"],
+"Razoável para pescar": ["Fair for fishing", "Razoável para pescar", "Aceptable para pescar", "Mäßig zum Angeln"],
+"Bom para pescar": ["Good for fishing", "Bom para pescar", "Bueno para pescar", "Gut zum Angeln"],
+"Casaco grosso, gorro e luvas": ["Thick coat, hat and gloves", "Casaco grosso, gorro e luvas", "Abrigo grueso, gorro y guantes", "Dicker Mantel, Mütze und Handschuhe"],
+"Casaco quente recomendado": ["Warm coat recommended", "Casaco quente recomendado", "Se recomienda abrigo caliente", "Warmer Mantel empfohlen"],
+"Casaco leve recomendado": ["Light coat recommended", "Casaco leve recomendado", "Se recomienda abrigo ligero", "Leichter Mantel empfohlen"],
+"Camisola ou casaco fino": ["Jumper or thin coat", "Camisola ou casaco fino", "Jersey o chaqueta fina", "Pullover oder dünne Jacke"],
+"Roupa leve": ["Light clothing", "Roupa leve", "Ropa ligera", "Leichte Kleidung"],
+"Roupa muito leve e fresca": ["Very light, cool clothing", "Roupa muito leve e fresca", "Ropa muy ligera y fresca", "Sehr leichte, luftige Kleidung"],
+" e guarda-chuva": [" and an umbrella", " e guarda-chuva", " y paraguas", " und Regenschirm"],
+"Risco elevado de constipação": ["High risk of catching a cold", "Risco elevado de constipação", "Riesgo alto de resfriado", "Hohes Erkältungsrisiko"],
+"Risco moderado de constipação": ["Moderate risk of catching a cold", "Risco moderado de constipação", "Riesgo moderado de resfriado", "Mittleres Erkältungsrisiko"],
+"Risco baixo de constipação": ["Low risk of catching a cold", "Risco baixo de constipação", "Riesgo bajo de resfriado", "Geringes Erkältungsrisiko"],
+"Probabilidade alta de dores articulares": ["High chance of joint pain", "Probabilidade alta de dores articulares", "Probabilidad alta de dolor articular", "Hohe Wahrscheinlichkeit von Gelenkschmerzen"],
+"Probabilidade moderada de dores articulares": ["Moderate chance of joint pain", "Probabilidade moderada de dores articulares", "Probabilidad moderada de dolor articular", "Mittlere Wahrscheinlichkeit von Gelenkschmerzen"],
+"Probabilidade baixa de dores articulares": ["Low chance of joint pain", "Probabilidade baixa de dores articulares", "Probabilidad baja de dolor articular", "Geringe Wahrscheinlichkeit von Gelenkschmerzen"],
+"Mau para observar estrelas": ["Bad for stargazing", "Mau para observar estrelas", "Malo para observar estrellas", "Schlecht zum Sternegucken"],
+"Razoável para observar estrelas": ["Fair for stargazing", "Razoável para observar estrelas", "Aceptable para observar estrellas", "Mäßig zum Sternegucken"],
+"Bom para observar estrelas": ["Good for stargazing", "Bom para observar estrelas", "Bueno para observar estrellas", "Gut zum Sternegucken"],
+" (lua cheia)": [" (full moon)", " (lua cheia)", " (luna llena)", " (Vollmond)"],
+"Não compensa lavar o carro": ["Not worth washing the car", "Não compensa lavar o carro", "No compensa lavar el coche", "Autowaschen lohnt sich nicht"],
+"Lavar o carro: talvez": ["Washing the car: maybe", "Lavar o carro: talvez", "Lavar el coche: quizás", "Autowaschen: vielleicht"],
+"Bom para lavar o carro": ["Good for washing the car", "Bom para lavar o carro", "Bueno para lavar el coche", "Gut zum Autowaschen"],
+"Mau para estender roupa": ["Bad for hanging out laundry", "Mau para estender roupa", "Malo para tender la ropa", "Schlecht zum Wäscheaufhängen"],
+"Roupa seca devagar": ["Laundry dries slowly", "Roupa seca devagar", "La ropa se seca despacio", "Wäsche trocknet langsam"],
+"Bom para estender roupa": ["Good for hanging out laundry", "Bom para estender roupa", "Bueno para tender la ropa", "Gut zum Wäscheaufhängen"],
+"Probabilidade alta de atrasos de voo": ["High chance of flight delays", "Probabilidade alta de atrasos de voo", "Probabilidad alta de retrasos de vuelos", "Hohe Wahrscheinlichkeit von Flugverspätungen"],
+"Probabilidade moderada de atrasos de voo": ["Moderate chance of flight delays", "Probabilidade moderada de atrasos de voo", "Probabilidad moderada de retrasos de vuelos", "Mittlere Wahrscheinlichkeit von Flugverspätungen"],
+"Probabilidade baixa de atrasos de voo": ["Low chance of flight delays", "Probabilidade baixa de atrasos de voo", "Probabilidad baja de retrasos de vuelos", "Geringe Wahrscheinlichkeit von Flugverspätungen"],
+"Dia pouco indicado para praia": ["Not a good beach day", "Dia pouco indicado para praia", "Día poco indicado para la playa", "Kein guter Strandtag"],
+"Praia possível, sem grande calor": ["Beach possible, without much heat", "Praia possível, sem grande calor", "Playa posible, sin mucho calor", "Strand möglich, ohne große Hitze"],
+"Bom dia de praia": ["Good beach day", "Bom dia de praia", "Buen día de playa", "Guter Strandtag"],
+" (protetor!)": [" (sunscreen!)", " (protetor!)", " (¡protector!)", " (Sonnenschutz!)"],
+"O mapa interativo do Windy (chuva, radar, vento, nuvens, temperatura) aparece aqui no app.<br>Na demonstração os mapas externos estão bloqueados.": ["The interactive Windy map (rain, radar, wind, clouds, temperature) appears here in the app.<br>External maps are blocked in the demo.", "O mapa interativo do Windy (chuva, radar, vento, nuvens, temperatura) aparece aqui no app.<br>Na demonstração os mapas externos estão bloqueados.", "El mapa interactivo de Windy (lluvia, radar, viento, nubes, temperatura) aparece aquí en la app.<br>En la demostración, los mapas externos están bloqueados.", "Die interaktive Windy-Karte (Regen, Radar, Wind, Wolken, Temperatur) erscheint hier in der App.<br>In der Demo sind externe Karten blockiert."],
+"Portugal": ["Portugal", "Portugal", "Portugal", "Portugal"],
+"Brasil": ["Brazil", "Brasil", "Brasil", "Brasilien"],
+"Alemanha": ["Germany", "Alemanha", "Alemania", "Deutschland"],
+"Polónia": ["Poland", "Polónia", "Polonia", "Polen"],
+"França": ["France", "França", "Francia", "Frankreich"],
+"Espanha": ["Spain", "Espanha", "España", "Spanien"],
+"Itália": ["Italy", "Itália", "Italia", "Italien"],
+"Reino Unido": ["United Kingdom", "Reino Unido", "Reino Unido", "Vereinigtes Königreich"],
+"Irlanda": ["Ireland", "Irlanda", "Irlanda", "Irland"],
+"Países Baixos": ["Netherlands", "Países Baixos", "Países Bajos", "Niederlande"],
+"Bélgica": ["Belgium", "Bélgica", "Bélgica", "Belgien"],
+"Luxemburgo": ["Luxembourg", "Luxemburgo", "Luxemburgo", "Luxemburg"],
+"Suíça": ["Switzerland", "Suíça", "Suiza", "Schweiz"],
+"Áustria": ["Austria", "Áustria", "Austria", "Österreich"],
+"Chéquia": ["Czechia", "Chéquia", "Chequia", "Tschechien"],
+"Eslováquia": ["Slovakia", "Eslováquia", "Eslovaquia", "Slowakei"],
+"Hungria": ["Hungary", "Hungria", "Hungría", "Ungarn"],
+"Eslovénia": ["Slovenia", "Eslovénia", "Eslovenia", "Slowenien"],
+"Croácia": ["Croatia", "Croácia", "Croacia", "Kroatien"],
+"Grécia": ["Greece", "Grécia", "Grecia", "Griechenland"],
+"Turquia": ["Turkey", "Turquia", "Turquía", "Türkei"],
+"Roménia": ["Romania", "Roménia", "Rumanía", "Rumänien"],
+"Bulgária": ["Bulgaria", "Bulgária", "Bulgaria", "Bulgarien"],
+"Sérvia": ["Serbia", "Sérvia", "Serbia", "Serbien"],
+"Bósnia": ["Bosnia", "Bósnia", "Bosnia", "Bosnien"],
+"Montenegro": ["Montenegro", "Montenegro", "Montenegro", "Montenegro"],
+"Dinamarca": ["Denmark", "Dinamarca", "Dinamarca", "Dänemark"],
+"Suécia": ["Sweden", "Suécia", "Suecia", "Schweden"],
+"Noruega": ["Norway", "Noruega", "Noruega", "Norwegen"],
+"Finlândia": ["Finland", "Finlândia", "Finlandia", "Finnland"],
+"Islândia": ["Iceland", "Islândia", "Islandia", "Island"],
+"Estónia": ["Estonia", "Estónia", "Estonia", "Estland"],
+"Letónia": ["Latvia", "Letónia", "Letonia", "Lettland"],
+"Lituânia": ["Lithuania", "Lituânia", "Lituania", "Litauen"],
+"Ucrânia": ["Ukraine", "Ucrânia", "Ucrania", "Ukraine"],
+"Rússia": ["Russia", "Rússia", "Rusia", "Russland"],
+"Malta": ["Malta", "Malta", "Malta", "Malta"],
+"Mónaco": ["Monaco", "Mónaco", "Mónaco", "Monaco"],
+"Estados Unidos": ["United States", "Estados Unidos", "Estados Unidos", "Vereinigte Staaten"],
+"Canadá": ["Canada", "Canadá", "Canadá", "Kanada"],
+"México": ["Mexico", "México", "México", "Mexiko"],
+"Guatemala": ["Guatemala", "Guatemala", "Guatemala", "Guatemala"],
+"Costa Rica": ["Costa Rica", "Costa Rica", "Costa Rica", "Costa Rica"],
+"Panamá": ["Panama", "Panamá", "Panamá", "Panama"],
+"Cuba": ["Cuba", "Cuba", "Cuba", "Kuba"],
+"Porto Rico": ["Puerto Rico", "Porto Rico", "Puerto Rico", "Puerto Rico"],
+"Nicarágua": ["Nicaragua", "Nicarágua", "Nicaragua", "Nicaragua"],
+"Argentina": ["Argentina", "Argentina", "Argentina", "Argentinien"],
+"Chile": ["Chile", "Chile", "Chile", "Chile"],
+"Peru": ["Peru", "Peru", "Perú", "Peru"],
+"Bolívia": ["Bolivia", "Bolívia", "Bolivia", "Bolivien"],
+"Colômbia": ["Colombia", "Colômbia", "Colombia", "Kolumbien"],
+"Equador": ["Ecuador", "Equador", "Ecuador", "Ecuador"],
+"Venezuela": ["Venezuela", "Venezuela", "Venezuela", "Venezuela"],
+"Uruguai": ["Uruguay", "Uruguai", "Uruguay", "Uruguay"],
+"Paraguai": ["Paraguay", "Paraguai", "Paraguay", "Paraguay"],
+"Japão": ["Japan", "Japão", "Japón", "Japan"],
+"China": ["China", "China", "China", "China"],
+"Hong Kong": ["Hong Kong", "Hong Kong", "Hong Kong", "Hongkong"],
+"Taiwan": ["Taiwan", "Taiwan", "Taiwán", "Taiwan"],
+"Coreia do Sul": ["South Korea", "Coreia do Sul", "Corea del Sur", "Südkorea"],
+"Índia": ["India", "Índia", "India", "Indien"],
+"Nepal": ["Nepal", "Nepal", "Nepal", "Nepal"],
+"Sri Lanka": ["Sri Lanka", "Sri Lanka", "Sri Lanka", "Sri Lanka"],
+"Tailândia": ["Thailand", "Tailândia", "Tailandia", "Thailand"],
+"Vietname": ["Vietnam", "Vietname", "Vietnam", "Vietnam"],
+"Camboja": ["Cambodia", "Camboja", "Camboya", "Kambodscha"],
+"Malásia": ["Malaysia", "Malásia", "Malasia", "Malaysia"],
+"Singapura": ["Singapore", "Singapura", "Singapur", "Singapur"],
+"Indonésia": ["Indonesia", "Indonésia", "Indonesia", "Indonesien"],
+"Filipinas": ["Philippines", "Filipinas", "Filipinas", "Philippinen"],
+"Myanmar": ["Myanmar", "Myanmar", "Myanmar", "Myanmar"],
+"Paquistão": ["Pakistan", "Paquistão", "Pakistán", "Pakistan"],
+"Emirados Árabes Unidos": ["United Arab Emirates", "Emirados Árabes Unidos", "Emiratos Árabes Unidos", "Vereinigte Arabische Emirate"],
+"Catar": ["Qatar", "Catar", "Catar", "Katar"],
+"Arábia Saudita": ["Saudi Arabia", "Arábia Saudita", "Arabia Saudita", "Saudi-Arabien"],
+"Israel": ["Israel", "Israel", "Israel", "Israel"],
+"Jordânia": ["Jordan", "Jordânia", "Jordania", "Jordanien"],
+"Líbano": ["Lebanon", "Líbano", "Líbano", "Libanon"],
+"Irão": ["Iran", "Irão", "Irán", "Iran"],
+"Uzbequistão": ["Uzbekistan", "Uzbequistão", "Uzbekistán", "Usbekistan"],
+"Cazaquistão": ["Kazakhstan", "Cazaquistão", "Kazajistán", "Kasachstan"],
+"Arménia": ["Armenia", "Arménia", "Armenia", "Armenien"],
+"Azerbaijão": ["Azerbaijan", "Azerbaijão", "Azerbaiyán", "Aserbaidschan"],
+"Egito": ["Egypt", "Egito", "Egipto", "Ägypten"],
+"Marrocos": ["Morocco", "Marrocos", "Marruecos", "Marokko"],
+"Tunísia": ["Tunisia", "Tunísia", "Túnez", "Tunesien"],
+"África do Sul": ["South Africa", "África do Sul", "Sudáfrica", "Südafrika"],
+"Tanzânia": ["Tanzania", "Tanzânia", "Tanzania", "Tansania"],
+"Quénia": ["Kenya", "Quénia", "Kenia", "Kenia"],
+"Zimbabué": ["Zimbabwe", "Zimbabué", "Zimbabue", "Simbabwe"],
+"Gana": ["Ghana", "Gana", "Ghana", "Ghana"],
+"Mali": ["Mali", "Mali", "Mali", "Mali"],
+"Madagáscar": ["Madagascar", "Madagáscar", "Madagascar", "Madagaskar"],
+"Namíbia": ["Namibia", "Namíbia", "Namibia", "Namibia"],
+"Argélia": ["Algeria", "Argélia", "Argelia", "Algerien"],
+"Etiópia": ["Ethiopia", "Etiópia", "Etiopía", "Äthiopien"],
+"Austrália": ["Australia", "Austrália", "Australia", "Australien"],
+"Nova Zelândia": ["New Zealand", "Nova Zelândia", "Nueva Zelanda", "Neuseeland"],
+"Fiji": ["Fiji", "Fiji", "Fiyi", "Fidschi"],
+"Polinésia Francesa": ["French Polynesia", "Polinésia Francesa", "Polinesia Francesa", "Französisch-Polynesien"],
+"Toca num local para o abrir. No ecrã principal, desliza para os lados para passar de um local para outro.": ["Tap a place to open it. On the main screen, swipe sideways to move from one place to another.", "Toca num local para o abrir. No ecrã principal, desliza para os lados para passar de um local para outro.", "Toca un lugar para abrirlo. En la pantalla principal, desliza hacia los lados para pasar de un lugar a otro.", "Tippe auf einen Ort, um ihn zu öffnen. Wische auf dem Hauptbildschirm zur Seite, um von einem Ort zum anderen zu wechseln."],
+"Abre o app para definir o local": ["Open the app to set the place", "Abre o app para definir o local", "Abre la app para definir el lugar", "Öffne die App, um den Ort festzulegen"],
+"A obter a previsão…": ["Getting the forecast…", "A obter a previsão…", "Obteniendo la previsión…", "Vorhersage wird abgerufen…"],
+"nós": ["kn", "nós", "nudos", "kn"],
+"pol": ["in", "pol", "pulg.", "Zoll"],
+"today.at": ["today at {hm}", "hoje às {hm}", "hoy a las {hm}", "heute um {hm} Uhr"],
+"at": ["at", "às", "a las", "um"],
+"removed.name": ["{name} removed", "{name} removido", "{name} eliminado", "{name} entfernt"],
+"added.name": ["{name} added", "{name} adicionado", "{name} añadido", "{name} hinzugefügt"],
+" (estável)": [" (steady)", " (estável)", " (estable)", " (stabil)"],
+"Vento de ": ["Wind from the ", "Vento de ", "Viento del ", "Wind aus "],
+
+"updated.at": ["Updated at {h}:{m}", "atualizado às {h}:{m}", "Actualizado a las {h}:{m}", "Aktualisiert um {h}:{m} Uhr"],
+"rain.stops": ["Rain should stop around {t}.", "A chuva deve parar por volta das {t}.", "La lluvia debería parar alrededor de las {t}.", "Der Regen sollte gegen {t} aufhören."],
+"rain.from": ["Rain from {t}.", "Chuva a partir das {t}.", "Lluvia a partir de las {t}.", "Regen ab {t}."],
+"rain.likely": ["Rain likely from {t} ({p}%).", "Chuva provável a partir das {t} ({p}%).", "Lluvia probable a partir de las {t} ({p} %).", "Regen wahrscheinlich ab {t} ({p} %)."],
+"rain.expected": ["Rain expected from {t}.", "Chuva prevista a partir das {t}.", "Lluvia prevista a partir de las {t}.", "Regen erwartet ab {t}."],
+"gusts.upto": [" Gusts up to {v} {u}.", " Rajadas até {v} {u}.", " Rachas de hasta {v} {u}.", " Böen bis zu {v} {u}."],
+"max.around": [" Maximum of {v}° around {t}.", " Máxima de {v}° por volta das {t}.", " Máxima de {v}° alrededor de las {t}.", " Höchstwert von {v}° gegen {t}."],
+"sem avisos IPMA": ["no IPMA warnings", "sem avisos IPMA", "sin avisos de IPMA", "keine IPMA-Warnungen"],
+"hero.air": ["Air {v}", "Ar {v}", "Aire {v}", "Luft {v}"],
+"Fonte:": ["Source:", "Fonte:", "Fuente:", "Quelle:"],
+"Aviso": ["Warning", "Aviso", "Aviso", "Warnung"],
+"warn.one": ["{level} warning · {type}", "Aviso {level} · {type}", "Aviso {level} · {type}", "{level}-Warnung · {type}"],
+"warn.many": ["{n} IPMA warnings · {types}", "{n} avisos IPMA · {types}", "{n} avisos de IPMA · {types}", "{n} IPMA-Warnungen · {types}"],
+"toca para detalhes": ["tap for details", "toca para detalhes", "toca para ver los detalles", "zum Anzeigen antippen"],
+"daily.days": ["{n} days", "{n} dias", "{n} días", "{n} Tage"],
+"Sem chuva nas próximas 12 horas.": ["No rain in the next 12 hours.", "Sem chuva nas próximas 12 horas.", "Sin lluvia en las próximas 12 horas.", "Kein Regen in den nächsten 12 Stunden."],
+"Chuva contínua nas próximas 2 horas.": ["Continuous rain for the next 2 hours.", "Chuva contínua nas próximas 2 horas.", "Lluvia continua durante las próximas 2 horas.", "Anhaltender Regen in den nächsten 2 Stunden."],
+"feel.desc.cold": ["It feels much colder than it is.", "Parece bastante mais frio do que está.", "Se siente mucho más frío de lo que está.", "Es fühlt sich viel kälter an, als es ist."],
+"feel.wind": ["The wind makes it feel colder.", "O vento faz parecer mais frio.", "El viento hace que se sienta más frío.", "Der Wind lässt es kälter erscheinen."],
+"feel.bitcold": ["It feels a little colder.", "Parece um pouco mais frio.", "Se siente un poco más frío.", "Es fühlt sich etwas kälter an."],
+"feel.humid": ["The humidity makes it feel warmer.", "A humidade faz parecer mais quente.", "La humedad hace que se sienta más cálido.", "Die Luftfeuchtigkeit lässt es wärmer erscheinen."],
+"feel.bitwarm": ["It feels a little warmer.", "Parece um pouco mais quente.", "Se siente un poco más cálido.", "Es fühlt sich etwas wärmer an."],
+"feel.same": ["Similar to the actual temperature.", "Semelhante à temperatura real.", "Similar a la temperatura real.", "Ähnlich wie die tatsächliche Temperatur."],
+"act.bad": ["Bad for {x}", "Mau para {x}", "Malo para {x}", "Schlecht für {x}"],
+"act.fair": ["Fair for {x}", "Razoável para {x}", "Aceptable para {x}", "Mäßig für {x}"],
+"act.good": ["Good for {x}", "Bom para {x}", "Bueno para {x}", "Gut für {x}"],
+"act.best": [" · best at {t}", " · melhor às {t}", " · mejor a las {t}", " · am besten um {t}"],
+"sun.set": ["Sunset", "Pôr do sol", "Atardecer", "Sonnenuntergang"],
+"sun.rise": ["Sunrise", "Nascer do sol", "Amanecer", "Sonnenaufgang"],
+"sun.rose": ["Rose at {t} · {r} left", "Nasceu às {t} · faltam {r}", "Salió a las {t} · faltan {r}", "Aufgang um {t} · noch {r}"],
+"sun.sets": ["Sets at {t} · rises in {r}", "Põe-se às {t} · nasce em {r}", "Se pone a las {t} · sale en {r}", "Untergang um {t} · Aufgang in {r}"],
+"sun.setdone": ["Set at {t} · rises in {r}", "Pôs-se às {t} · nasce em {r}", "Se puso a las {t} · sale en {r}", "Untergegangen um {t} · Aufgang in {r}"],
+"sun.daylight": [" · {h} h {m} of daylight", " · {h} h {m} de luz", " · {h} h {m} de luz", " · {h} Std. {m} Tageslicht"],
+"rain.today": ["today · {h} h of rain", "hoje · {h} h de chuva", "hoy · {h} h de lluvia", "heute · {h} Std. Regen"],
+"rain.tomorrow": ["Tomorrow: {v} {u}, {p}% chance.", "Amanhã: {v} {u}, {p}% de probabilidade.", "Mañana: {v} {u}, {p} % de probabilidad.", "Morgen: {v} {u}, {p} % Wahrscheinlichkeit."],
+"moon.illum": ["{p}% lit", "{p}% iluminada", "{p}% iluminada", "{p}% beleuchtet"],
+"moon.fullnew": ["Full moon on {f} · new moon on {n}", "Lua cheia a {f} · lua nova a {n}", "Luna llena el {f} · luna nueva el {n}", "Vollmond am {f} · Neumond am {n}"],
+"moon.newfull": ["New moon on {n} · full moon on {f}", "Lua nova a {n} · lua cheia a {f}", "Luna nueva el {n} · luna llena el {f}", "Neumond am {n} · Vollmond am {f}"],
+"map.demo": ["The interactive Windy map (rain, radar, wind, clouds, temperature) appears here in the app.<br>External maps are blocked in the demo.", "O mapa interativo do Windy (chuva, radar, vento, nuvens, temperatura) aparece aqui no app.<br>Na demonstração os mapas externos estão bloqueados.", "El mapa interactivo de Windy (lluvia, radar, viento, nubes, temperatura) aparece aquí en la app.<br>En la demostración, los mapas externos están bloqueados.", "Die interaktive Windy-Karte (Regen, Radar, Wind, Wolken, Temperatur) erscheint hier in der App.<br>In der Demo sind externe Karten blockiert."],
+"map.attr": ["Map: Esri, HERE, Garmin, © OpenStreetMap · Radar: RainViewer · Temperature and wind: ECMWF via Open-Meteo", "Mapa: Esri, HERE, Garmin, © OpenStreetMap · Radar: RainViewer · Temperatura e vento: ECMWF via Open-Meteo", "Mapa: Esri, HERE, Garmin, © OpenStreetMap · Radar: RainViewer · Temperatura y viento: ECMWF vía Open-Meteo", "Karte: Esri, HERE, Garmin, © OpenStreetMap · Radar: RainViewer · Temperatur und Wind: ECMWF via Open-Meteo"],
+"places.hint": ["Tap a place to open it. On the main screen, swipe sideways to move from one place to another.", "Toca num local para o abrir. No ecrã principal, desliza para os lados para passar de um local para outro.", "Toca un lugar para abrirlo. En la pantalla principal, desliza hacia los lados para pasar de un lugar a otro.", "Tippe auf einen Ort, um ihn zu öffnen. Wische auf dem Hauptbildschirm zur Seite, um von einem Ort zum anderen zu wechseln."],
+"places.maxmin": ["Max. {hi}°  Min. {lo}°", "Máx. {hi}°  Mín. {lo}°", "Máx. {hi}°  Mín. {lo}°", "Max. {hi}°  Min. {lo}°"],
+"places.add": ["Add", "Adicionar", "Añadir", "Hinzufügen"],
+"places.close": ["Close", "Fechar", "Cerrar", "Schließen"],
+"dw.today": ["Today", "Hoje", "Hoy", "Heute"],
+"settings.language": ["Language", "Idioma", "Idioma", "Sprache"],
+"settings.langHint": ["Choose the app language", "Escolhe o idioma do app", "Elige el idioma de la app", "Sprache der App wählen"],
+};
+function langIdx(){ return Math.max(0, LANGS.indexOf(cfg.lang || "en")); }
+function t(k, vars){
+  if(k == null) return "";
+  const e = I18N[k];
+  let s = e ? (e[langIdx()] ?? e[0] ?? k) : k;
+  if(vars) for(const key in vars) s = s.split("{" + key + "}").join(String(vars[key]));
+  return s;
+}
+function loc(){ return LOCALES[cfg.lang || "en"] || "en-GB"; }
+function setLang(l){
+  if(!LANGS.includes(l)) l = "en";
+  cfg.lang = l; saveCfg();
+  try{ localStorage.setItem("ceu.lang", JSON.stringify(l)); }catch(e){}
+  document.documentElement.lang = LOCALES[l];
+  applyStaticI18n();
+  if(state && state.data) renderAll();
+  renderSettings();
+}
+function applyStaticI18n(){
+  const set = (sel, txt) => { const el = document.querySelector(sel); if(el) el.textContent = txt; };
+  const setA = (sel, txt) => { const el = document.querySelector(sel); if(el) el.setAttribute("aria-label", txt); };
+  setA("#cityBtn", t("Cidades")); setA("#setBtn", t("Mais opções")); setA("#bbMap", t("Mapa")); setA("#bbList", t("Lista de locais"));
+  const q = $("#q"); if(q) q.placeholder = t("Adicionar cidade (ex.: Joinville)");
+  const h3s = document.querySelectorAll("#searchSheet h3"); if(h3s[0]) h3s[0].textContent = t("Locais");
+  const h3d = document.querySelectorAll("#setSheet h3"); if(h3d[0]) h3d[0].textContent = t("Definições");
+  const dw = $("#dwCond"); if(dw && !state.data) dw.textContent = t("A carregar…");
+  const cn = $("#cityName"); if(cn && !state.place) cn.textContent = t("A localizar…");
+}
+if(!LANGS.includes(cfg.lang)) cfg.lang = "en";
+
 const RT = v => isNum(v) ? Math.round(cfg.units.t === "f" ? v * 9 / 5 + 32 : v) : "–";
 const WS = v => { if(!isNum(v)) return "–"; const u = cfg.units.w; return Math.round(u === "ms" ? v / 3.6 : u === "mph" ? v / 1.609 : u === "kn" ? v / 1.852 : v); };
-const WU = () => ({ kmh: "km/h", ms: "m/s", mph: "mph", kn: "nós" })[cfg.units.w];
+const WU = () => ({ kmh: "km/h", ms: "m/s", mph: "mph", kn: t("nós") })[cfg.units.w];
 const PM = v => !isNum(v) ? "–" : cfg.units.p === "in" ? (v / 25.4).toFixed(2) : v.toFixed(1);
-const PU = () => cfg.units.p === "in" ? "pol" : "mm";
+const PU = () => cfg.units.p === "in" ? t("pol") : "mm";
 const PR = v => !isNum(v) ? "–" : cfg.units.pr === "mmhg" ? Math.round(v * .750062) : cfg.units.pr === "inhg" ? (v * .02953).toFixed(2) : Math.round(v);
 const PRU = () => ({ hpa: "hPa", mmhg: "mmHg", inhg: "inHg" })[cfg.units.pr];
 const store = {
@@ -601,7 +1212,7 @@ const WMO = {
   71:"Neve fraca",73:"Neve",75:"Neve forte",77:"Grãos de neve",80:"Aguaceiros fracos",81:"Aguaceiros",82:"Aguaceiros fortes",
   85:"Aguaceiros de neve",86:"Aguaceiros de neve fortes",95:"Trovoada",96:"Trovoada com granizo",99:"Trovoada com granizo forte"
 };
-const condTxt = (c, day) => (c === 0 && !day) ? "Noite limpa" : (c === 1 && !day) ? "Noite pouco nublada" : (WMO[c] || "—");
+const condTxt = (c, day) => (c === 0 && !day) ? t("Noite limpa") : (c === 1 && !day) ? t("Noite pouco nublada") : t(WMO[c] || "—");
 function kindOf(c){
   if(c === 0 || c === 1) return "clear"; if(c === 2) return "partly"; if(c === 3) return "cloudy";
   if(c === 45 || c === 48) return "fog"; if(c >= 51 && c <= 57) return "drizzle";
@@ -2820,13 +3431,14 @@ const arrow = dir => `<svg class="arw" viewBox="0 0 24 24" style="transform:rota
 const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
 const dirTxt = d => isNum(d) ? DIRS[Math.round(d / 22.5) % 16] : "–";
 const BF = [[1,"Calma"],[6,"Aragem"],[12,"Vento fraco"],[20,"Vento bonançoso"],[29,"Vento moderado"],[39,"Vento fresco"],[50,"Vento muito fresco"],[62,"Vento forte"],[75,"Vento muito forte"],[89,"Temporal"],[103,"Temporal desfeito"],[118,"Tempestade"],[1e9,"Furacão"]];
-const beaufort = v => { for(let i = 0; i < BF.length; i++) if(v < BF[i][0]) return { n: i, t: BF[i][1] }; return { n: 12, t: "Furacão" }; };
-const uvTxt = x => { const v = Math.round(x); return v < 3 ? "Baixo" : v < 6 ? "Moderado" : v < 8 ? "Elevado" : v < 11 ? "Muito elevado" : "Extremo"; };
-const uvAdv = v => v < 3 ? "Sem proteção necessária." : v < 6 ? "Óculos de sol e protetor a meio do dia." : v < 8 ? "Protetor solar e chapéu; evita o sol das 12h às 16h." : "Evita o sol a meio do dia; proteção máxima.";
-const aqTxt = v => v <= 20 ? "Boa" : v <= 40 ? "Razoável" : v <= 60 ? "Moderada" : v <= 80 ? "Má" : v <= 100 ? "Muito má" : "Extremamente má";
-const visTxt = m => m >= 20000 ? "Excelente" : m >= 10000 ? "Muito boa" : m >= 5000 ? "Boa" : m >= 2000 ? "Moderada" : m >= 1000 ? "Fraca" : "Muito fraca (nevoeiro)";
+const beaufort = v => { for(let i = 0; i < BF.length; i++) if(v < BF[i][0]) return { n: i, t: t(BF[i][1]) }; return { n: 12, t: t("Furacão") }; };
+const uvTxt = x => { const v = Math.round(x); return v < 3 ? t("Baixo") : v < 6 ? t("Moderado") : v < 8 ? t("Elevado") : v < 11 ? t("Muito elevado") : t("Extremo"); };
+const uvAdv = v => v < 3 ? t("Sem proteção necessária.") : v < 6 ? t("Óculos de sol e protetor a meio do dia.") : v < 8 ? t("Protetor solar e chapéu; evita o sol das 12h às 16h.") : t("Evita o sol a meio do dia; proteção máxima.");
+const aqTxt = v => v <= 20 ? t("Boa") : v <= 40 ? t("Razoável") : v <= 60 ? t("Moderada") : v <= 80 ? t("Má") : v <= 100 ? t("Muito má") : t("Extremamente má");
+const visTxt = m => m >= 20000 ? t("Excelente") : m >= 10000 ? t("Muito boa") : m >= 5000 ? t("Boa") : m >= 2000 ? t("Moderada") : m >= 1000 ? t("Fraca") : t("Muito fraca (nevoeiro)");
 const polLv = v => !isNum(v) ? null : v < 1 ? 0 : v < 20 ? 1 : v < 50 ? 2 : v < 200 ? 3 : 4;
 const POL_T = ["Nenhum","Baixo","Moderado","Elevado","Muito elevado"];
+const polT = v => t(POL_T[v]);
 const TSTOPS = [[-10,"#8b6cff"],[0,"#5b8cff"],[8,"#4cc3ff"],[14,"#5ee6a8"],[20,"#ffd84d"],[26,"#ffa53b"],[33,"#ff5e4d"],[40,"#d13a8a"]];
 function tColor(t){
   if(t <= TSTOPS[0][0]) return TSTOPS[0][1];
@@ -2867,21 +3479,21 @@ async function getPosition(){
 }
 async function reverseGeocode(lat, lon){
   try{
-    const j = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=pt`, 8000);
+    const j = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${cfg.lang || "en"}`, 8000);
     const name = j.city || j.locality || j.principalSubdivision;
     if(name) return { name, region: j.principalSubdivision && j.principalSubdivision !== name ? j.principalSubdivision : (j.countryName || ""), cc: j.countryCode || "" };
   }catch(e){}
-  const j = await fetchJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=pt`, 8000);
+  const j = await fetchJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=${cfg.lang || "en"}`, 8000);
   const a = j.address || {};
-  return { name: a.city || a.town || a.village || a.municipality || a.county || j.name || "Local atual", region: a.state || a.region || a.country || "", cc: (a.country_code || "").toUpperCase() };
+  return { name: a.city || a.town || a.village || a.municipality || a.county || j.name || t("Local atual"), region: a.state || a.region || a.country || "", cc: (a.country_code || "").toUpperCase() };
 }
 async function ipLocate(){
-  const j = await fetchJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=pt", 8000);
+  const j = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=${cfg.lang || "en"}`, 8000);
   if(!isNum(j.latitude)) throw new Error("sem IP");
-  return { lat: j.latitude, lon: j.longitude, name: j.city || j.locality || "Local aproximado", region: j.principalSubdivision || j.countryName || "", cc: j.countryCode || "", auto: true, approx: true };
+  return { lat: j.latitude, lon: j.longitude, name: j.city || j.locality || t("Local aproximado"), region: j.principalSubdivision || j.countryName || "", cc: j.countryCode || "", auto: true, approx: true };
 }
 async function locate(){
-  setSub("A obter a tua localização…", true);
+  setSub(t("A obter a tua localização…"), true);
   if(KDEP) return KDEP;
   if(KDE){ try{ return await ipLocate(); }catch(e){} }
   try{
@@ -2894,11 +3506,11 @@ async function locate(){
     store.set("ceu.lastAuto", p);
     return p;
   }catch(err){
-    if(err && err.code === 1) toast("Permissão de localização negada — a usar localização aproximada");
+    if(err && err.code === 1) toast(t("Permissão de localização negada — a usar localização aproximada"));
     const last = store.get("ceu.lastAuto");
     if(last) return { ...last, auto: true };
     try{ return await ipLocate(); }catch(e){}
-    return { lat: 38.7223, lon: -9.1393, name: "Lisboa", region: "Portugal", cc: "PT", auto: false };
+    return { lat: 38.7223, lon: -9.1393, name: t("Lisboa"), region: t("Portugal"), cc: "PT", auto: false };
   }
 }
 
@@ -2919,7 +3531,7 @@ async function fetchForecast(p){
   for(const id of [src.id, src.alt].filter(Boolean)){
     try{ return { fc: await fetchJSON(fcURL(p, id)), used: src.id }; }catch(e){ if(src.id === "auto") throw e; }
   }
-  toast("ECMWF indisponível — a usar o modo automático");
+  toast(t("ECMWF indisponível — a usar o modo automático"));
   return { fc: await fetchJSON(fcURL(p, "auto")), used: "auto" };
 }
 async function fetchAQ(p){
@@ -2986,7 +3598,7 @@ async function load(place, force){
   if(c){ state.data = c; renderAll(); }
   const maxAge = Math.max(5, cfg.sync || 15) * 60000;
   if(c && !force && Date.now() - c.ts < maxAge){ renderSub(); return; }
-  setSub("A atualizar…", true);
+  setSub(t("A atualizar…"), true);
   try{
     const { fc, used } = await fetchForecast(place);
     if(my !== state.req) return;
@@ -3003,7 +3615,7 @@ async function load(place, force){
   }catch(e){
     console.error(e);
     if(my !== state.req) return;
-    toast(state.data ? "Sem ligação — a mostrar os últimos dados" : "Não foi possível obter a previsão");
+    toast(state.data ? t("Sem ligação — a mostrar os últimos dados") : t("Não foi possível obter a previsão"));
     renderSub();
     /* sem rede (ex.: logo ao ligar o computador): volta a tentar sozinho, cada vez com mais intervalo */
     clearTimeout(retryT); retryT = setTimeout(() => refresh(true), Math.min(300000, 4000 * 2 ** Math.min(retryN++, 6)));
@@ -3043,10 +3655,10 @@ function go(i){
 function setSub(t, loading){ $("#subTxt").textContent = t; $("#sub").classList.toggle("loading", !!loading); }
 function renderSub(){
   const d = state.data, p = state.place; if(!d || !p) return;
-  const t = new Date(d.ts), parts = [];
+  const dt = new Date(d.ts), parts = [];
   if(p.region) parts.push(p.region);
-  if(p.auto && p.approx) parts.push("localização aproximada");
-  parts.push(`atualizado às ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`);
+  if(p.auto && p.approx) parts.push(t("localização aproximada"));
+  parts.push(t("updated.at", {h: String(dt.getHours()).padStart(2,"0"), m: String(dt.getMinutes()).padStart(2,"0")}));
   setSub(parts.join(" · "), false);
 }
 function renderHeader(){
@@ -3109,51 +3721,51 @@ function summary(fc, idx){
   if(nc){
     if(wet(cur.precipitation) || wet(nc[0].v)){
       const stop = nc.findIndex(x => !wet(x.v));
-      return { wet: true, t: stop < 0 ? "Chuva contínua nas próximas 2 horas." : `A chuva deve parar por volta das ${hhmm(nc[stop].t)}.` };
+      return { wet: true, t: stop < 0 ? t("Chuva contínua nas próximas 2 horas.") : t("rain.stops", {t: hhmm(nc[stop].t)}) };
     }
     const start = nc.findIndex(x => wet(x.v));
-    if(start >= 0) return { wet: true, t: `Chuva a partir das ${hhmm(nc[start].t)}.` };
+    if(start >= 0) return { wet: true, t: t("rain.from", {t: hhmm(nc[start].t)}) };
   }
   const ppArr = H.precipitation_probability || [], pArr = H.precipitation || [];
   for(let i = idx + 1; i < Math.min(idx + 13, H.time.length); i++){
     const pp = ppArr[i];
     if((pp ?? 0) >= 50 || (pArr[i] ?? 0) >= 0.3)
-      return { wet: true, t: isNum(pp) ? `Chuva provável a partir das ${hh(H.time[i])} (${pp}%).` : `Chuva prevista a partir das ${hh(H.time[i])}.` };
+      return { wet: true, t: isNum(pp) ? t("rain.likely", {t: hh(H.time[i]), p: pp}) : t("rain.expected", {t: hh(H.time[i])}) };
   }
   let peak = idx; for(let i = idx; i < Math.min(idx + 12, H.time.length); i++) if(isNum(H.temperature_2m[i]) && (!isNum(H.temperature_2m[peak]) || H.temperature_2m[i] > H.temperature_2m[peak])) peak = i;
   const gust = safeMax((H.wind_gusts_10m || []).slice(idx, idx + 12).filter(isNum), 0);
-  let s = "Sem chuva nas próximas 12 horas.";
-  if(gust >= 50) s += ` Rajadas até ${WS(gust)} ${WU()}.`;
-  else if(peak > idx && isNum(H.temperature_2m[peak])) s += ` Máxima de ${RT(H.temperature_2m[peak])}° por volta das ${hh(H.time[peak])}.`;
+  let s = t("Sem chuva nas próximas 12 horas.");
+  if(gust >= 50) s += t("gusts.upto", {v: WS(gust), u: WU()});
+  else if(peak > idx && isNum(H.temperature_2m[peak])) s += t("max.around", {v: RT(H.temperature_2m[peak]), t: hh(H.time[peak])});
   return { wet: false, t: s };
 }
 function renderHero(fc, idx, di, w){
   const c = fc.current, D = fc.daily, s = summary(fc, idx), aq = state.data.aq;
-  const src = state.data.used === "auto" ? "Automático" : "ECMWF 9 km";
-  const ipma = w ? (w.list.length ? "" : ` · <b>sem avisos IPMA</b>`) : "";
-  const aqv = aq && aq.current && isNum(aq.current.european_aqi) ? `<span>Ar ${Math.round(aq.current.european_aqi)}</span>` : "";
+  const src = state.data.used === "auto" ? t("Automático") : "ECMWF 9 km";
+  const ipma = w ? (w.list.length ? "" : ` · <b>${t("sem avisos IPMA")}</b>`) : "";
+  const aqv = aq && aq.current && isNum(aq.current.european_aqi) ? `<span>${t("hero.air", {v: Math.round(aq.current.european_aqi)})}</span>` : "";
   $("#heroTxt").innerHTML = `
     <div class="h-a">
       <div class="h-temp">${RT(c.temperature_2m)}<sup>°</sup></div>
       <div class="h-cond">${icon(c.weather_code, c.is_day)}<span>${esc(condTxt(c.weather_code, c.is_day))}</span></div>
     </div>
     <div class="h-b">
-      <div class="h-hl"><span>↑ ${RT(D.temperature_2m_max[di])}°</span> <span>↓ ${RT(D.temperature_2m_min[di])}°</span> <i></i> <span>Sensação ${RT(c.apparent_temperature)}°</span>${aqv ? ` <i></i> ${aqv}` : ""}</div>
+      <div class="h-hl"><span>↑ ${RT(D.temperature_2m_max[di])}°</span> <span>↓ ${RT(D.temperature_2m_min[di])}°</span> <i></i> <span>${t("Sensação")} ${RT(c.apparent_temperature)}°</span>${aqv ? ` <i></i> ${aqv}` : ""}</div>
       <div class="h-sum${s.wet ? " wet" : ""}">${esc(s.t)}</div>
-      <div class="h-src">Fonte: <b>${src}</b>${ipma}${state.monName ? ` · ${esc(state.monName)}` : ""}</div>
+      <div class="h-src">${t("Fonte:")} <b>${src}</b>${ipma}${state.monName ? ` · ${esc(state.monName)}` : ""}</div>
     </div>`;
 }
 function renderWarnings(w){
   const box = $("#warnings"); box.innerHTML = "";
   if(!w || !w.list.length) return;
-  const LV = { yellow: "Amarelo", orange: "Laranja", red: "Vermelho" }, RK = { yellow: 1, orange: 2, red: 3 };
+  const LV = { yellow: t("Amarelo"), orange: t("Laranja"), red: t("Vermelho") }, RK = { yellow: 1, orange: 2, red: 3 };
   const hh2 = d => `${String(d.getHours()).padStart(2, "0")}h`;
   const per = (a, b) => { const A = new Date(a), B = new Date(b);
-    return A.toDateString() === B.toDateString() ? `${WD[A.getDay()]} ${hh2(A)}–${hh2(B)}` : `${WD[A.getDay()]} ${hh2(A)} – ${WD[B.getDay()]} ${hh2(B)}`; };
+    return A.toDateString() === B.toDateString() ? `${t(WD[A.getDay()])} ${hh2(A)}–${hh2(B)}` : `${t(WD[A.getDay()])} ${hh2(A)} – ${t(WD[B.getDay()])} ${hh2(B)}`; };
   /* o IPMA publica um aviso por período e às vezes repete-o: junta tudo por tipo */
   const groups = {};
   w.list.forEach(x => {
-    const k = x.awarenessTypeName || "Aviso";
+    const k = x.awarenessTypeName || t("Aviso");
     const g = groups[k] || (groups[k] = { type: k, lv: x.awarenessLevelID, periods: [], texts: [] });
     if(RK[x.awarenessLevelID] > RK[g.lv]) g.lv = x.awarenessLevelID;
     const pk = x.startTime + "|" + x.endTime;
@@ -3165,8 +3777,8 @@ function renderWarnings(w){
   list.forEach(g => g.periods.sort((a, b) => a.s.localeCompare(b.s)));
   const top = list[0].lv;
   box.innerHTML = `<details class="warn ${top}"><summary><i></i><div>
-      <b>${list.length === 1 ? `Aviso ${LV[top].toLowerCase()} · ${esc(list[0].type)}` : `${list.length} avisos IPMA · ${esc(list.map(g => g.type).join(", "))}`}</b>
-      <p>${esc(w.area)} · ${list[0].periods.map(q => per(q.s, q.e)).join(", ")} · toca para detalhes</p></div></summary>
+      <b>${list.length === 1 ? t("warn.one", {level: LV[top].toLowerCase(), type: esc(list[0].type)}) : t("warn.many", {n: list.length, types: esc(list.map(g => g.type).join(", "))})}</b>
+      <p>${esc(w.area)} · ${list[0].periods.map(q => per(q.s, q.e)).join(", ")} · ${t("toca para detalhes")}</p></div></summary>
     ${list.map(g => `<div class="wg"><span class="wd ${g.lv}"></span><div><b>${LV[g.lv]} · ${esc(g.type)}</b>
       <p class="wp">${g.periods.map(q => per(q.s, q.e)).join(" · ")}</p>${g.texts.map(t => `<p>${esc(t)}</p>`).join("")}</div></div>`).join("")}
   </details>`;
@@ -3196,8 +3808,8 @@ function renderHourly(fc, idx){
   const maxRain = Math.max(1, safeMax(rains, 0));
   let h = "";
   for(let k = 0; k < N; k++){
-    const i = idx + k, t = H.time[i], h0 = t.slice(11, 13) === "00";
-    const lbl = k === 0 ? "Agora" : h0 ? WD[dateOf(t).getDay()] : t.slice(11, 13) + "h";
+    const i = idx + k, tm = H.time[i], h0 = tm.slice(11, 13) === "00";
+    const lbl = k === 0 ? t("Agora") : h0 ? t(WD[dateOf(tm).getDay()]) : tm.slice(11, 13) + "h";
     if(hourMode === "temp"){
       const pp = H.precipitation_probability ? H.precipitation_probability[i] : null;
       h += `<div class="hc${k === 0 ? " now" : h0 ? " d0" : ""}"><span class="t">${lbl}</span>
@@ -3226,8 +3838,8 @@ function renderHourly(fc, idx){
         <span class="subv">${isNum(uv) && uv >= 3 ? uvTxt(uv).slice(0, 4) : ""}</span></div>`;
     }
   }
-  const tabs = `<div class="htabs" id="hTabs">${HMODES.map(([k, l]) => `<button data-hm="${k}" class="${hourMode === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-  $("#hourly").innerHTML = `<h2>Próximas 48 horas${tabs}</h2><div class="hs"><div class="hwrap">${curve}<div class="hrow">${h}</div></div></div>`;
+  const tabs = `<div class="htabs" id="hTabs">${HMODES.map(([k, l]) => `<button data-hm="${k}" class="${hourMode === k ? "on" : ""}">${t(l)}</button>`).join("")}</div>`;
+  $("#hourly").innerHTML = `<h2>${t("Próximas 48 horas")}${tabs}</h2><div class="hs"><div class="hwrap">${curve}<div class="hrow">${h}</div></div></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("#hTabs button"); if(!b || !state.data || !state.data.fc) return;
@@ -3242,9 +3854,9 @@ function renderNowcast(fc){
   if(!nc || tot < .1){ box.hidden = true; return; }
   box.hidden = false;
   const mx = Math.max(.5, ...nc.map(x => x.v || 0));
-  box.innerHTML = `<h2>Chuva nas próximas 2 horas<span>${PM(tot)} ${PU()}</span></h2>
+  box.innerHTML = `<h2>${t("Chuva nas próximas 2 horas")}<span>${PM(tot)} ${PU()}</span></h2>
     <div class="nb">${nc.map(x => `<i class="${(x.v || 0) < .05 ? "z" : ""}" style="height:${Math.max(5, (x.v || 0) / mx * 100)}%"></i>`).join("")}</div>
-    <div class="na"><span>agora</span><span>30 min</span><span>1 h</span><span>1h30</span><span>2 h</span></div>`;
+    <div class="na"><span>${t("agora")}</span><span>${t("30 min")}</span><span>${t("1 h")}</span><span>${t("1h30")}</span><span>${t("2 h")}</span></div>`;
 }
 function renderDaily(fc, di = 0){
   const D = fc.daily, n = D.time.length - di;
@@ -3252,28 +3864,28 @@ function renderDaily(fc, di = 0){
   const lo = safeMin(mins, 0), hi = safeMax(maxs, 1), span = (hi - lo) || 1;
   const pct = t => ((t - lo) / span * 100).toFixed(1);
   const cur = fc.current.temperature_2m;
-  const rows = D.time.slice(di).map((t, off) => {
+  const rows = D.time.slice(di).map((ds, off) => {
     const i = di + off, mn = D.temperature_2m_min[i], mx = D.temperature_2m_max[i]; if(!isNum(mn) || !isNum(mx)) return "";
-    const dt = dateOf(t), pp = D.precipitation_probability_max ? D.precipitation_probability_max[i] : null, ps = D.precipitation_sum ? D.precipitation_sum[i] : null;
+    const dt = dateOf(ds), pp = D.precipitation_probability_max ? D.precipitation_probability_max[i] : null, ps = D.precipitation_sum ? D.precipitation_sum[i] : null;
     const ph = D.precipitation_hours ? D.precipitation_hours[i] : null, dl = D.daylight_duration ? D.daylight_duration[i] : null;
     const dlTxt = isNum(dl) ? `${Math.floor(dl / 3600)}h${String(Math.round(dl % 3600 / 60)).padStart(2, "0")}` : "–";
     const dot = off === 0 && isNum(cur) ? `<b style="left:${Math.min(100, Math.max(0, pct(cur)))}%"></b>` : "";
     return `<details class="day"><summary>
-        <span class="dn">${off === 0 ? "Hoje" : WD[dt.getDay()]}</span>${icon(D.weather_code[i], true)}
+        <span class="dn">${off === 0 ? t("Hoje") : t(WD[dt.getDay()])}</span>${icon(D.weather_code[i], true)}
         <span class="dp">${isNum(pp) && pp >= 20 ? pp + "%" : ""}</span><span class="dmn">${RT(mn)}°</span>
         <span class="bar"><i style="left:${pct(mn)}%;right:${(100 - pct(mx)).toFixed(1)}%;background:linear-gradient(90deg,${tColor(mn)},${tColor(mx)})"></i>${dot}</span>
         <span class="dmx">${RT(mx)}°</span></summary>
       <div class="dx">
-        <div class="full">${WDL[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]} · ${esc(WMO[D.weather_code[i]] || "")}</div>
-        <div><small>Chuva</small><span>${PM(ps)} ${PU()}${isNum(pp) ? ` · ${pp}%` : ""}${isNum(ph) && ph > 0 ? ` (${R(ph)}h)` : ""}</span></div>
-        <div><small>Vento</small><span>${WS(D.wind_speed_10m_max[i])} ${WU()} ${dirTxt(D.wind_direction_10m_dominant[i])}</span></div>
-        <div><small>Rajadas</small><span>${WS(D.wind_gusts_10m_max[i])} ${WU()}</span></div>
-        <div><small>Sensação</small><span>${RT(D.apparent_temperature_min[i])}° / ${RT(D.apparent_temperature_max[i])}°</span></div>
-        <div><small>UV máx.</small><span>${isNum(D.uv_index_max[i]) ? Math.round(D.uv_index_max[i]) + " · " + uvTxt(D.uv_index_max[i]) : "–"}</span></div>
-        <div><small>Sol (${dlTxt})</small><span>${hhmm(D.sunrise[i])} – ${hhmm(D.sunset[i])}</span></div>
+        <div class="full">${t(WDL[dt.getDay()])}, ${dt.getDate()} ${t(MON[dt.getMonth()])} · ${esc(t(WMO[D.weather_code[i]] || ""))}</div>
+        <div><small>${t("Chuva")}</small><span>${PM(ps)} ${PU()}${isNum(pp) ? ` · ${pp}%` : ""}${isNum(ph) && ph > 0 ? ` (${R(ph)}h)` : ""}</span></div>
+        <div><small>${t("Vento")}</small><span>${WS(D.wind_speed_10m_max[i])} ${WU()} ${dirTxt(D.wind_direction_10m_dominant[i])}</span></div>
+        <div><small>${t("Rajadas")}</small><span>${WS(D.wind_gusts_10m_max[i])} ${WU()}</span></div>
+        <div><small>${t("Sensação")}</small><span>${RT(D.apparent_temperature_min[i])}° / ${RT(D.apparent_temperature_max[i])}°</span></div>
+        <div><small>${t("UV máx.")}</small><span>${isNum(D.uv_index_max[i]) ? Math.round(D.uv_index_max[i]) + " · " + uvTxt(D.uv_index_max[i]) : "–"}</span></div>
+        <div><small>${t("Sol")} (${dlTxt})</small><span>${hhmm(D.sunrise[i])} – ${hhmm(D.sunset[i])}</span></div>
       </div></details>`;
   }).join("");
-  $("#daily").innerHTML = `<h2>${n} dias</h2>${rows}`;
+  $("#daily").innerHTML = `<h2>${t("daily.days", {n})}</h2>${rows}`;
 }
 
 /* ---------- cartões (estilo Honor / Samsung) ---------- */
@@ -3293,19 +3905,21 @@ const CI = {
 };
 const ci = (k, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${CI[k]}</svg>`;
 const CARDS = [["aq","Qualidade do ar"],["uv","Índice UV"],["feel","Sensação térmica"],["wind","Vento"],["map","Mapa"],["sun","Sol"],["hum","Humidade"],["vis","Visibilidade"],["pres","Pressão"],["act","Atividades"],["pol","Pólen"],["rain","Precipitação"],["moon","Lua"]];
+const cardLabel = k => t((CARDS.find(c => c[0] === k) || ["", k])[1]);
 const CARD_OF = { "Qualidade do ar":"aq","Índice UV":"uv","Sensação térmica":"feel","Vento":"wind","Mapa de precipitação":"map","Pôr do sol":"sun","Nascer do sol":"sun","Humidade":"hum","Visibilidade":"vis","Pressão":"pres","Atividades e bem-estar":"act","Pólen":"pol","Precipitação":"rain","Fase da lua":"moon" };
-const card = (ico, label, body, cls = "") => cfg.hidden.includes(CARD_OF[label]) ? "" : `<div class="cd ${cls}"><div class="cl">${ci(ico)}${label}</div>${body}</div>`;
+const card = (ico, label, body, cls = "") => cfg.hidden.includes(CARD_OF[label]) ? "" : `<div class="cd ${cls}"><div class="cl">${ci(ico)}${t(label)}</div>${body}</div>`;
 const scale = (pct, grad) => `<div class="sc" style="background:${grad}"><b style="left:${Math.max(0, Math.min(100, pct))}%"></b></div>`;
 
 const BF_DESC = ["o fumo sobe na vertical","o fumo mostra a direção do vento","sente-se o vento na cara e as folhas mexem","folhas e ramos finos em movimento, bandeiras desfraldadas",
   "levanta poeira e papéis, os ramos pequenos mexem","as árvores pequenas baloiçam","ramos grandes em movimento, difícil usar guarda-chuva","árvores inteiras em movimento, custa andar contra o vento",
   "partem-se ramos das árvores","pequenos danos em telhados","árvores arrancadas, danos importantes","danos generalizados","devastação"];
 const DIR_PT = { N:"norte", NNE:"nor-nordeste", NE:"nordeste", ENE:"lés-nordeste", E:"leste", ESE:"lés-sudeste", SE:"sudeste", SSE:"su-sudeste", S:"sul", SSO:"su-sudoeste", SO:"sudoeste", OSO:"oés-sudoeste", O:"oeste", ONO:"oés-noroeste", NO:"noroeste", NNO:"nor-noroeste" };
-const humDesc = h => h < 30 ? "Ar muito seco, pode irritar pele e olhos." : h < 45 ? "Ar seco mas confortável." : h < 65 ? "Humidade confortável." : h < 85 ? "Bastante húmido, é provável formar-se orvalho." : "Muito húmido, sensação abafada ou nevoeiro.";
-const dewComfort = dp => !isNum(dp) ? "" : dp < 10 ? "Seco" : dp < 16 ? "Confortável" : dp < 20 ? "Húmido" : "Abafado";
-const presDesc = p => p < 1000 ? "Pressão baixa, tempo instável." : p < 1010 ? "Pressão ligeiramente baixa." : p < 1020 ? "Pressão normal, confortável." : p < 1030 ? "Pressão ligeiramente alta, tempo estável." : "Pressão alta, tempo seco e estável.";
-const aqAdv = v => v <= 40 ? "Sem restrições para atividades ao ar livre." : v <= 60 ? "Pessoas sensíveis devem moderar o esforço prolongado." : v <= 80 ? "Reduz a atividade intensa ao ar livre." : "Evita atividades ao ar livre.";
-const uvAdv2 = v => v < 3 ? "Risco de escaldão quase nulo." : v < 6 ? "Usa protetor solar a meio do dia." : v < 8 ? "Protetor, chapéu e óculos; evita o sol das 12h às 16h." : "Evita o sol a meio do dia; proteção máxima.";
+const dirName = k => t(DIR_PT[k] || "");
+const humDesc = h => h < 30 ? t("Ar muito seco, pode irritar pele e olhos.") : h < 45 ? t("Ar seco mas confortável.") : h < 65 ? t("Humidade confortável.") : h < 85 ? t("Bastante húmido, é provável formar-se orvalho.") : t("Muito húmido, sensação abafada ou nevoeiro.");
+const dewComfort = dp => !isNum(dp) ? "" : dp < 10 ? t("Seco") : dp < 16 ? t("Confortável") : dp < 20 ? t("Húmido") : t("Abafado");
+const presDesc = p => p < 1000 ? t("Pressão baixa, tempo instável.") : p < 1010 ? t("Pressão ligeiramente baixa.") : p < 1020 ? t("Pressão normal, confortável.") : p < 1030 ? t("Pressão ligeiramente alta, tempo estável.") : t("Pressão alta, tempo seco e estável.");
+const aqAdv = v => v <= 40 ? t("Sem restrições para atividades ao ar livre.") : v <= 60 ? t("Pessoas sensíveis devem moderar o esforço prolongado.") : v <= 80 ? t("Reduz a atividade intensa ao ar livre.") : t("Evita atividades ao ar livre.");
+const uvAdv2 = v => v < 3 ? t("Risco de escaldão quase nulo.") : v < 6 ? t("Usa protetor solar a meio do dia.") : v < 8 ? t("Protetor, chapéu e óculos; evita o sol das 12h às 16h.") : t("Evita o sol a meio do dia; proteção máxima.");
 
 function moonInfo(d = new Date()){
   const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
@@ -3313,7 +3927,7 @@ function moonInfo(d = new Date()){
   const illum = (1 - Math.cos(th)) / 2;
   const N = ["Lua nova","Lua crescente","Quarto crescente","Crescente gibosa","Lua cheia","Minguante gibosa","Quarto minguante","Lua minguante"];
   const name = N[Math.floor(((age / syn) * 8 + .5)) % 8];
-  const addD = n => { const x = new Date(d.getTime() + n * 864e5); return `${x.getDate()} ${MON[x.getMonth()]}`; };
+  const addD = n => { const x = new Date(d.getTime() + n * 864e5); return `${x.getDate()} ${t(MON[x.getMonth()])}`; };
   const toFull = ((syn / 2 - age) + syn) % syn, toNew = syn - age;
   return { age, th, illum, name, nextFull: addD(toFull), nextNew: addD(toNew), toFull, toNew };
 }
@@ -3347,7 +3961,7 @@ function activities(fc, idx, di = 0, aqv = null){
   const mx = (k, a, b) => safeMax(rng(a, b).map(i => hv(k, i)).filter(isNum), 0);
   const sum = (k, a, b) => rng(a, b).reduce((s, i) => s + (hv(k, i) || 0), 0);
   const ppNext = (h) => mx("precipitation_probability", 0, h);
-  const at = c.apparent_temperature ?? c.temperature_2m, t = c.temperature_2m, w = c.wind_speed_10m ?? 0, g = c.wind_gusts_10m ?? 0;
+  const at = c.apparent_temperature ?? c.temperature_2m, tempNow = c.temperature_2m, w = c.wind_speed_10m ?? 0, g = c.wind_gusts_10m ?? 0;
   const badAir = isNum(aqv) ? (aqv > 80 ? 2 : aqv > 60 ? 1 : 0) : 0;
   const sportScore = (i, windLim) => {
     const T = hv("apparent_temperature", i) ?? at, P = hv("precipitation_probability", i) ?? 0, W = hv("wind_speed_10m", i) ?? w, day = hv("is_day", i);
@@ -3357,8 +3971,8 @@ function activities(fc, idx, di = 0, aqv = null){
   const best = (windLim) => { let b = null; rng(0, 14).forEach(i => { if(!hv("is_day", i)) return; const s = sportScore(i, windLim); if(b == null || s > b.s) b = { s, i }; }); return b; };
   const sport = (lbl, ic, windLim) => {
     const now = sportScore(idx, windLim), b = best(windLim);
-    const txt = ["Mau para " + lbl, "Razoável para " + lbl, "Bom para " + lbl][now];
-    const tip = b && b.s > now ? ` · melhor às ${hh(H.time[b.i])}` : "";
+    const txt = [t("act.bad", {x: t(lbl)}), t("act.fair", {x: t(lbl)}), t("act.good", {x: t(lbl)})][now];
+    const tip = b && b.s > now ? t("act.best", {t: hh(H.time[b.i])}) : "";
     return { ic, lv: now, t: txt + tip };
   };
   const out = [];
@@ -3366,31 +3980,31 @@ function activities(fc, idx, di = 0, aqv = null){
   out.push(sport("pedalar", "bike", 18));
   const visNow = hv("visibility", idx) ?? 1e5;
   const hikeLv = ppNext(6) >= 60 || g > 60 || badAir === 2 ? 0 : ppNext(6) >= 30 || g > 40 || visNow < 3000 || badAir === 1 ? 1 : 2;
-  out.push({ ic: "hike", lv: hikeLv, t: ["Desaconselhável para caminhadas", "Caminhadas com cuidado", "Bom para caminhadas"][hikeLv] });
+  out.push({ ic: "hike", lv: hikeLv, t: t(["Desaconselhável para caminhadas", "Caminhadas com cuidado", "Bom para caminhadas"][hikeLv]) });
   const pTrend = (hv("pressure_msl", idx) ?? 0) - (hv("pressure_msl", Math.max(0, idx - 3)) ?? 0);
   const fishLv = w > 30 || ppNext(4) >= 70 ? 0 : (w < 20 && pTrend <= .5) ? 2 : 1;
-  out.push({ ic: "fish", lv: fishLv, t: ["Mau para pescar", "Razoável para pescar", "Bom para pescar"][fishLv] });
-  const jt = at < 0 ? "Casaco grosso, gorro e luvas" : at < 8 ? "Casaco quente recomendado" : at < 15 ? "Casaco leve recomendado" : at < 21 ? "Camisola ou casaco fino" : at < 27 ? "Roupa leve" : "Roupa muito leve e fresca";
-  out.push({ ic: "jacket", lv: -1, t: jt + (ppNext(8) >= 50 ? " e guarda-chuva" : "") });
-  const dr = (D.temperature_2m_max[di] ?? t) - (D.temperature_2m_min[di] ?? t);
+  out.push({ ic: "fish", lv: fishLv, t: t(["Mau para pescar", "Razoável para pescar", "Bom para pescar"][fishLv]) });
+  const jt = at < 0 ? t("Casaco grosso, gorro e luvas") : at < 8 ? t("Casaco quente recomendado") : at < 15 ? t("Casaco leve recomendado") : at < 21 ? t("Camisola ou casaco fino") : at < 27 ? t("Roupa leve") : t("Roupa muito leve e fresca");
+  out.push({ ic: "jacket", lv: -1, t: jt + (ppNext(8) >= 50 ? t(" e guarda-chuva") : "") });
+  const dr = (D.temperature_2m_max[di] ?? tempNow) - (D.temperature_2m_min[di] ?? tempNow);
   const coldLv = (dr >= 12 || (at < 5 && c.relative_humidity_2m > 80)) ? 0 : (dr >= 8 || at < 8) ? 1 : 2;
-  out.push({ ic: "cold", lv: coldLv, t: ["Risco elevado de constipação", "Risco moderado de constipação", "Risco baixo de constipação"][coldLv] });
+  out.push({ ic: "cold", lv: coldLv, t: t(["Risco elevado de constipação", "Risco moderado de constipação", "Risco baixo de constipação"][coldLv]) });
   const jLv = (c.relative_humidity_2m > 85 && pTrend < -1) || (at < 3 && c.relative_humidity_2m > 80) ? 0 : (c.relative_humidity_2m > 80 || pTrend < -1.5 || at < 6) ? 1 : 2;
-  out.push({ ic: "joint", lv: jLv, t: ["Probabilidade alta de dores articulares", "Probabilidade moderada de dores articulares", "Probabilidade baixa de dores articulares"][jLv] });
+  out.push({ ic: "joint", lv: jLv, t: t(["Probabilidade alta de dores articulares", "Probabilidade moderada de dores articulares", "Probabilidade baixa de dores articulares"][jLv]) });
   const nightIdx = H.time.map((tm, i) => i).filter(i => i >= idx && i < idx + 30 && !hv("is_day", i)).slice(0, 8);
   const ncl = nightIdx.length ? nightIdx.reduce((s, i) => s + (hv("cloud_cover", i) ?? 100), 0) / nightIdx.length : 100;
   const mi = moonInfo(); let stLv = ncl < 25 ? 2 : ncl < 55 ? 1 : 0; if(stLv === 2 && mi.illum > .75) stLv = 1;
-  out.push({ ic: "stars", lv: stLv, t: ["Mau para observar estrelas", "Razoável para observar estrelas", "Bom para observar estrelas"][stLv] + (stLv && mi.illum > .75 ? " (lua cheia)" : "") });
+  out.push({ ic: "stars", lv: stLv, t: t(["Mau para observar estrelas", "Razoável para observar estrelas", "Bom para observar estrelas"][stLv]) + (stLv && mi.illum > .75 ? t(" (lua cheia)") : "") });
   const rain48 = sum("precipitation", 0, 48), pp48 = mx("precipitation_probability", 0, 48);
   const carLv = rain48 >= 1 || pp48 >= 60 ? 0 : pp48 >= 35 ? 1 : 2;
-  out.push({ ic: "car", lv: carLv, t: ["Não compensa lavar o carro", "Lavar o carro: talvez", "Bom para lavar o carro"][carLv] });
+  out.push({ ic: "car", lv: carLv, t: t(["Não compensa lavar o carro", "Lavar o carro: talvez", "Bom para lavar o carro"][carLv]) });
   const lLv = ppNext(8) >= 50 || c.relative_humidity_2m > 90 ? 0 : (ppNext(8) >= 25 || c.relative_humidity_2m > 75 || w < 3) ? 1 : 2;
-  out.push({ ic: "laundry", lv: lLv, t: ["Mau para estender roupa", "Roupa seca devagar", "Bom para estender roupa"][lLv] });
+  out.push({ ic: "laundry", lv: lLv, t: t(["Mau para estender roupa", "Roupa seca devagar", "Bom para estender roupa"][lLv]) });
   const fLv = g > 65 || kindOf(c.weather_code) === "storm" || visNow < 800 || kindOf(c.weather_code) === "snow" ? 0 : (g > 45 || kindOf(c.weather_code) === "heavy" || visNow < 3000) ? 1 : 2;
-  out.push({ ic: "plane", lv: fLv, t: ["Probabilidade alta de atrasos de voo", "Probabilidade moderada de atrasos de voo", "Probabilidade baixa de atrasos de voo"][fLv] });
-  const tmax = D.temperature_2m_max[di] ?? t, uvm = (D.uv_index_max && D.uv_index_max[di]) ?? 0, dpp = (D.precipitation_probability_max && D.precipitation_probability_max[di]) ?? 0;
+  out.push({ ic: "plane", lv: fLv, t: t(["Probabilidade alta de atrasos de voo", "Probabilidade moderada de atrasos de voo", "Probabilidade baixa de atrasos de voo"][fLv]) });
+  const tmax = D.temperature_2m_max[di] ?? tempNow, uvm = (D.uv_index_max && D.uv_index_max[di]) ?? 0, dpp = (D.precipitation_probability_max && D.precipitation_probability_max[di]) ?? 0;
   const bLv = tmax >= 25 && dpp < 25 && w < 25 ? 2 : tmax >= 21 && dpp < 40 ? 1 : 0;
-  out.push({ ic: "beach", lv: bLv, t: ["Dia pouco indicado para praia", "Praia possível, sem grande calor", "Bom dia de praia" + (uvm >= 6 ? " (protetor!)" : "")][bLv] });
+  out.push({ ic: "beach", lv: bLv, t: t(["Dia pouco indicado para praia", "Praia possível, sem grande calor", "Bom dia de praia"][bLv]) + (bLv === 2 && uvm >= 6 ? t(" (protetor!)") : "") });
   return out;
 }
 
@@ -3403,7 +4017,7 @@ function windyURL(p, ov){
 let mapOverlay = store.get("ceu.mapOv", "rain");
 function mountMap(){
   const fr = $("#windy"); if(!fr || !state.place) return;
-  if(window.__DEMO__){ fr.outerHTML = `<div class="mapph">O mapa interativo do Windy (chuva, radar, vento, nuvens, temperatura) aparece aqui no app.<br>Na demonstração os mapas externos estão bloqueados.</div>`; return; }
+  if(window.__DEMO__){ fr.outerHTML = `<div class="mapph">${t("map.demo")}</div>`; return; }
   const url = windyURL(state.place, mapOverlay);
   if(fr.dataset.src !== url){ fr.dataset.src = url; fr.src = url; }
 }
@@ -3423,19 +4037,19 @@ function renderDetails(fc, idx, di, aq){
     ${scale((uv || 0) / 11 * 100, "linear-gradient(90deg,#5ee67a,#ffe14d 30%,#ff9a3c 55%,#ff4d4d 75%,#b05cff)")}<p>${uvAdv2(Math.max(uv || 0, 0))}</p>`));
   /* sensação + vento */
   const diff = (c.apparent_temperature ?? c.temperature_2m) - c.temperature_2m, ws = c.wind_speed_10m;
-  const fdesc = diff <= -4 ? "Parece bastante mais frio do que está." : diff <= -1.5 ? (ws > 15 ? "O vento faz parecer mais frio." : "Parece um pouco mais frio.") : diff >= 3 ? "A humidade faz parecer mais quente." : diff >= 1.5 ? "Parece um pouco mais quente." : "Semelhante à temperatura real.";
-  out.push(card("therm", "Sensação térmica", `<div class="cv big">${RT(c.apparent_temperature)}°</div><div class="cs">Temperatura real: ${RT(c.temperature_2m)}°</div><p>${fdesc}</p>`));
-  const wd = c.wind_direction_10m, bf = beaufort(ws || 0), dname = DIR_PT[dirTxt(wd)] || "";
+  const fdesc = diff <= -4 ? t("Parece bastante mais frio do que está.") : diff <= -1.5 ? (ws > 15 ? t("O vento faz parecer mais frio.") : t("Parece um pouco mais frio.")) : diff >= 3 ? t("A humidade faz parecer mais quente.") : diff >= 1.5 ? t("Parece um pouco mais quente.") : t("Semelhante à temperatura real.");
+  out.push(card("therm", "Sensação térmica", `<div class="cv big">${RT(c.apparent_temperature)}°</div><div class="cs">${t("Temperatura real: ")}${RT(c.temperature_2m)}°</div><p>${fdesc}</p>`));
+  const wd = c.wind_direction_10m, bf = beaufort(ws || 0), dname = dirName(dirTxt(wd));
   const ticks = Array.from({ length: 48 }, (_, i) => { const a = i * 7.5 * Math.PI / 180, r1 = 37;
     return `<line x1="${(50 + Math.sin(a) * r1).toFixed(1)}" y1="${(50 - Math.cos(a) * r1).toFixed(1)}" x2="${(50 + Math.sin(a) * 42).toFixed(1)}" y2="${(50 - Math.cos(a) * 42).toFixed(1)}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`; }).join("");
   out.push(card("wind", "Vento", `<svg class="comp" viewBox="0 0 100 100">${ticks}
-      ${["N","E","S","O"].map((l, i) => `<text x="${50 + [0,46,0,-46][i]}" y="${50 + [-46,0,46,0][i] + 3.5}" text-anchor="middle" font-size="9" fill="#8f97a5">${l}</text>`).join("")}
+      ${["N","E","S","O"].map((l, i) => `<text x="${50 + [0,46,0,-46][i]}" y="${50 + [-46,0,46,0][i] + 3.5}" text-anchor="middle" font-size="9" fill="#8f97a5">${t(l)}</text>`).join("")}
       <g transform="rotate(${(wd || 0) + 180} 50 50)"><line x1="50" y1="22" x2="50" y2="78" stroke="#f2f4f7" stroke-width="2" stroke-linecap="round"/><path d="M50 17l5 8h-10z" fill="#f2f4f7"/><circle cx="50" cy="80" r="3" fill="none" stroke="#f2f4f7" stroke-width="2"/></g>
       <circle cx="50" cy="50" r="16" fill="#1a1e27"/><text x="50" y="51" text-anchor="middle" font-size="14" fill="#f2f4f7">${bf.n}</text><text x="50" y="60" text-anchor="middle" font-size="7" fill="#8f97a5">Bft</text></svg>
-    <div class="cs">${WS(ws)} ${WU()} · rajadas ${WS(c.wind_gusts_10m)}</div><p>Vento de ${dname}: ${BF_DESC[bf.n]}.</p>`));
+    <div class="cs">${WS(ws)} ${WU()} · ${t("Rajadas")} ${WS(c.wind_gusts_10m)}</div><p>${t("Vento de ")}${dname}: ${t(BF_DESC[bf.n])}.</p>`));
   /* mapa */
   const OV = [["rain","Chuva"],["radar","Radar"],["wind","Vento"],["clouds","Nuvens"],["temp","Temp."]];
-  out.push(card("map", "Mapa de precipitação", `<div class="tabs" id="mapTabs">${OV.map(([k, n]) => `<button data-ov="${k}" class="${k === mapOverlay ? "on" : ""}">${n}</button>`).join("")}</div>
+  out.push(card("map", "Mapa de precipitação", `<div class="tabs" id="mapTabs">${OV.map(([k, n]) => `<button data-ov="${k}" class="${k === mapOverlay ? "on" : ""}">${t(n)}</button>`).join("")}</div>
     <iframe id="windy" class="map" loading="lazy" title="Mapa Windy"></iframe>`, "wide"));
   /* sol + humidade */
   const sr = D.sunrise && D.sunrise[di], ss = D.sunset && D.sunset[di], nowM = minutesOf(c.time);
@@ -3447,12 +4061,12 @@ function renderDetails(fc, idx, di, aq){
     let pts = []; for(let k = 0; k <= 40; k++){ const t = k / 40; pts.push([t * W, curve(t)]); }
     const sx = f * W, sy = curve(f);
     const nextSr = D.sunrise[di + 1] || sr;
-    const big = isD ? `Pôr do sol` : `Nascer do sol`, bigT = isD ? hhmm(ss) : (nowM < a ? hhmm(sr) : hhmm(nextSr));
+    const big = isD ? t("Pôr do sol") : t("Nascer do sol"), bigT = isD ? hhmm(ss) : (nowM < a ? hhmm(sr) : hhmm(nextSr));
     const remM = isD ? (b - nowM) : (nowM < a ? (a - nowM) : (1440 - nowM + minutesOf(nextSr)));
     const remTxt = `${Math.floor(remM / 60)}h${String(remM % 60).padStart(2, "0")}`;
     const dl = D.daylight_duration && D.daylight_duration[di];
-    const dlTxt = isNum(dl) ? ` · ${Math.floor(dl / 3600)} h ${String(Math.round(dl % 3600 / 60)).padStart(2, "0")} de luz` : "";
-    const subSun = isD ? `Nasceu às ${hhmm(sr)} · faltam ${remTxt}` : (nowM < a ? `Põe-se às ${hhmm(ss)} · nasce em ${remTxt}` : `Pôs-se às ${hhmm(ss)} · nasce em ${remTxt}`);
+    const dlTxt = isNum(dl) ? t("sun.daylight", {h: Math.floor(dl / 3600), m: String(Math.round(dl % 3600 / 60)).padStart(2, "0")}) : "";
+    const subSun = isD ? t("sun.rose", {t: hhmm(sr), r: remTxt}) : (nowM < a ? t("sun.sets", {t: hhmm(ss), r: remTxt}) : t("sun.setdone", {t: hhmm(ss), r: remTxt}));
     out.push(card("rise", big, `<div class="cv big">${bigT}</div>
       <svg class="suncv" viewBox="0 0 ${W} 60"><line x1="0" x2="${W}" y1="${hor.toFixed(1)}" y2="${hor.toFixed(1)}" stroke="rgba(255,255,255,.12)"/>
         <path d="${smooth(pts)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
@@ -3460,18 +4074,18 @@ function renderDetails(fc, idx, di, aq){
       <p>${subSun}${dlTxt}</p>`));
   }
   const hm = c.relative_humidity_2m, dp = H.dew_point_2m ? H.dew_point_2m[idx] : null, dc = dewComfort(dp);
-  out.push(card("drop", "Humidade", `<div class="cv big">${R(hm)}<span>%</span></div><div class="cs">Ponto de orvalho ${RT(dp)}°${dc ? `<span class="badge">${dc}</span>` : ""}</div>
+  out.push(card("drop", "Humidade", `<div class="cv big">${R(hm)}<span>%</span></div><div class="cs">${t("Ponto de orvalho ")}${RT(dp)}°${dc ? `<span class="badge">${dc}</span>` : ""}</div>
     ${scale(hm, "linear-gradient(90deg,#f5d58a,#9fd6a8 45%,#6fb6ff)")}<p>${humDesc(hm)}</p>`));
   /* visibilidade + pressão */
   const vis = H.visibility ? H.visibility[idx] : null, vkm = isNum(vis) ? vis / 1000 : null;
   const vp = vkm == null ? 0 : Math.min(100, Math.max(0, Math.log10(Math.max(.1, vkm) / .1) / Math.log10(300) * 100));
   out.push(card("eye", "Visibilidade", `<div class="cv big">${vkm == null ? "–" : (() => { const v = cfg.units.w === "mph" ? vkm / 1.609 : vkm; return v >= 10 ? Math.round(v) : v.toFixed(1); })()}<span>${cfg.units.w === "mph" ? "mi" : "km"}</span></div>
-    <div class="lh"><span>Baixa</span><span>Alta</span></div>${scale(vp, "rgba(255,255,255,.14)")}<p>${isNum(vis) ? visTxt(vis) + "." : ""}</p>`));
+    <div class="lh"><span>${t("Baixa")}</span><span>${t("Alta")}</span></div>${scale(vp, "rgba(255,255,255,.14)")}<p>${isNum(vis) ? visTxt(vis) + "." : ""}</p>`));
   const pr = c.pressure_msl, pt = ((H.pressure_msl && H.pressure_msl[idx]) ?? pr) - ((H.pressure_msl && H.pressure_msl[Math.max(0, idx - 3)]) ?? pr);
   const pf = Math.max(0, Math.min(1, ((pr || 1013) - 970) / 80)), A0 = -135, A1 = 135;
   let gt = ""; for(let i = 0; i <= 40; i++){ const ang = (A0 + (A1 - A0) * i / 40) * Math.PI / 180, on = i / 40 <= pf;
     gt += `<line x1="${(50 + Math.sin(ang) * 33).toFixed(1)}" y1="${(52 - Math.cos(ang) * 33).toFixed(1)}" x2="${(50 + Math.sin(ang) * 41).toFixed(1)}" y2="${(52 - Math.cos(ang) * 41).toFixed(1)}" stroke="${on ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.15)"}" stroke-width="1.6" stroke-linecap="round"/>`; }
-  const ptTxt = isNum(pt) && Math.abs(pt) >= .5 ? ` (${pt > 0 ? "+" : ""}${pt.toFixed(1)} hPa / 3h)` : " (estável)";
+  const ptTxt = isNum(pt) && Math.abs(pt) >= .5 ? ` (${pt > 0 ? "+" : ""}${pt.toFixed(1)} hPa / 3h)` : t(" (estável)");
   out.push(card("gauge", "Pressão", `<svg class="gau" viewBox="0 0 100 92">${gt}<text x="50" y="54" text-anchor="middle" font-size="17" fill="#f2f4f7">${PR(pr)}</text><text x="50" y="66" text-anchor="middle" font-size="8" fill="#8f97a5">${PRU()} ${pt > 1 ? "↗" : pt < -1 ? "↘" : "→"}</text></svg>
     <p>${presDesc(pr || 1013)}${ptTxt}</p>`));
   /* atividades */
@@ -3486,18 +4100,18 @@ function renderDetails(fc, idx, di, aq){
     const vals = P.map(([id, nm]) => [nm, Math.max(-1, ...(ah[id] || []).slice(k, k + 24).filter(isNum))]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1]);
     if(vals.length){
       const top = polLv(vals[0][1]);
-      out.push(card("flower", "Pólen", `<div class="cv">${POL_T[top]}</div><div class="pl">${vals.slice(0, 3).map(([n, v]) => { const l = polLv(v); return `<div><span>${n}</span><b class="lv${l}">${POL_T[l]}</b></div>`; }).join("")}</div>`));
+      out.push(card("flower", "Pólen", `<div class="cv">${t(POL_T[top])}</div><div class="pl">${vals.slice(0, 3).map(([n, v]) => { const l = polLv(v); return `<div><span>${t(n)}</span><b class="lv${l}">${t(POL_T[l])}</b></div>`; }).join("")}</div>`));
     }
   }
   /* chuva */
   const rainToday = D.precipitation_sum ? D.precipitation_sum[di] : null, rainHrs = D.precipitation_hours ? D.precipitation_hours[di] : null;
   const rainTom = D.precipitation_sum ? D.precipitation_sum[di + 1] : null, probTom = D.precipitation_probability_max ? D.precipitation_probability_max[di + 1] : null;
-  out.push(card("drop", "Precipitação", `<div class="cv big">${PM(rainToday)}<span>${PU()}</span></div><div class="cs">hoje · ${isNum(rainHrs) ? R(rainHrs) : 0} h de chuva</div>
-    <p>Amanhã: ${PM(rainTom)} ${PU()}, ${isNum(probTom) ? probTom : "–"}% de probabilidade.</p>`));
+  out.push(card("drop", "Precipitação", `<div class="cv big">${PM(rainToday)}<span>${PU()}</span></div><div class="cs">${t("rain.today", {h: isNum(rainHrs) ? R(rainHrs) : 0})}</div>
+    <p>${t("rain.tomorrow", {v: PM(rainTom), u: PU(), p: isNum(probTom) ? probTom : "–"})}</p>`));
   /* lua */
   const mi = moonInfo();
-  out.push(card("moon", "Fase da lua", `<div class="moon"><div><div class="cv">${mi.name}</div><div class="cs">${Math.round(mi.illum * 100)}% iluminada</div>
-      <p>${mi.toFull < mi.toNew ? `Lua cheia a ${mi.nextFull} · lua nova a ${mi.nextNew}` : `Lua nova a ${mi.nextNew} · lua cheia a ${mi.nextFull}`}</p></div>${moonSVG(mi.th, 34)}</div>`, "wide"));
+  out.push(card("moon", "Fase da lua", `<div class="moon"><div><div class="cv">${t(mi.name)}</div><div class="cs">${t("moon.illum", {p: Math.round(mi.illum * 100)})}</div>
+      <p>${mi.toFull < mi.toNew ? t("moon.fullnew", {f: mi.nextFull, n: mi.nextNew}) : t("moon.newfull", {n: mi.nextNew, f: mi.nextFull})}</p></div>${moonSVG(mi.th, 34)}</div>`, "wide"));
   const box = $("#details"); box.hidden = false; box.innerHTML = out.join("");
   mountMap();
 }
@@ -3538,12 +4152,12 @@ function renderResults(items){
   const f = favs(), gps = store.get("ceu.lastAuto"); let h = "";
   if(items){
     h += items.length ? items.map((p, i) => `<div class="item" data-res="${i}"><div class="nm"><b>${esc(p.name)}</b><small>${esc([p.region, p.country].filter(Boolean).join(", "))}</small></div><span style="color:var(--acc);font-size:22px">+</span></div>`).join("")
-                      : `<div class="item"><div class="nm"><small>Sem resultados.</small></div></div>`;
+                      : `<div class="item"><div class="nm"><small>${t("Sem resultados.")}</small></div></div>`;
   } else {
-    if(cfg.showGps) h += `<div class="item loc${state.sel < 0 ? " cur" : ""}" data-sel="-1"><div class="nm"><b>Minha localização</b><small>${esc(gps ? gps.name : "GPS")}</small></div>${nowBits(gps)}</div>`;
+    if(cfg.showGps) h += `<div class="item loc${state.sel < 0 ? " cur" : ""}" data-sel="-1"><div class="nm"><b>${t("Minha localização")}</b><small>${esc(gps ? gps.name : "GPS")}</small></div>${nowBits(gps)}</div>`;
     h += f.map((p, i) => `<div class="item${state.sel === i ? " cur" : ""}" data-sel="${i}"><div class="nm"><b>${esc(p.name)}</b><small>${esc([p.region, p.country].filter(Boolean).join(", "))}</small></div>${nowBits(p)}
-      ${i > 0 ? `<button class="up" data-up="${i}" aria-label="Subir">↑</button>` : ""}<button class="x" data-del="${i}" aria-label="Remover">✕</button></div>`).join("");
-    if(!f.length) h += `<p class="txt" style="color:var(--faint);font-size:13px;margin-top:14px">Procura uma cidade acima para a adicionar. Depois desliza para os lados no ecrã principal para mudar de local.</p>`;
+      ${i > 0 ? `<button class="up" data-up="${i}" aria-label="${t("Subir")}">↑</button>` : ""}<button class="x" data-del="${i}" aria-label="${t("Remover")}">✕</button></div>`).join("");
+    if(!f.length) h += `<p class="txt" style="color:var(--faint);font-size:13px;margin-top:14px">${t("Procura uma cidade acima para a adicionar. Depois desliza para os lados no ecrã principal para mudar de local.")}</p>`;
   }
   $("#results").innerHTML = h; $("#results")._items = items || [];
 }
@@ -3553,9 +4167,9 @@ $("#q").addEventListener("input", e => {
   if(v.length < 2) return renderResults(null);
   qT = setTimeout(async () => {
     try{
-      const j = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=8&language=pt&format=json`);
+      const j = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=8&language=${cfg.lang || "en"}&format=json`);
       renderResults((j.results || []).map(r => ({ lat: r.latitude, lon: r.longitude, name: r.name, region: r.admin1 || "", country: r.country || "", cc: r.country_code || "" })));
-    }catch(e){ toast("Pesquisa indisponível"); }
+    }catch(e){ toast(t("Pesquisa indisponível")); }
   }, 300);
 });
 $("#results").addEventListener("click", e => {
@@ -3563,7 +4177,7 @@ $("#results").addEventListener("click", e => {
   const del = e.target.closest("[data-del]");
   if(del){ e.stopPropagation(); const i = +del.dataset.del; const name = f[i].name; f.splice(i, 1); store.set("ceu.favs", f);
     if(state.sel === i){ state.sel = cfg.showGps || !f.length ? -1 : 0; refresh(false); } else if(state.sel > i) state.sel--;
-    store.set("ceu.sel", state.sel); toast(`${name} removido`); renderResults(null); renderHeader(); return; }
+    store.set("ceu.sel", state.sel); toast(t("removed.name", {name})); renderResults(null); renderHeader(); return; }
   const up = e.target.closest("[data-up]");
   if(up){ e.stopPropagation(); const i = +up.dataset.up; [f[i - 1], f[i]] = [f[i], f[i - 1]]; store.set("ceu.favs", f);
     if(state.sel === i) state.sel = i - 1; else if(state.sel === i - 1) state.sel = i; store.set("ceu.sel", state.sel); renderResults(null); renderHeader(); return; }
@@ -3572,7 +4186,7 @@ $("#results").addEventListener("click", e => {
   if(it.dataset.res != null){
     const r = $("#results")._items[+it.dataset.res];
     let i = f.findIndex(x => sameP(x, r));
-    if(i < 0){ f.push({ lat: r.lat, lon: r.lon, name: r.name, region: r.region, country: r.country, cc: r.cc }); store.set("ceu.favs", f); i = f.length - 1; toast(`${r.name} adicionado`); fetchListNow(); }
+    if(i < 0){ f.push({ lat: r.lat, lon: r.lon, name: r.name, region: r.region, country: r.country, cc: r.cc }); store.set("ceu.favs", f); i = f.length - 1; toast(t("added.name", {name: r.name})); fetchListNow(); }
     $("#q").value = ""; closeSheets(); state.sel = -2; go(i);
   }
 });
@@ -3601,57 +4215,59 @@ const CCN = { PT: "Portugal", BR: "Brasil", DE: "Alemanha", PL: "Polónia", FR: 
   EG: "Egito", MA: "Marrocos", TN: "Tunísia", ZA: "África do Sul", TZ: "Tanzânia", KE: "Quénia", ZW: "Zimbabué", GH: "Gana", ML: "Mali", MG: "Madagáscar", NA: "Namíbia", DZ: "Argélia", ET: "Etiópia",
   AU: "Austrália", NZ: "Nova Zelândia", FJ: "Fiji", PF: "Polinésia Francesa" };
 function monOptions(){ const L = Sky.list(), by = {}; L.forEach(m => (by[m.cc] = by[m.cc] || []).push(m)); const top = ["PT", "BR", "DE", "PL"];
-  return Object.keys(by).sort((a, b) => (top.indexOf(a) + 1 || 99) - (top.indexOf(b) + 1 || 99) || (CCN[a] || a).localeCompare(CCN[b] || b)).map(cc => `<optgroup label="${esc(CCN[cc] || cc)}">${by[cc].sort((a, b) => a.city.localeCompare(b.city)).map(m => `<option value="${m.id}"${cfg.monument === m.id ? " selected" : ""}>${esc(m.city)} · ${esc(m.name)}</option>`).join("")}</optgroup>`).join(""); }
+  return Object.keys(by).sort((a, b) => (top.indexOf(a) + 1 || 99) - (top.indexOf(b) + 1 || 99) || (CCN[a] || a).localeCompare(CCN[b] || b)).map(cc => `<optgroup label="${esc(t(CCN[cc] || cc))}">${by[cc].sort((a, b) => a.city.localeCompare(b.city)).map(m => `<option value="${m.id}"${cfg.monument === m.id ? " selected" : ""}>${esc(m.city)} · ${esc(m.name)}</option>`).join("")}</optgroup>`).join(""); }
 function isXmas(){ const v = cfg.xmas || "auto"; if(v === "on") return true; if(v === "off") return false; const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 26; }
 const SCENES = [["monument", "Monumentos do país"], ["lake", "Lago e montanhas"], ["sea", "Mar e farol"], ["city", "Cidade junto ao rio"], ["field", "Campo com moinho"], ["village", "Aldeia na serra"], ["gothic", "Gótico (Tim Burton)"], ["sky", "Só céu"]];
-const seg = (key, opts, val) => `<div class="seg" data-k="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(v) === String(val) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+const seg = (key, opts, val) => `<div class="seg" data-k="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(v) === String(val) ? "on" : ""}">${t(l)}</button>`).join("")}</div>`;
 function fmtWhen(ts){ if(!ts) return "nunca"; const d = new Date(ts), now = new Date(); const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  return d.toDateString() === now.toDateString() ? `hoje às ${hm}` : `${d.getDate()} ${MON[d.getMonth()]} às ${hm}`; }
+  return d.toDateString() === now.toDateString() ? t("today.at", {hm}) : `${d.getDate()} ${t(MON[d.getMonth()])} ${t("at")} ${hm}`; }
 function renderSettings(){ setTimeout(glassDraw, 30);
-  const f = favs(), row = (t, sub, ctl) => `<div class="set-row"><div>${t}${sub ? `<small>${sub}</small>` : ""}</div>${ctl}</div>`;
-  const sel = (id, opts, val) => `<select class="sel" id="${id}">${opts.map(([v, l]) => `<option value="${v}"${String(val) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  const f = favs(), row = (tt, sub, ctl) => `<div class="set-row"><div>${t(tt)}${sub ? `<small>${t(sub)}</small>` : ""}</div>${ctl}</div>`;
+  const sel = (id, opts, val) => `<select class="sel" id="${id}">${opts.map(([v, l]) => `<option value="${v}"${String(val) === String(v) ? " selected" : ""}>${esc(t(l))}</option>`).join("")}</select>`;
   const wopts = [["gps", "A minha localização"]].concat(f.map(p => [pkey(p), p.name]));
   $("#setBody").innerHTML = `
-    <div class="set-sec">Previsão</div>
-    ${SOURCES.map(x => `<div class="opt ${x.id === state.source ? "sel" : ""}" data-src="${x.id}"><span class="rd"></span><div><b>${x.name}</b><small>${x.desc}</small></div></div>`).join("")}
+    <div class="set-sec">${t("Idioma")}</div>
+    ${row("Idioma", "Escolhe o idioma do app", seg("lang", LANGS.map(l => [l, LANG_NAMES[l]]), cfg.lang || "en"))}
+    <div class="set-sec">${t("Previsão")}</div>
+    ${SOURCES.map(x => `<div class="opt ${x.id === state.source ? "sel" : ""}" data-src="${x.id}"><span class="rd"></span><div><b>${t(x.name)}</b><small>${t(x.desc)}</small></div></div>`).join("")}
 
-    <div class="set-sec">Atualização</div>
+    <div class="set-sec">${t("Atualização")}</div>
     ${row("Atualizar sozinho", "Enquanto o app está aberto e ao voltar a ele", seg("sync", [[15, "15 min"], [30, "30 min"], [60, "1 h"], [0, "Manual"]], cfg.sync))}
-    ${row("Última atualização", fmtWhen(store.get("ceu.lastSync")), `<button class="mini" id="syncNow">Atualizar agora</button>`)}
+    ${row("Última atualização", fmtWhen(store.get("ceu.lastSync")), `<button class="mini" id="syncNow">${t("Atualizar agora")}</button>`)}
 
-    <div class="set-sec">Localização</div>
+    <div class="set-sec">${t("Localização")}</div>
     ${row("Usar a minha localização", "Aparece como primeiro local", seg("showGps", [[1, "Sim"], [0, "Não"]], cfg.showGps ? 1 : 0))}
     ${IS_ANDROID || window.__DEMO__ ? row("Precisão", "Alta é mais exata, mas gasta mais bateria", seg("hiAcc", [[0, "Normal"], [1, "Alta"]], cfg.hiAcc ? 1 : 0)) : ""}
 
-    <div class="set-sec">Unidades</div>
+    <div class="set-sec">${t("Unidades")}</div>
     ${row("Temperatura", "", seg("u.t", [["c", "°C"], ["f", "°F"]], cfg.units.t))}
     ${row("Vento", "", seg("u.w", [["kmh", "km/h"], ["ms", "m/s"], ["mph", "mph"], ["kn", "nós"]], cfg.units.w))}
     ${row("Precipitação", "", seg("u.p", [["mm", "mm"], ["in", "pol"]], cfg.units.p))}
     ${row("Pressão", "", seg("u.pr", [["hpa", "hPa"], ["mmhg", "mmHg"], ["inhg", "inHg"]], cfg.units.pr))}
 
-    <div class="set-sec">Aparência</div>
+    <div class="set-sec">${t("Aparência")}</div>
     ${row("Estilo", "", seg("design", [["classic", "Clássico"], ["glass", "Liquid Glass"]], cfg.design))}
     ${row("Temperatura no topo", "", seg("layout", [["corner", "Canto"], ["center", "Centro"]], cfg.layout))}
-    <div class="set-row" style="display:block"><div style="margin-bottom:10px">Cartões visíveis<small>Toca para mostrar ou esconder</small></div>
-      <div class="chips2" id="cardChips">${CARDS.map(([k, l]) => `<button data-card="${k}" class="${cfg.hidden.includes(k) ? "" : "on"}">${l}</button>`).join("")}</div></div>
+    <div class="set-row" style="display:block"><div style="margin-bottom:10px">${t("Cartões visíveis")}<small>${t("Toca para mostrar ou esconder")}</small></div>
+      <div class="chips2" id="cardChips">${CARDS.map(([k, l]) => `<button data-card="${k}" class="${cfg.hidden.includes(k) ? "" : "on"}">${t(l)}</button>`).join("")}</div></div>
 
-    <div class="set-sec">Paisagem</div>
+    <div class="set-sec">${t("Paisagem")}</div>
     ${row("Cena", "Muda com o tempo, a hora e a estação", sel("sceneSel", SCENES, cfg.scene))}
-    ${cfg.scene === "monument" ? row("Monumento", "Automático: o mais perto de ti", `<select class="sel" id="monSel"><option value="auto">Automático</option>${monOptions()}</select>`) : ""}
+    ${cfg.scene === "monument" ? row("Monumento", "Automático: o mais perto de ti", `<select class="sel" id="monSel"><option value="auto">${t("Automático")}</option>${monOptions()}</select>`) : ""}
     ${row("Pessoa", "Veste-se conforme o tempo", seg("person", [[1, "Sim"], [0, "Não"]], cfg.person ? 1 : 0))}
     ${row("Movimento", "Estático ou desligado poupa bateria", seg("anim", [["on", "Animado"], ["static", "Estático"], ["off", "Desligado"]], cfg.anim))}
     ${row("Natal", "Automático de 1 a 26 de dezembro", sel("xmasSel", [["auto", "Automático"], ["on", "Sempre"], ["off", "Desligado"]], cfg.xmas || "auto"))}
 
-    ${IS_ANDROID || window.__DEMO__ ? `<div class="set-sec">Widgets do ecrã inicial</div>
+    ${IS_ANDROID || window.__DEMO__ ? `<div class="set-sec">${t("Widgets do ecrã inicial")}</div>
     ${row("Estilo", "Aplica-se automaticamente ao voltar ao ecrã inicial", sel("wstyleSel", [["classic", "Clássico"], ["glass", "Vidro fosco escuro"], ["frost", "Vidro fosco claro"], ["scene", "Imagem da cena"]], cfg.wstyle))}
     ${row("Local", "", sel("wplace", wopts, cfg.wplace))}
     ${row("Atualizar", "", seg("wsync", [[30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"]], cfg.wsync))}
     ${cfg.wstyle === "glass" ? glassSection() : ""}` : ""}
-    ${IS_DESK ? `<div class="set-sec">Widget no ambiente de trabalho</div>${row("Mostrar", "Arrasta para mover · botão direito para estilo e tamanho", sel("dwSel", [["on", "Sim"], ["off", "Não"]], cfg.dwidget !== false ? "on" : "off"))}` : ""}
+    ${IS_DESK ? `<div class="set-sec">${t("Widget no ambiente de trabalho")}</div>${row("Mostrar", "Arrasta para mover · botão direito para estilo e tamanho", sel("dwSel", [["on", "Sim"], ["off", "Não"]], cfg.dwidget !== false ? "on" : "off"))}` : ""}
 
-    <div class="set-sec">Dados</div>
-    <div class="set-row"><button class="mini" id="clearCache">Limpar cache</button><button class="mini danger" id="resetAll">Repor definições</button></div>
-    <p class="txt">Previsão Open-Meteo (ECMWF, DWD, NOAA, Météo-France) · avisos IPMA · mapas Esri, RainViewer e Windy · localização BigDataCloud / OpenStreetMap.</p>`;
+    <div class="set-sec">${t("Dados")}</div>
+    <div class="set-row"><button class="mini" id="clearCache">${t("Limpar cache")}</button><button class="mini danger" id="resetAll">${t("Repor definições")}</button></div>
+    <p class="txt">${t("Previsão Open-Meteo (ECMWF, DWD, NOAA, Météo-France) · avisos IPMA · mapas Esri, RainViewer e Windy · localização BigDataCloud / OpenStreetMap.")}</p>`;
   /* agrupa as linhas de cada secção num cartão, como nas definições do iPhone */
   const body = $("#setBody"); let grp = null;
   [...body.children].forEach(el => { if(el.classList.contains("set-row") || el.classList.contains("opt")){ if(!grp){ grp = document.createElement("div"); grp.className = "grp"; body.insertBefore(grp, el); } grp.appendChild(el); } else grp = null; });
@@ -3665,6 +4281,7 @@ $("#setBody").addEventListener("click", e => {
     const k = b.closest(".seg").dataset.k, v = b.dataset.v;
     if(k.startsWith("u.")) cfg.units[k.slice(2)] = v;
     else if(k === "sync" || k === "wsync") cfg[k] = +v;
+    else if(k === "lang"){ setLang(v); return; }
     else if(k === "showGps" || k === "hiAcc" || k === "person") cfg[k] = v === "1";
     else cfg[k] = v;
     saveCfg(); renderSettings();
@@ -3677,19 +4294,19 @@ $("#setBody").addEventListener("click", e => {
   }
   const c = e.target.closest("[data-card]");
   if(c){ const k = c.dataset.card; cfg.hidden = cfg.hidden.includes(k) ? cfg.hidden.filter(x => x !== k) : [...cfg.hidden, k]; saveCfg(); c.classList.toggle("on"); if(state.data) renderAll(); return; }
-  if(e.target.closest("#syncNow")){ toast("A sincronizar…"); refresh(true).then(() => { saveWidget(); renderSettings(); }); return; }
-  if(e.target.closest("#clearCache")){ state.pc = {}; ["ceu.cache", "ceu.ipmaD"].forEach(k => store.set(k, null)); toast("Cache limpa"); refresh(true); return; }
-  if(e.target.closest("#resetAll")){ Object.assign(cfg, JSON.parse(JSON.stringify(CFG0))); saveCfg(); applyDesign(); state.source = "auto"; store.set("ceu.source", "auto"); renderSettings(); setupSync(); saveWidget(); makeWidgetScenes(true); if(state.data) renderAll(); toast("Definições repostas"); }
+  if(e.target.closest("#syncNow")){ toast(t("A sincronizar…")); refresh(true).then(() => { saveWidget(); renderSettings(); }); return; }
+  if(e.target.closest("#clearCache")){ state.pc = {}; ["ceu.cache", "ceu.ipmaD"].forEach(k => store.set(k, null)); toast(t("Cache limpa")); refresh(true); return; }
+  if(e.target.closest("#resetAll")){ Object.assign(cfg, JSON.parse(JSON.stringify(CFG0))); saveCfg(); applyDesign(); state.source = "auto"; store.set("ceu.source", "auto"); renderSettings(); setupSync(); saveWidget(); makeWidgetScenes(true); if(state.data) renderAll(); toast(t("Definições repostas")); }
 });
 $("#setBody").addEventListener("change", e => {
   if(e.target.id === "sceneSel"){ cfg.scene = e.target.value; saveCfg(); renderSettings(); if(state.data) renderAll(); makeWidgetScenes(true); return; }
   if(e.target.id === "dwSel"){ cfg.dwidget = e.target.value === "on"; saveCfg(); TAURI.invoke(cfg.dwidget ? "show_desktop_widget" : "hide_desktop_widget").catch(() => {}); return; }
   if(e.target.id === "glFile"){ glassLoadFile(e.target.files && e.target.files[0]); return; }
   if(e.target.id === "glType"){ GL.type = e.target.value; glassDraw(); return; }
-  if(e.target.id === "wstyleSel"){ cfg.wstyle = e.target.value; saveCfg(); saveWidget(); renderSettings(); if(cfg.wstyle === "scene") makeWidgetScenes(true); toast("Estilo dos widgets atualizado"); return; }
+  if(e.target.id === "wstyleSel"){ cfg.wstyle = e.target.value; saveCfg(); saveWidget(); renderSettings(); if(cfg.wstyle === "scene") makeWidgetScenes(true); toast(t("Estilo dos widgets atualizado")); return; }
   if(e.target.id === "xmasSel"){ cfg.xmas = e.target.value; saveCfg(); if(state.data) renderAll(); makeWidgetScenes(true); return; }
   if(e.target.id === "monSel"){ cfg.monument = e.target.value; saveCfg(); if(state.data) renderAll(); makeWidgetScenes(true); return; }
-  if(e.target.id === "wplace"){ cfg.wplace = e.target.value; saveCfg(); saveWidget(); makeWidgetScenes(true); toast("Local dos widgets atualizado"); }
+  if(e.target.id === "wplace"){ cfg.wplace = e.target.value; saveCfg(); saveWidget(); makeWidgetScenes(true); toast(t("Local dos widgets atualizado")); }
 });
 
 /* ---------- puxar para atualizar ---------- */
@@ -3733,12 +4350,12 @@ const MX = (() => {
   function build(){
     root = document.createElement("div"); root.id = "mapx"; root.hidden = true;
     root.innerHTML = `<div class="mx-view" id="mxView"><div class="mx-tiles" id="mxBase"></div><div class="mx-tiles mx-radar" id="mxRadar"></div><canvas id="mxField"></canvas><div class="mx-tiles" id="mxLabels"></div><canvas id="mxWind"></canvas><div id="mxPin"></div></div>
-      <button class="mx-b mx-close" id="mxClose" aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="mx-b mx-close" id="mxClose" aria-label="${t("Fechar")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="mx-legend" id="mxLegend"></div>
-      <div class="mx-side"><button class="mx-b" id="mxLayers" aria-label="Camadas"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3l9 5-9 5-9-5 9-5zm-6.6 8.6L12 15.3l6.6-3.7L21 13l-9 5-9-5 2.4-1.4z"/></svg></button><button class="mx-b" id="mxLoc" aria-label="A minha localização"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 4L3 11l7 3 3 7 7-17z"/></svg></button></div>
+      <div class="mx-side"><button class="mx-b" id="mxLayers" aria-label="${t("Camadas")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3l9 5-9 5-9-5 9-5zm-6.6 8.6L12 15.3l6.6-3.7L21 13l-9 5-9-5 2.4-1.4z"/></svg></button><button class="mx-b" id="mxLoc" aria-label="${t("A minha localização")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 4L3 11l7 3 3 7 7-17z"/></svg></button></div>
       <div class="mx-menu" id="mxMenu" hidden></div>
-      <div class="mx-time" id="mxTime" hidden><button id="mxPlay" aria-label="Reproduzir">▶</button><input type="range" id="mxRange" min="0" max="0" value="0"><span id="mxWhen"></span></div>
-      <iframe id="mxWindy" title="Windy" loading="lazy" allow="geolocation"></iframe><div class="mx-attr">Mapa: Esri, HERE, Garmin, © OpenStreetMap · Radar: RainViewer · Temperatura e vento: ECMWF via Open-Meteo</div><div class="mx-load" id="mxLoad" hidden>A carregar…</div>`;
+      <div class="mx-time" id="mxTime" hidden><button id="mxPlay" aria-label="${t("Reproduzir")}">▶</button><input type="range" id="mxRange" min="0" max="0" value="0"><span id="mxWhen"></span></div>
+      <iframe id="mxWindy" title="Windy" loading="lazy" allow="geolocation"></iframe><div class="mx-attr">${t("map.attr")}</div><div class="mx-load" id="mxLoad" hidden>${t("A carregar…")}</div>`;
     document.body.appendChild(root);
     view = $m("#mxView"); base = $m("#mxBase"); labels = $m("#mxLabels"); radar = $m("#mxRadar"); field = $m("#mxField"); fctx = field.getContext("2d"); wcv = $m("#mxWind"); wctx = wcv.getContext("2d"); pin = $m("#mxPin");
     $m("#mxClose").onclick = close; $m("#mxLoc").onclick = () => { const p = state.place; if(p){ lat = p.lat; lon = p.lon; z = Math.max(z, 7); changed(true); } };
@@ -3821,7 +4438,7 @@ const MX = (() => {
     const p = state.place; if(!p){ pin.hidden = true; return; } const [x, y] = toScreen(p.lat, p.lon); pin.hidden = false;
     const fc = state.data && state.data.fc, c = fc && fc.current, d = fc && fc.daily, di = todayIndex(fc);
     pin.style.transform = `translate(${x}px,${y}px)`;
-    const html = `<div class="mx-bub"><b>${c ? RT(c.temperature_2m) + "°" : "·"}</b>${d ? `<small>${RT(d.temperature_2m_min[di])} · ${RT(d.temperature_2m_max[di])}</small>` : ""}</div><i></i><span>${esc(p.name || "Localização atual")}</span>`;
+    const html = `<div class="mx-bub"><b>${c ? RT(c.temperature_2m) + "°" : "·"}</b>${d ? `<small>${RT(d.temperature_2m_min[di])} · ${RT(d.temperature_2m_max[di])}</small>` : ""}</div><i></i><span>${esc(p.name || t("Localização atual"))}</span>`;
     if(pin._h !== html){ pin.innerHTML = html; pin._h = html; }
   }
   function loop(){ if(!open) return; if(dirty){ dirty = false; const P = PROV[prov] || PROV[0]; tiles(base, P.base(night()), P.max); tiles(labels, P.lab(night()), P.max); root.classList.toggle("mx-dark", !!night());
@@ -3832,22 +4449,22 @@ const MX = (() => {
   async function loadRadar(){
     try{ const j = await fetchJSON("https://api.rainviewer.com/public/weather-maps.json"); host = j.host; const past = (j.radar && j.radar.past) || [], now = (j.radar && j.radar.nowcast) || [];
       frames = past.map(f => ({ ...f, fc: false })).concat(now.map(f => ({ ...f, fc: true }))); fi = Math.max(0, past.length - 1);
-      const r = $m("#mxRange"); r.max = Math.max(0, frames.length - 1); r.value = fi; showFrame(); }catch(e){ frames = []; $m("#mxWhen").textContent = "Radar indisponível"; }
+      const r = $m("#mxRange"); r.max = Math.max(0, frames.length - 1); r.value = fi; showFrame(); }catch(e){ frames = []; $m("#mxWhen").textContent = t("Radar indisponível"); }
   }
-  function showFrame(){ const f = frames[fi]; if(!f) return; $m("#mxRange").value = fi; const t = new Date(f.time * 1000).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
-    $m("#mxWhen").textContent = (f.fc ? "Previsão " : "") + t; dirty = true; }
+  function showFrame(){ const f = frames[fi]; if(!f) return; $m("#mxRange").value = fi; const tm = new Date(f.time * 1000).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
+    $m("#mxWhen").textContent = (f.fc ? t("Previsão") + " " : "") + tm; dirty = true; }
   function play(){ if(!frames.length) return; $m("#mxPlay").textContent = "❚❚"; playing = setInterval(() => { fi = (fi + 1) % frames.length; showFrame(); }, 650); }
   function stop(){ if(playing){ clearInterval(playing); playing = null; } $m("#mxPlay").textContent = "▶"; }
 
   const LAYERS = [["windy", "Windy (mapa completo)", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"], ["temp", "Temperatura", "M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"], ["rain", "Precipitação", "M7 15a5 5 0 1 1 9.6-2H17a3 3 0 0 1 0 6H8a4 4 0 0 1-1-4zM9 20l-1 2M13 20l-1 2M17 20l-1 2"], ["wind", "Vento", "M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"]];
-  function menu(){ $m("#mxMenu").innerHTML = LAYERS.map(([k, l, d]) => `<button data-l="${k}" class="${layer === k ? "on" : ""}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}${layer === k ? '<em>✓</em>' : ""}</button>`).join("");
+  function menu(){ $m("#mxMenu").innerHTML = LAYERS.map(([k, l, d]) => `<button data-l="${k}" class="${layer === k ? "on" : ""}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${t(l)}${layer === k ? '<em>✓</em>' : ""}</button>`).join("");
     $m("#mxMenu").querySelectorAll("button").forEach(b => b.onclick = () => { setLayer(b.dataset.l); $m("#mxMenu").hidden = true; }); }
   function legend(){
     const L = $m("#mxLegend");
-    if(layer === "temp") L.innerHTML = `<b>Temperatura</b><div class="mx-sc"><i style="background:linear-gradient(${T_STOPS.slice().reverse().map(s => `rgb(${s[1]})`).join(",")})"></i><span>${[45, 30, 20, 10, 0, -20, -40].map(v => `<em>${cfg.units.t === "f" ? Math.round(v * 9 / 5 + 32) : v}°</em>`).join("")}</span></div>`;
-    else if(layer === "wind") L.innerHTML = `<b>Vento</b><div class="mx-sc"><i style="background:linear-gradient(${W_STOPS.slice().reverse().map(s => `rgb(${s[1]})`).join(",")})"></i><span>${[120, 80, 50, 30, 15, 0].map(v => `<em>${WS(v)}</em>`).join("")}</span></div><small>${WU()}</small>`;
+    if(layer === "temp") L.innerHTML = `<b>${t("Temperatura")}</b><div class="mx-sc"><i style="background:linear-gradient(${T_STOPS.slice().reverse().map(s => `rgb(${s[1]})`).join(",")})"></i><span>${[45, 30, 20, 10, 0, -20, -40].map(v => `<em>${cfg.units.t === "f" ? Math.round(v * 9 / 5 + 32) : v}°</em>`).join("")}</span></div>`;
+    else if(layer === "wind") L.innerHTML = `<b>${t("Vento")}</b><div class="mx-sc"><i style="background:linear-gradient(${W_STOPS.slice().reverse().map(s => `rgb(${s[1]})`).join(",")})"></i><span>${[120, 80, 50, 30, 15, 0].map(v => `<em>${WS(v)}</em>`).join("")}</span></div><small>${WU()}</small>`;
     else if(layer === "windy") L.innerHTML = "";
-    else L.innerHTML = `<b>Precipitação</b><div class="mx-sc"><i style="background:linear-gradient(#c1272d,#f7b733,#3ec46d,#3a8fd9,#9ad0f5)"></i><span><em>Extrema</em><em>Forte</em><em>Moderada</em><em>Fraca</em><em></em></span></div>`;
+    else L.innerHTML = `<b>${t("Precipitação")}</b><div class="mx-sc"><i style="background:linear-gradient(#c1272d,#f7b733,#3ec46d,#3a8fd9,#9ad0f5)"></i><span><em>${t("Extrema")}</em><em>${t("Forte")}</em><em>${t("Moderada")}</em><em>${t("Fraca")}</em><em></em></span></div>`;
   }
   function setLayer(k){ layer = k; store.set("ceu.maplayer", k); stop(); $m("#mxTime").hidden = k !== "rain";
     const wf = $m("#mxWindy"); root.classList.toggle("mx-windy", k === "windy"); $m("#mxLegend").hidden = k === "windy";
@@ -3869,19 +4486,19 @@ const GL = { type: "compact", img: null, drag: null };
 function glRect(t){ const d = GL_TYPES.find(x => x[0] === t) || GL_TYPES[0], g = (cfg.glass || {})[t]; return g || { x: d[2], y: d[3], w: d[4], h: d[5] }; }
 function glassSection(){
   const has = !!store.get("ceu.wall"), r = glRect(GL.type);
-  return `<div class="set-sec">Vidro real (imita o da Honor)</div>
-    <div class="set-row"><div>Captura do ecrã inicial<small>${has ? "Imagem guardada. Podes trocar quando mudares o papel de parede." : "Tira uma captura do ecrã inicial sem widgets na zona onde os vais pôr e escolhe-a aqui."}</small></div><label class="mini" style="cursor:pointer">Escolher<input type="file" id="glFile" accept="image/*" hidden></label></div>
-    ${has ? `<div class="set-row"><div>Widget<small>Arrasta o retângulo para onde está o widget no ecrã</small></div><select class="sel" id="glType">${GL_TYPES.map(t => `<option value="${t[0]}"${GL.type === t[0] ? " selected" : ""}>${t[1]}</option>`).join("")}</select></div>
+  return `<div class="set-sec">${t("Vidro real (imita o da Honor)")}</div>
+    <div class="set-row"><div>${t("Captura do ecrã inicial")}<small>${has ? t("Imagem guardada. Podes trocar quando mudares o papel de parede.") : t("Tira uma captura do ecrã inicial sem widgets na zona onde os vais pôr e escolhe-a aqui.")}</small></div><label class="mini" style="cursor:pointer">${t("Escolher")}<input type="file" id="glFile" accept="image/*" hidden></label></div>
+    ${has ? `<div class="set-row"><div>${t("Widget")}<small>${t("Arrasta o retângulo para onde está o widget no ecrã")}</small></div><select class="sel" id="glType">${GL_TYPES.map(gt => `<option value="${gt[0]}"${GL.type === gt[0] ? " selected" : ""}>${t(gt[1])}</option>`).join("")}</select></div>
     <div class="set-row" style="align-items:flex-start"><canvas id="glCv" style="width:46%;border-radius:14px;touch-action:none;background:#000"></canvas>
-      <div style="flex:1;font-size:13px;color:var(--dim)">Largura<input type="range" id="glW" min="20" max="100" value="${Math.round(r.w * 100)}" style="width:100%"><br>Altura<input type="range" id="glH" min="5" max="45" value="${Math.round(r.h * 100)}" style="width:100%">
-      <p style="margin:8px 0 0;font-size:12px">Desliza para mover; ajusta até o retângulo cobrir o widget. Repete para cada widget que tiveres.</p></div></div>
-    <div class="set-row"><div>Aplicar o vidro<small>Gera o fundo desfocado de cada widget</small></div><button class="mini" id="glApply">Aplicar</button></div>` : ""}`;
+      <div style="flex:1;font-size:13px;color:var(--dim)">${t("Largura")}<input type="range" id="glW" min="20" max="100" value="${Math.round(r.w * 100)}" style="width:100%"><br>${t("Altura")}<input type="range" id="glH" min="5" max="45" value="${Math.round(r.h * 100)}" style="width:100%">
+      <p style="margin:8px 0 0;font-size:12px">${t("Desliza para mover; ajusta até o retângulo cobrir o widget. Repete para cada widget que tiveres.")}</p></div></div>
+    <div class="set-row"><div>${t("Aplicar o vidro")}<small>${t("Gera o fundo desfocado de cada widget")}</small></div><button class="mini" id="glApply">${t("Aplicar")}</button></div>` : ""}`;
 }
 function glassLoadFile(f){ if(!f) return; const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
     const w = Math.min(720, im.width), h = Math.round(im.height * w / im.width), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h);
     const dataUrl = c.toDataURL("image/jpeg", .82);
-    try{ localStorage.setItem("ceu.wall", JSON.stringify(dataUrl)); GL.img = null; renderSettings(); toast("Captura guardada"); }
-    catch(err){ toast("Imagem demasiado grande para guardar"); } }; im.src = rd.result; }; rd.readAsDataURL(f); }
+    try{ localStorage.setItem("ceu.wall", JSON.stringify(dataUrl)); GL.img = null; renderSettings(); toast(t("Captura guardada")); }
+    catch(err){ toast(t("Imagem demasiado grande para guardar")); } }; im.src = rd.result; }; rd.readAsDataURL(f); }
 function glassImg(cb){ if(GL.img) return cb(GL.img); const u = store.get("ceu.wall"); if(!u) return; const im = new Image(); im.onload = () => { GL.img = im; cb(im); }; im.src = u; }
 function glassDraw(){ const cv = $("#glCv"); if(!cv) return; glassImg(im => { const W = cv.clientWidth || 160, H = Math.round(W * im.height / im.width); cv.width = W * 2; cv.height = H * 2; cv.style.height = H + "px";
   const x = cv.getContext("2d"); x.setTransform(2, 0, 0, 2, 0, 0); x.drawImage(im, 0, 0, W, H); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, 0, W, H);
@@ -3914,7 +4531,7 @@ function glassMake(type, im){
 }
 async function glassApply(){ glassImg(async im => { const types = GL_TYPES.map(t => t[0]).filter(t => (cfg.glass || {})[t] || t === GL.type); let n = 0;
   for(const t of types){ const url = glassMake(t, im); if(TAURI){ try{ await TAURI.invoke("save_widget_image", { name: `ceu-glass-${t}.png`, b64: url }); n++; }catch(e){} } else { n++; if(window.__DEMO__){ const w = window.open(); if(w) w.document.write(`<img src="${url}" style="width:100%">`); } } }
-  saveWidget(); toast(n ? "Vidro aplicado — volta ao ecrã inicial para ver" : "Não foi possível guardar"); }); }
+  saveWidget(); toast(n ? t("Vidro aplicado — volta ao ecrã inicial para ver") : t("Não foi possível guardar")); }); }
 $("#setBody").addEventListener("click", e => { if(e.target.id === "glApply") glassApply(); });
 /* ---------- widget no ambiente de trabalho ---------- */
 const DW = Object.assign({ style: "scene" }, store.get("ceu.dw") || {}); if(KDE && QP.get("style")) DW.style = QP.get("style");
@@ -3934,7 +4551,7 @@ function dwApply(){ const h = document.documentElement; dwShape(); dwSize(); ["s
 function renderDesktopWidget(fc, idx){
   if(!WMODE) return; const c = fc.current, H = fc.hourly, D = fc.daily;
   $("#dwCity").textContent = (state.place && state.place.name) || "Céu";
-  $("#dwUpd").textContent = state.data && state.data.ts ? new Date(state.data.ts).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "";
+  $("#dwUpd").textContent = state.data && state.data.ts ? new Date(state.data.ts).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) : "";
   $("#dwTemp").textContent = RT(c.temperature_2m) + "°";
   $("#dwCond").textContent = condTxt(c.weather_code, c.is_day);
   const di = Math.max(0, D.time.indexOf(String(c.time || H.time[idx]).slice(0, 10)));
@@ -3945,17 +4562,17 @@ function renderDesktopWidget(fc, idx){
   let h = ""; for(let k = 1; k <= nh && idx + k < H.time.length; k++){ const i = idx + k; h += `<div><span>${H.time[i].slice(11, 13)}h</span>${icon(H.weather_code[i], H.is_day[i])}<b>${RT(H.temperature_2m[i])}°</b></div>`; }
   $("#dwHours").innerHTML = h;
   const nd = Math.max(2, Math.min(7, Math.floor((innerHeight - 210 * (+getComputedStyle(document.documentElement).getPropertyValue("--dwf") || 1)) / 30)));
-  let dd = ""; for(let k = 0; k < nd && di + k < D.time.length; k++){ const i = di + k, wd = k ? new Date(D.time[i] + "T12:00").toLocaleDateString("pt-PT", { weekday: "short" }).replace(".", "").slice(0, 3) : "Hoje";
+  let dd = ""; for(let k = 0; k < nd && di + k < D.time.length; k++){ const i = di + k, wd = k ? t(WD[new Date(D.time[i] + "T12:00").getDay()]) : t("Hoje");
     dd += `<div><span>${wd}</span>${icon(D.weather_code[i], 1)}<i>${RT(D.temperature_2m_min[i])}°</i><b>${RT(D.temperature_2m_max[i])}°</b></div>`; }
   $("#dwDays").innerHTML = dd; $("#dw").querySelectorAll("*").forEach(e => e.setAttribute("data-tauri-drag-region", "")); $("#dw").setAttribute("data-tauri-drag-region", "");
 }
 async function dwMenu(){
   const m = $("#dwMenu"); let auto = false; try{ auto = await TAURI.invoke("plugin:autostart|is_enabled"); }catch(e){}
   const b = (k, v, l, on) => `<button data-${k}="${v}" class="${on ? "on" : ""}">${l}</button>`;
-  m.innerHTML = `<div class="r"><i>Estilo</i>${b("st", "scene", "Cena", DW.style === "scene")}${b("st", "glass", "Vidro", DW.style === "glass")}${b("st", "dark", "Escuro", DW.style === "dark")}</div>
-    <div class="r"><i>Tamanho</i>${b("sz", "300x165", "P", 0)}${b("sz", "380x210", "M", 0)}${b("sz", "480x260", "G", 0)}</div>
-    <div class="r"><i>Arranque</i>${b("au", auto ? "off" : "on", /Windows/i.test(navigator.userAgent) ? "Iniciar com o Windows" : "Iniciar com o computador", auto)}</div>
-    <div class="r">${b("ac", "ref", "↻ Atualizar")}${b("ac", "open", "Abrir o Céu")}${b("ac", "hide", "Esconder")}${b("ac", "x", "Fechar menu")}</div>`;
+  m.innerHTML = `<div class="r"><i>${t("Estilo")}</i>${b("st", "scene", t("Cena"), DW.style === "scene")}${b("st", "glass", t("Vidro"), DW.style === "glass")}${b("st", "dark", t("Escuro"), DW.style === "dark")}</div>
+    <div class="r"><i>${t("Tamanho")}</i>${b("sz", "300x165", "P", 0)}${b("sz", "380x210", "M", 0)}${b("sz", "480x260", "G", 0)}</div>
+    <div class="r"><i>${t("Arranque")}</i>${b("au", auto ? "off" : "on", /Windows/i.test(navigator.userAgent) ? t("Iniciar com o Windows") : t("Iniciar com o computador"), auto)}</div>
+    <div class="r">${b("ac", "ref", "↻ " + t("Atualizar"))}${b("ac", "open", t("Abrir o Céu"))}${b("ac", "hide", t("Esconder"))}${b("ac", "x", t("Fechar menu"))}</div>`;
   m.hidden = false;
 }
 if(WMODE){
@@ -3977,7 +4594,7 @@ if(WMODE){
 if(IS_DESK && !WMODE && cfg.dwidget !== false) TAURI.invoke("show_desktop_widget").catch(e => console.warn(e));
 /* ---------- barra de baixo: mapa · pontos dos locais · lista ---------- */
 function renderBBar(){ const n = favs().length, min = cfg.showGps || !n ? -1 : 0; let h = "";
-  for(let i = min; i < n; i++) h += `<button data-g="${i}" class="${i === state.sel ? "on" : ""}${i < 0 ? " gps" : ""}" aria-label="Local ${i + 2}">${i < 0 ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M20 4L3 11l7 3 3 7 7-17z"/></svg>' : ""}</button>`;
+  for(let i = min; i < n; i++) h += `<button data-g="${i}" class="${i === state.sel ? "on" : ""}${i < 0 ? " gps" : ""}" aria-label="${t("Local")} ${i + 2}">${i < 0 ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M20 4L3 11l7 3 3 7 7-17z"/></svg>' : ""}</button>`;
   $("#bbDots").innerHTML = h; }
 $("#bbDots").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if(b){ go(+b.dataset.g); scrollTo({ top: 0, behavior: "smooth" }); } });
 $("#bbMap").addEventListener("click", () => MX.open());
@@ -3992,18 +4609,18 @@ const PL = (() => {
   function render(){ if(!root) return; const f = favs(), gps = store.get("ceu.lastAuto"), items = [];
     if(cfg.showGps || !f.length) items.push({ i: -1, p: gps, gps: true }); f.forEach((p, i) => items.push({ i, p }));
     root.querySelector(".pl-list").innerHTML = items.map(({ i, p, gps }) => { if(!p) return ""; const c = listNow[pkey(p)], tz = c && c.off != null ? c.off : null;
-      const t = tz != null ? new Date(Date.now() + tz * 1000).toISOString().slice(11, 16) : "";
-      const sub = [gps ? (p.name || "") : "", t, p.country || ""].filter(Boolean).join(" · ");
-      return `<div class="pl-wrap"><button class="pl-c${i === state.sel ? " on" : ""}" data-i="${i}" style="background:${grad(c)}"><div class="pl-l"><b>${gps ? "A minha localização" : esc(p.name)}</b><small>${esc(sub)}</small><em>${c ? icon(c.weather_code, c.is_day) + esc(condTxt(c.weather_code, c.is_day)) : "…"}</em></div>
-        <div class="pl-r"><b>${c ? RT(c.temperature_2m) + "°" : "–"}</b><small>${c && c.hi != null ? `Máx. ${RT(c.hi)}°  Mín. ${RT(c.lo)}°` : ""}</small></div></button>${!gps ? `<button class="pl-del" data-pdel="${i}" aria-label="Remover ${esc(p.name)}">✕</button>` : ""}</div>`; }).join("");
+      const ttime = tz != null ? new Date(Date.now() + tz * 1000).toISOString().slice(11, 16) : "";
+      const sub = [gps ? (p.name || "") : "", ttime, p.country || ""].filter(Boolean).join(" · ");
+      return `<div class="pl-wrap"><button class="pl-c${i === state.sel ? " on" : ""}" data-i="${i}" style="background:${grad(c)}"><div class="pl-l"><b>${gps ? t("A minha localização") : esc(p.name)}</b><small>${esc(sub)}</small><em>${c ? icon(c.weather_code, c.is_day) + esc(condTxt(c.weather_code, c.is_day)) : "…"}</em></div>
+        <div class="pl-r"><b>${c ? RT(c.temperature_2m) + "°" : "–"}</b><small>${c && c.hi != null ? t("places.maxmin", {hi: RT(c.hi), lo: RT(c.lo)}) : ""}</small></div></button>${!gps ? `<button class="pl-del" data-pdel="${i}" aria-label="${t("Remover")} ${esc(p.name)}">✕</button>` : ""}</div>`; }).join("");
   }
-  function open(){ if(!root){ root = document.createElement("div"); root.id = "plist"; root.innerHTML = `<div class="pl-top"><button class="pl-x" aria-label="Fechar">✕</button><h2>Locais</h2><button class="pl-add" aria-label="Adicionar">＋</button></div><div class="pl-list"></div><p class="pl-hint">Toca num local para o abrir. No ecrã principal, desliza para os lados para passar de um local para outro.</p>`;
+  function open(){ if(!root){ root = document.createElement("div"); root.id = "plist"; root.innerHTML = `<div class="pl-top"><button class="pl-x" aria-label="${t("Fechar")}">✕</button><h2>${t("Locais")}</h2><button class="pl-add" aria-label="${t("Adicionar")}">＋</button></div><div class="pl-list"></div><p class="pl-hint">${t("Toca num local para o abrir. No ecrã principal, desliza para os lados para passar de um local para outro.")}</p>`;
       document.body.appendChild(root); root.querySelector(".pl-x").onclick = close; root.querySelector(".pl-add").onclick = () => { hide(); $("#cityBtn").click(); };
       root.querySelector(".pl-list").onclick = e => {
         const del = e.target.closest("[data-pdel]");
         if(del){ e.stopPropagation(); const f = favs(), i = +del.dataset.pdel, name = f[i] && f[i].name; if(!name) return; f.splice(i, 1); store.set("ceu.favs", f);
           if(state.sel === i){ state.sel = cfg.showGps || !f.length ? -1 : 0; refresh(false); } else if(state.sel > i) state.sel--;
-          store.set("ceu.sel", state.sel); toast(`${name} removido`); render(); renderHeader(); renderBBar(); return; }
+          store.set("ceu.sel", state.sel); toast(t("removed.name", {name})); render(); renderHeader(); renderBBar(); return; }
         const b = e.target.closest("[data-i]"); if(b){ close(); go(+b.dataset.i); scrollTo({ top: 0 }); }
       }; }
     root.hidden = false; isOp = true; document.documentElement.classList.add("pl-open"); pushOv("pl"); render(); fetchListNow().then(render); }
@@ -4016,6 +4633,8 @@ addEventListener("scroll", () => { window.__scrollT = performance.now(); }, { pa
 /* ---------- arranque ---------- */
 function applyDesign(){ document.body.classList.toggle("glass", cfg.design === "glass"); document.body.classList.toggle("corner", cfg.layout === "corner"); }
 applyDesign();
+document.documentElement.lang = LOCALES[cfg.lang || "en"];
+applyStaticI18n();
 let syncT = 0;
 function setupSync(){
   clearInterval(syncT);

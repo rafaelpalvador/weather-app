@@ -29,6 +29,10 @@ Links fixos (sempre a versão mais nova):
 
 No telemóvel, adiciona o endereço do repositório no **Obtainium** para receber as atualizações sozinho.
 
+## Idioma / Language
+
+The app is in **English by default**. Change it in **Settings → Language** (first section): English, Português, Español or Deutsch. The choice is saved in `localStorage` (`ceu.cfg` → `lang`, also mirrored in `ceu.lang`) and applied on the next launch. All interface strings in `src/index.html` are translated — headings, settings, weather conditions, wind/pressure/humidity labels, air quality and pollen, IPMA warnings, model comparison, hourly/daily sections and toasts — with Portuguese kept as the Portuguese translation. The dictionary lives in `src/index.html` (`I18N`, keys are the original Portuguese strings, values are `[English, Portuguese, Spanish, German]`); `t(key)` returns the translation for the current language. Geocoding and reverse-geocoding requests also use the selected language. IPMA warning texts themselves come from the IPMA API in Portuguese and are shown as received; the native Android widgets (`android-widget/`) and the KDE plasmoid still show Portuguese labels.
+
 ## Widgets do ecrã inicial (Android)
 `android-widget/` tem os widgets nativos (Kotlin + layouts + ícones). O workflow copia-os para o projeto Android gerado e regista-os no `AndroidManifest.xml`.
 - **Céu · Agora** (2×2), **Céu · Próximas horas** (4×2) e **Céu · Próximos dias** (4×2).
