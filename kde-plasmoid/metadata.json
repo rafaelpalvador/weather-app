@@ -12,7 +12,7 @@
         "Id": "pt.ceu.tempo",
         "License": "MIT",
         "Name": "Céu",
-        "Version": "1.4",
+        "Version": "1.5",
         "Website": "https://github.com/rafaelpalvador/weather-app"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

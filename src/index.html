@@ -4427,7 +4427,7 @@ async function load(place, force){
   const my = ++state.req;
   state.place = place; renderHeader();
   const k = pkey(place), c = state.pc[k] || readLocCache(place);
-  if(c){ state.pc[k] = c; state.data = c; renderAll(); }
+  if(c){ state.pc[k] = c; state.data = c; try{ renderAll(); }catch(e){ console.error(e); } }
   const maxAge = Math.max(5, cfg.sync || 15) * 60000;
   if(c && !force && Date.now() - c.ts < maxAge){ renderSub(); return; }
   setSub(t("A atualizar…"), true);
@@ -4437,12 +4437,16 @@ async function load(place, force){
     const d = { fc, used, aq: c ? c.aq : null, warn: c ? c.warn : null, aurora: c ? c.aurora : null, ts: Date.now() };
     state.data = d; state.pc[k] = d; renderAll();
     if(place.auto) saveWidget();
-    const [aq, warn, aur] = await Promise.allSettled([fetchAQ(place), fetchWarnings(place), fetchAurora()]);
-    d.aq = aq.status === "fulfilled" ? aq.value : d.aq;
-    d.warn = warn.status === "fulfilled" ? warn.value : null;
-    d.aurora = aur.status === "fulfilled" ? aur.value : d.aurora;
-    if(my !== state.req) return;
-    renderAll();
+    /* no widget só se mostra o resumo: sem pedidos secundários (ar, avisos,
+       aurora), que só gastavam rede/CPU no plasmoide */
+    if(!WMODE){
+      const [aq, warn, aur] = await Promise.allSettled([fetchAQ(place), fetchWarnings(place), fetchAurora()]);
+      d.aq = aq.status === "fulfilled" ? aq.value : d.aq;
+      d.warn = warn.status === "fulfilled" ? warn.value : null;
+      d.aurora = aur.status === "fulfilled" ? aur.value : d.aurora;
+      if(my !== state.req) return;
+      renderAll();
+    }
     store.set("ceu.cache", { place, data: d });
     saveLocCache(place, d);
     store.set("ceu.lastSync", Date.now());
@@ -4537,6 +4541,10 @@ function renderAll(){
     scene: sceneNow, monument: monId, xmas: isXmas(), person: cfg.person && !WMODE, outfit: outfitOf(cur), warm: goldenHour(fc, di), month: seasonMonth(p0.lat) }); document.body.classList.toggle("land", cfg.scene !== "sky" && cfg.anim !== "off"); }catch(e){ console.error(e); }
   const SKYTOP = { clear: "#1d5bb8", partly: "#2f5f9e", cloudy: "#465264", rain: "#2a3546", storm: "#1d1a2b", snow: "#5f7491", fog: "#6a727e" };
   document.querySelector('meta[name="theme-color"]').content = cur.is_day ? (SKYTOP[skyKey.split("-")[0]] || "#1d5bb8") : "#0b0f1c";
+  /* modo widget (KDE/Windows): só o resumo — renderizar a UI principal
+     escondida só gastava CPU/rede no plasmoide e qualquer erro num cartão
+     impedia o widget de atualizar */
+  if(WMODE){ renderDesktopWidget(fc, idx); return; }
   renderHeader(); renderSub();
   renderHero(fc, idx, di, d.warn); renderWarnings(d.warn); renderHourly(fc, idx); renderNowcast(fc); renderDaily(fc, di);
   renderDetails(fc, idx, di, d.aq);
@@ -4612,8 +4620,8 @@ function renderWarnings(w){
     if(RK[x.awarenessLevelID] > RK[g.lv]) g.lv = x.awarenessLevelID;
     const pk = x.startTime + "|" + x.endTime;
     if(!g.periods.some(q => q.k === pk)) g.periods.push({ k: pk, s: x.startTime, e: x.endTime });
-    const t = (x.text || "").trim();
-    if(t && !g.texts.includes(t)) g.texts.push(t);
+    const tx = (x.text || "").trim();
+    if(tx && !g.texts.includes(tx)) g.texts.push(tx);
   });
   const list = Object.values(groups).sort((a, b) => RK[b.lv] - RK[a.lv]);
   list.forEach(g => g.periods.sort((a, b) => a.s.localeCompare(b.s)));
