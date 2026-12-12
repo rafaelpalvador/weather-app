@@ -621,9 +621,64 @@ button:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
 }
+
+/* ===== Páginas + Dash + cartões ajustáveis ===== */
+.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 118px)}
+body:not([data-page="home"]) #warnings,body:not([data-page="home"]) #hourly,body:not([data-page="home"]) #nowcast,body:not([data-page="home"]) #daily{display:none!important}
+@media (max-width:979px){body:not([data-page="home"]) #hero{display:none!important}}
+#pageHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 2px}
+#pageTitle{font-size:calc(20px*var(--fsm));font-weight:650;letter-spacing:-.02em}
+#editCards{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;border:1px solid var(--card-line);background:var(--card-bg);box-shadow:var(--card-shadow);font-size:13px;font-weight:600}
+#details{margin-top:0}
+.page{margin-top:12px}.page[hidden]{display:none!important}
+.page-empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:34px 18px;border:1px dashed var(--card-line);border-radius:var(--r);background:var(--chip-bg)}
+.cd{position:relative;-webkit-touch-callout:none}
+body.editing .cd{user-select:none;-webkit-user-select:none}
+.cd.card-hidden{display:none!important}
+.card-placeholder{display:none!important}
+body.editing .cd.card-hidden,body.editing .card-placeholder{display:flex!important;opacity:.58;border-style:dashed}
+body.editing .page-empty{display:none!important}
+body.editing .cd{outline:1.5px dashed rgba(138,184,255,.55);outline-offset:2px;padding-top:58px;animation:cardJiggle .28s ease-in-out infinite alternate}
+body.editing .cd:nth-child(even){animation-delay:.14s}
+@keyframes cardJiggle{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.card-tools{display:none;position:absolute;z-index:6;top:9px;left:9px;right:9px;align-items:center;gap:6px}
+body.editing .card-tools{display:flex}
+.card-tools button,.card-tools select{min-height:34px;border-radius:10px;border:1px solid var(--card-line);background:rgba(10,15,24,.88);color:#fff;font:inherit;font-size:12px;font-weight:650;padding:5px 8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card-tools .drag-handle{cursor:grab;touch-action:none;padding-inline:11px;font-size:17px;line-height:1}
+.card-tools .drag-handle:active{cursor:grabbing}
+.card-tools select{margin-left:auto;max-width:112px;min-width:0}
+.card-tools .tool-eye{margin-left:0}
+.cd.dragging{position:fixed!important;z-index:80!important;pointer-events:none!important;opacity:.94;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:none!important;transition:none!important}
+.drag-slot{border:2px dashed rgba(138,184,255,.65);border-radius:var(--r);background:rgba(138,184,255,.10);min-height:182px}
+.drag-slot.wide{grid-column:1/-1;min-height:120px}
+#bbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(560px,calc(100vw - 20px));margin:0;padding:7px;display:flex;align-items:stretch;gap:3px;border:1px solid var(--card-line);border-radius:26px;background:var(--card-bg);box-shadow:var(--card-shadow),0 18px 44px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(20px) saturate(155%);backdrop-filter:blur(20px) saturate(155%)}
+.dash-btn{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;border-radius:19px;color:var(--dim);font-size:10.5px;font-weight:650;line-height:1.05}
+.dash-btn svg{width:21px;height:21px;flex:none}
+.dash-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-btn.on{background:rgba(138,184,255,.20);color:#fff;box-shadow:inset 0 0 0 1px rgba(138,184,255,.38)}
+.dash-btn.drop-target{background:rgba(94,230,168,.28);color:#fff;outline:2px solid rgba(94,230,168,.7)}
+body.has-warn .dash-btn[data-page="home"]::after{content:"";position:absolute;top:6px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;background:#ffb340;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.dash-map{flex:0 0 48px}
+#editBar{position:fixed;z-index:46;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);width:min(560px,calc(100vw - 20px));display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--card-line);border-radius:20px;background:rgba(13,18,28,.94);box-shadow:0 16px 40px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#editBar[hidden]{display:none!important}
+#editHint{flex:1;min-width:0;font-size:12.5px;color:var(--dim);line-height:1.3}
+#editBar button{flex:none;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.10);font-weight:650;font-size:13px}
+#editDone{background:#fff!important;color:#141821}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 104px)}
+html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important}
+@media (min-width:980px){
+  .wrap{padding-bottom:118px}
+  #bbar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px))}
+  #editBar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px))}
+  #details{display:contents!important}
+  .page{display:contents!important}.page[hidden]{display:none!important}
+  .page>.cd,.page>.page-empty,.page>.drag-slot{break-inside:avoid;-webkit-column-break-inside:avoid;width:100%;box-sizing:border-box;margin:0 0 16px!important}
+  #pageHead{column-span:all;-webkit-column-span:all;margin-top:4px}
+}
+@media (max-width:420px){.dash-btn{font-size:9.5px}.dash-map{flex-basis:42px}.card-tools select{max-width:92px}}
 </style>
 </head>
-<body data-sky="clear-day">
+<body data-sky="clear-day" data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgr" x="0" y="0" width="100%" height="100%">
   <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="nb"/>
   <feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -657,10 +712,10 @@ button:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible
     <section class="blk" id="hourly"><div class="sk" style="height:96px"></div></section>
     <section class="blk" id="nowcast" hidden></section>
     <section class="blk" id="daily"><div class="sk" style="height:260px"></div></section>
-    <section class="cards" id="details" hidden></section>
-    <nav id="bbar"><button class="bb-b" id="bbMap" aria-label="Map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg></button>
-      <div class="bb-dots" id="bbDots"></div>
-      <button class="bb-b" id="bbList" aria-label="List of places"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
+    <div id="pageHead"><h2 id="pageTitle"></h2><button id="editCards" type="button" aria-label="Edit cards"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span></span></button></div>
+    <section id="details" hidden></section>
+    <div id="editBar" hidden><span id="editHint"></span><button id="editReset" type="button"></button><button id="editDone" type="button"></button></div>
+    <nav id="bbar" aria-label="Pages"></nav>
     <footer>Open-Meteo (CC BY 4.0) · ECMWF · DWD · NOAA · Météo-France · IPMA · MeteoAlarm · BigDataCloud / OpenStreetMap</footer>
   </main>
 </div>
@@ -693,7 +748,7 @@ const $ = s => document.querySelector(s);
 const isNum = v => typeof v === "number" && isFinite(v);
 const R = v => isNum(v) ? Math.round(v) : "–";
 /* definições guardadas */
-const CFG0 = { lang: "en", units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, design: "classic", wstyle: "classic", hidden: [], cardOrder: [], fsize: "normal", hiAcc: false, wplace: "gps", showGps: true, ntfRain: false, ntfWarn: false, ntfMorn: false, ntfMornH: 7 };
+const CFG0 = { lang: "en", units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, design: "classic", wstyle: "classic", hidden: [], cardOrder: [], cardLayout: null, fsize: "normal", hiAcc: false, wplace: "gps", showGps: true, ntfRain: false, ntfWarn: false, ntfMorn: false, ntfMornH: 7 };
 const cfg = (() => { const c = store0("ceu.cfg") || {}; return { ...CFG0, ...c, units: { ...CFG0.units, ...(c.units || {}) } }; })();
 function store0(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
 if(cfg.scene === "land") cfg.scene = cfg.style === "burton" ? "gothic" : "lake";
@@ -1009,6 +1064,24 @@ const I18N = {
 "Centro": ["Centre", "Centro", "Centro", "Mitte", "Środek"],
 "Cartões visíveis": ["Visible cards", "Cartões visíveis", "Tarjetas visibles", "Sichtbare Karten", "Widoczne karty"],
 "Toca para mostrar ou esconder": ["Tap to show or hide", "Toca para mostrar ou esconder", "Toca para mostrar u ocultar", "Antippen zum Ein-/Ausblenden", "Dotknij, aby pokazać lub ukryć"],
+"Início": ["Home", "Início", "Inicio", "Start", "Główna"],
+"Detalhes": ["Details", "Detalhes", "Detalles", "Details", "Szczegóły"],
+"Natureza": ["Nature", "Natureza", "Naturaleza", "Natur", "Przyroda"],
+"Saúde": ["Health", "Saúde", "Salud", "Gesundheit", "Zdrowie"],
+"História": ["History", "História", "Historia", "Verlauf", "Historia"],
+"Editar cartões": ["Edit cards", "Editar cartões", "Editar tarjetas", "Karten bearbeiten", "Edytuj karty"],
+"Concluído": ["Done", "Concluído", "Listo", "Fertig", "Gotowe"],
+"Restaurar padrão": ["Reset layout", "Restaurar padrão", "Restablecer diseño", "Layout zurücksetzen", "Przywróć układ"],
+"Mover para": ["Move to", "Mover para", "Mover a", "Verschieben nach", "Przenieś do"],
+"Tamanho do cartão": ["Card size", "Tamanho do cartão", "Tamaño de la tarjeta", "Kartengröße", "Rozmiar karty"],
+"Largo": ["Wide", "Largo", "Ancha", "Breit", "Szeroka"],
+"Metade": ["Half", "Metade", "Mitad", "Halb", "Połowa"],
+"Arrastar para reorganizar": ["Drag to rearrange", "Arrastar para reorganizar", "Arrastra para reorganizar", "Zum Anordnen ziehen", "Przeciągnij, aby ułożyć"],
+"Arraste os cartões, mude a página ou o tamanho": ["Drag cards, change their page or size", "Arraste os cartões, mude a página ou o tamanho", "Arrastra las tarjetas y cambia su página o tamaño", "Karten ziehen, Seite oder Größe ändern", "Przeciągaj karty, zmieniaj stronę lub rozmiar"],
+"Cartão oculto": ["Hidden card", "Cartão oculto", "Tarjeta oculta", "Ausgeblendete Karte", "Ukryta karta"],
+"Sem dados agora": ["No data right now", "Sem dados agora", "Sin datos ahora", "Gerade keine Daten", "Brak danych"],
+"Nada para mostrar nesta página": ["Nothing to show on this page", "Nada para mostrar nesta página", "Nada que mostrar en esta página", "Auf dieser Seite gibt es nichts zu zeigen", "Nic do pokazania na tej stronie"],
+"Repor a organização dos cartões?": ["Reset the card layout?", "Repor a organização dos cartões?", "¿Restablecer la organización de las tarjetas?", "Kartenlayout zurücksetzen?", "Przywrócić układ kart?"],
 "Paisagem": ["Landscape", "Paisagem", "Paisaje", "Landschaft", "Krajobraz"],
 "Cena": ["Scene", "Cena", "Escena", "Szene", "Scena"],
 "Muda com o tempo, a hora e a estação": ["Changes with the weather, time and season", "Muda com o tempo, a hora e a estação", "Cambia con el tiempo, la hora y la estación", "Ändert sich mit Wetter, Uhrzeit und Jahreszeit", "Zmienia się wraz z pogodą, godziną i porą roku"],
@@ -1502,7 +1575,8 @@ function setLang(l){
 function applyStaticI18n(){
   const set = (sel, txt) => { const el = document.querySelector(sel); if(el) el.textContent = txt; };
   const setA = (sel, txt) => { const el = document.querySelector(sel); if(el) el.setAttribute("aria-label", txt); };
-  setA("#cityBtn", t("Cidades")); setA("#setBtn", t("Mais opções")); setA("#bbMap", t("Mapa")); setA("#bbList", t("Lista de locais")); setA("#shareBtn", t("Partilhar o tempo"));
+  setA("#cityBtn", t("Cidades")); setA("#setBtn", t("Mais opções")); setA("#shareBtn", t("Partilhar o tempo"));
+  if(typeof renderDash === "function") renderDash();
   const q = $("#q"); if(q) q.placeholder = t("Adicionar cidade (ex.: Joinville)");
   const h3s = document.querySelectorAll("#searchSheet h3"); if(h3s[0]) h3s[0].textContent = t("Locais");
   const h3d = document.querySelectorAll("#setSheet h3"); if(h3d[0]) h3d[0].textContent = t("Definições");
@@ -4502,6 +4576,7 @@ function renderHero(fc, idx, di, w){
 }
 function renderWarnings(w){
   const box = $("#warnings"); box.innerHTML = "";
+  document.body.classList.toggle("has-warn", !!(w && w.list.length));
   if(!w || !w.list.length) return;
   const LV = { yellow: t("Amarelo"), orange: t("Laranja"), red: t("Vermelho") }, RK = { yellow: 1, orange: 2, red: 3 };
   const hh2 = d => `${String(d.getHours()).padStart(2, "0")}h`;
@@ -4664,6 +4739,7 @@ function renderDaily(fc, di = 0){
 
 /* ---------- cartões (estilo Honor / Samsung) ---------- */
 const CI = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M9 21v-6h6v6"/>',
   leaf:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15"/><path d="M5 19l7-7"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   therm:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
@@ -4693,10 +4769,85 @@ const ci = (k, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" f
 const CARDS = [["aq","Qualidade do ar"],["uv","Índice UV"],["feel","Sensação térmica"],["wind","Vento"],["map","Mapa"],["sun","Sol"],["hum","Humidade"],["vis","Visibilidade"],["pres","Pressão"],["act","Atividades"],["models","Comparar modelos"],["pol","Pólen"],["rain","Precipitação"],["snow","Neve"],["storm","Risco de trovoada"],["aurora","Aurora boreal"],["moon","Lua"],["clim","Normal para a época"],["soil","Humidade do solo"],["tm","Máquina do tempo"],["fire","Risco de incêndio"],["sea","Mar e praia"],["well","Bem-estar"],["night","Noite estrelada"],["quake","Terremotos recentes"]];
 const cardLabel = k => t((CARDS.find(c => c[0] === k) || ["", k])[1]);
 const CARD_OF = { "Qualidade do ar":"aq","Índice UV":"uv","Sensação térmica":"feel","Vento":"wind","Mapa de precipitação":"map","Pôr do sol":"sun","Nascer do sol":"sun","Humidade":"hum","Visibilidade":"vis","Pressão":"pres","Atividades e bem-estar":"act","Comparar modelos":"models","Pólen":"pol","Precipitação":"rain","Neve":"snow","Risco de trovoada":"storm","Aurora boreal":"aurora","Fase da lua":"moon","Normal para a época":"clim","Humidade do solo":"soil","Máquina do tempo":"tm","Risco de incêndio":"fire","Mar e praia":"sea","Bem-estar":"well","Noite estrelada":"night","Terremotos recentes":"quake" };
-const card = (ico, label, body, cls = "") => cfg.hidden.includes(CARD_OF[label]) ? "" : `<div class="cd ${cls}" data-ck="${CARD_OF[label]}"><div class="cl">${ci(ico)}${t(label)}</div>${body}</div>`;
-const cardOrder = () => { const valid = CARDS.map(c => c[0]);
-  const cur = Array.isArray(cfg.cardOrder) ? cfg.cardOrder.filter((k, i, a) => valid.includes(k) && a.indexOf(k) === i) : [];
-  return [...cur, ...valid.filter(k => !cur.includes(k))]; };
+/* ---------- páginas e organização ajustável dos cartões ---------- */
+const PAGES = [
+  ["home", "Início", "home"],
+  ["details", "Detalhes", "gauge"],
+  ["nature", "Natureza", "leaf"],
+  ["health", "Saúde", "heart"],
+  ["history", "História", "tm"]
+];
+const PAGE_KEYS = PAGES.map(p => p[0]);
+const DEFAULT_CARD_PAGES = {
+  home: ["rain", "feel", "wind", "act"],
+  details: ["uv", "map", "sun", "hum", "vis", "pres"],
+  nature: ["snow", "storm", "aurora", "moon", "soil", "fire", "sea", "night", "quake"],
+  health: ["aq", "pol", "well"],
+  history: ["clim", "tm", "models"]
+};
+const DEFAULT_CARD_SIZES = { map: "wide", act: "wide", tm: "wide", night: "wide", models: "wide", moon: "wide" };
+const defaultCardLayout = () => ({
+  version: 1,
+  pages: Object.fromEntries(PAGE_KEYS.map(p => [p, [...DEFAULT_CARD_PAGES[p]]])),
+  sizes: Object.fromEntries(CARDS.map(([k]) => [k, DEFAULT_CARD_SIZES[k] || "half"]))
+});
+function normalizeCardLayout(input, legacyOrder){
+  const valid = CARDS.map(c => c[0]), out = defaultCardLayout();
+  const cleanList = a => Array.isArray(a) ? a.filter((k, i, arr) => valid.includes(k) && arr.indexOf(k) === i) : [];
+  if(input && typeof input === "object" && input.pages && typeof input.pages === "object"){
+    const seen = new Set();
+    PAGE_KEYS.forEach(pg => {
+      out.pages[pg] = cleanList(input.pages[pg]).filter(k => !seen.has(k) && seen.add(k));
+    });
+    valid.filter(k => !seen.has(k)).forEach(k => {
+      const home = PAGE_KEYS.find(pg => DEFAULT_CARD_PAGES[pg].includes(k)) || "home";
+      out.pages[home].push(k);
+    });
+    if(input.sizes && typeof input.sizes === "object")
+      valid.forEach(k => { if(["half", "wide"].includes(input.sizes[k])) out.sizes[k] = input.sizes[k]; });
+    return out;
+  }
+  /* Migração do formato antigo: a ordem relativa escolhida nas setas é
+     preservada dentro da página padrão de cada cartão. */
+  const legacy = cleanList(legacyOrder);
+  if(legacy.length){
+    const rank = k => { const i = legacy.indexOf(k); return i < 0 ? 999 : i; };
+    PAGE_KEYS.forEach(pg => out.pages[pg].sort((a, b) => rank(a) - rank(b)));
+  }
+  return out;
+}
+function cardLayout(){
+  const normalized = normalizeCardLayout(cfg.cardLayout, cfg.cardOrder);
+  cfg.cardLayout = normalized;
+  cfg.cardOrder = PAGE_KEYS.flatMap(pg => normalized.pages[pg]);
+  return normalized;
+}
+function saveCardLayout(){
+  const layout = cardLayout();
+  cfg.cardOrder = PAGE_KEYS.flatMap(pg => layout.pages[pg]);
+  saveCfg();
+}
+const cardPageOf = key => PAGE_KEYS.find(pg => cardLayout().pages[pg].includes(key)) || "home";
+const cardSizeOf = key => cardLayout().sizes[key] === "wide" ? "wide" : "half";
+function cardTools(key){
+  const pg = cardPageOf(key), hidden = cfg.hidden.includes(key), wide = cardSizeOf(key) === "wide";
+  return `<div class="card-tools" data-tools="${key}">
+    <button type="button" class="drag-handle" data-drag="${key}" aria-label="${t("Arrastar para reorganizar")}" title="${t("Arrastar para reorganizar")}">⠿</button>
+    <button type="button" data-size="${key}" aria-label="${t("Tamanho do cartão")}" title="${t("Tamanho do cartão")}">${wide ? "◧" : "⬜"}</button>
+    <button type="button" class="tool-eye" data-eye="${key}" aria-label="${t(hidden ? "Mostrar" : "Esconder")}" title="${t(hidden ? "Mostrar" : "Esconder")}">${hidden ? "◌" : "◉"}</button>
+    <select data-pagepick="${key}" aria-label="${t("Mover para")}" title="${t("Mover para")}">${PAGES.map(([id, label]) =>
+      `<option value="${id}"${id === pg ? " selected" : ""}>${t(label)}</option>`).join("")}</select>
+  </div>`;
+}
+const card = (ico, label, body, cls = "") => {
+  const key = CARD_OF[label]; if(!key) return "";
+  const classes = cls.split(/\s+/).filter(x => x && x !== "wide");
+  if(cardSizeOf(key) === "wide") classes.push("wide");
+  if(cfg.hidden.includes(key)) classes.push("card-hidden");
+  return `<div class="cd ${classes.join(" ")}" data-ck="${key}">${cardTools(key)}<div class="cl">${ci(ico)}${t(label)}</div>${body}</div>`;
+};
+const cardOrder = () => PAGE_KEYS.flatMap(pg => cardLayout().pages[pg]);
+let activePage = "home", editingCards = false, dragState = null, pendingDetailsRender = false;
 const scale = (pct, grad) => `<div class="sc" style="background:${grad}"><b style="left:${Math.max(0, Math.min(100, pct))}%"></b></div>`;
 
 const BF_DESC = ["o fumo sobe na vertical","o fumo mostra a direção do vento","sente-se o vento na cara e as folhas mexem","folhas e ramos finos em movimento, bandeiras desfraldadas",
@@ -4838,6 +4989,8 @@ function windyURL(p, ov){
 let mapOverlay = store.get("ceu.mapOv", "rain");
 function mountMap(){
   const fr = $("#windy"); if(!fr || !state.place) return;
+  const page = fr.closest(".page"); if(page && page.hidden) return;
+  if(cfg.hidden.includes("map")) return;
   if(window.__DEMO__){ fr.outerHTML = `<div class="mapph">${t("map.demo")}</div>`; return; }
   const url = windyURL(state.place, mapOverlay);
   if(fr.dataset.src !== url){ fr.dataset.src = url; fr.src = url; }
@@ -5470,9 +5623,24 @@ function renderDetails(fc, idx, di, aq){
   const mi = moonInfo();
   out.push(card("moon", "Fase da lua", `<div class="moon"><div><div class="cv">${t(mi.name)}</div><div class="cs">${t("moon.illum", {p: Math.round(mi.illum * 100)})}</div>
       <p>${mi.toFull < mi.toNew ? t("moon.fullnew", {f: mi.nextFull, n: mi.nextNew}) : t("moon.newfull", {n: mi.nextNew, f: mi.nextFull})}</p></div>${moonSVG(mi.th, 34)}</div>`, "wide"));
-  const ord = cardOrder(), rank = x => { const m = x.match(/data-ck="(\w+)"/); const i = m ? ord.indexOf(m[1]) : -1; return i < 0 ? 999 : i; };
-  out.sort((x, y) => rank(x) - rank(y));
-  const box = $("#details"); box.hidden = false; box.innerHTML = out.join("");
+  if(dragState){ pendingDetailsRender = true; return; }
+  const byKey = {};
+  out.forEach(html => { const m = html.match(/data-ck="(\w+)"/); if(m && !byKey[m[1]]) byKey[m[1]] = html; });
+  const layout = cardLayout();
+  const placeholder = key => {
+    const hidden = cfg.hidden.includes(key);
+    return `<div class="cd card-placeholder${cardSizeOf(key) === "wide" ? " wide" : ""}${hidden ? " card-hidden" : ""}" data-ck="${key}" data-placeholder="1">${cardTools(key)}
+      <div class="cl">${t((CARDS.find(c => c[0] === key) || ["", key])[1])}</div>
+      <div class="cv">${t(hidden ? "Cartão oculto" : "Sem dados agora")}</div>
+      <p>${t("Sem dados agora")}</p></div>`;
+  };
+  const box = $("#details"); box.hidden = false;
+  box.innerHTML = PAGE_KEYS.map(pg => {
+    const keys = layout.pages[pg];
+    const visible = keys.filter(k => byKey[k] && !cfg.hidden.includes(k));
+    const cards = keys.map(k => byKey[k] || placeholder(k)).join("");
+    return `<section class="page cards" data-page="${pg}"${pg === activePage ? "" : " hidden"}>${cards}${visible.length ? "" : `<div class="page-empty">${t("Nada para mostrar nesta página")}</div>`}</section>`;
+  }).join("");
   mountMap();
   setTimeout(ensureClimate, 60); /* histórico/clima: preguiçoso, nunca bloqueia o render */
   setTimeout(ensureExtras, 120); /* mar e sismos: idem */
@@ -5714,7 +5882,9 @@ function parseBackup(text){
   for(const k in U) if(!U[k].includes(c.units[k])) c.units[k] = CFG0.units[k];
   const validCards = CARDS.map(x => x[0]);
   c.hidden = Array.isArray(c.hidden) ? c.hidden.filter(k => validCards.includes(k)) : [];
-  c.cardOrder = Array.isArray(c.cardOrder) ? c.cardOrder.filter(k => validCards.includes(k)) : [];
+  c.cardOrder = Array.isArray(c.cardOrder) ? c.cardOrder.filter((k, i, a) => validCards.includes(k) && a.indexOf(k) === i) : [];
+  c.cardLayout = normalizeCardLayout(c.cardLayout, c.cardOrder);
+  c.cardOrder = PAGE_KEYS.flatMap(pg => c.cardLayout.pages[pg]);
   if(!["normal", "lg", "xl"].includes(c.fsize)) c.fsize = "normal";
   if(!["classic", "glass"].includes(c.design)) c.design = "classic";
   if(!["corner", "center"].includes(c.layout)) c.layout = "corner";
@@ -5747,6 +5917,7 @@ function importBackupFile(file){
     store.set("ceu.sel", state.sel);
     state.pc = {};
     document.documentElement.lang = LOCALES[cfg.lang || "en"];
+    activePage = "home"; setEditingCards(false);
     applyStaticI18n(); applyDesign(); renderSettings(); setupSync(); saveWidget();
     toast(t("backup.done"));
     refresh(true);
@@ -5795,8 +5966,8 @@ function renderSettings(){ setTimeout(glassDraw, 30);
     ${row("Tamanho da letra", "", seg("fsize", [["normal", "Normal"], ["lg", "Grande"], ["xl", "Muito grande"]], cfg.fsize || "normal"))}
     <div class="set-row" style="display:block"><div style="margin-bottom:10px">${t("Cartões visíveis")}<small>${t("Toca para mostrar ou esconder")}</small></div>
       <div class="chips2" id="cardChips">${CARDS.map(([k, l]) => `<button data-card="${k}" class="${cfg.hidden.includes(k) ? "" : "on"}">${t(l)}</button>`).join("")}</div></div>
-    <div class="set-row" style="display:block"><div style="margin-bottom:6px">${t("Ordem dos cartões")}<small>${t("Usa as setas para reordenar")}</small></div>
-      <div id="cardOrder">${cardOrder().map((k, i, a) => `<div class="ord" data-ord="${k}"><span>${cardLabel(k)}</span><span class="ordb"><button data-move="-1" aria-label="${t("Subir")}"${i === 0 ? " disabled" : ""}>↑</button><button data-move="1" aria-label="${t("Descer")}"${i === a.length - 1 ? " disabled" : ""}>↓</button></span></div>`).join("")}</div></div>
+    <div class="set-row"><div>${t("Editar cartões")}<small>${t("Arraste os cartões, mude a página ou o tamanho")}</small></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="mini" id="resetLayoutSet">${t("Restaurar padrão")}</button><button class="mini" id="editCardsSet">${t("Editar cartões")}</button></span></div>
 
     <div class="set-sec">${t("Paisagem")}</div>
     ${row("Cena", "Muda com o tempo, a hora e a estação", sel("sceneSel", SCENES, cfg.scene))}
@@ -5854,19 +6025,8 @@ $("#setBody").addEventListener("click", e => {
     if(state.data) renderAll();
     return;
   }
-  const mv = e.target.closest("[data-move]");
-  if(mv){
-    const rowEl = mv.closest("[data-ord]"), dir = +mv.dataset.move;
-    const sib = dir < 0 ? rowEl.previousElementSibling : rowEl.nextElementSibling;
-    if(rowEl && sib && sib.dataset.ord){
-      if(dir < 0) rowEl.parentNode.insertBefore(rowEl, sib); else rowEl.parentNode.insertBefore(sib, rowEl);
-      const rows = [...document.querySelectorAll("#cardOrder [data-ord]")];
-      cfg.cardOrder = rows.map(x => x.dataset.ord); saveCfg();
-      rows.forEach((x, i) => { const bs = x.querySelectorAll("[data-move]"); bs[0].disabled = i === 0; bs[1].disabled = i === rows.length - 1; });
-      if(state.data) renderAll();
-    }
-    return;
-  }
+  if(e.target.closest("#editCardsSet")){ closeSheets(); setTimeout(() => setEditingCards(true), 80); return; }
+  if(e.target.closest("#resetLayoutSet")){ resetCardLayout(); renderSettings(); return; }
   const c = e.target.closest("[data-card]");
   if(c){ const k = c.dataset.card; cfg.hidden = cfg.hidden.includes(k) ? cfg.hidden.filter(x => x !== k) : [...cfg.hidden, k]; saveCfg(); c.classList.toggle("on"); if(state.data) renderAll(); return; }
   if(e.target.closest("#bkExport")){ exportBackup(); return; }
@@ -5874,7 +6034,7 @@ $("#setBody").addEventListener("click", e => {
   if(e.target.closest("#clearCache")){ state.pc = {}; ["ceu.cache", "ceu.ipmaD", "ceu.locIdx"].forEach(k => store.set(k, null));
     try{ Object.keys(localStorage).filter(k => k.startsWith("ceu.ma.") || k.startsWith("ceu.models.") || k.startsWith("ceu.loc.")).forEach(k => localStorage.removeItem(k)); }catch(err){}
     toast(t("Cache limpa")); refresh(true); return; }
-  if(e.target.closest("#resetAll")){ Object.assign(cfg, JSON.parse(JSON.stringify(CFG0))); saveCfg(); applyDesign(); state.source = "auto"; store.set("ceu.source", "auto"); renderSettings(); setupSync(); saveWidget(); makeWidgetScenes(true); if(state.data) renderAll(); toast(t("Definições repostas")); }
+  if(e.target.closest("#resetAll")){ Object.assign(cfg, JSON.parse(JSON.stringify(CFG0))); activePage = "home"; setEditingCards(false); saveCfg(); applyDesign(); state.source = "auto"; store.set("ceu.source", "auto"); renderSettings(); setupSync(); saveWidget(); makeWidgetScenes(true); if(state.data) renderAll(); toast(t("Definições repostas")); }
 });
 $("#setBody").addEventListener("change", e => {
   if(e.target.id === "sceneSel"){ cfg.scene = e.target.value; saveCfg(); renderSettings(); if(state.data) renderAll(); makeWidgetScenes(true); return; }
@@ -6172,13 +6332,215 @@ if(WMODE){
     else $("#dwMenu").hidden = true; });
 }
 if(IS_DESK && !WMODE && cfg.dwidget !== false) TAURI.invoke("show_desktop_widget").catch(e => console.warn(e));
-/* ---------- barra de baixo: mapa · pontos dos locais · lista ---------- */
-function renderBBar(){ const n = favs().length, min = cfg.showGps || !n ? -1 : 0; let h = "";
-  for(let i = min; i < n; i++) h += `<button data-g="${i}" class="${i === state.sel ? "on" : ""}${i < 0 ? " gps" : ""}" aria-label="${t("Local")} ${i + 2}">${i < 0 ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M20 4L3 11l7 3 3 7 7-17z"/></svg>' : ""}</button>`;
-  $("#bbDots").innerHTML = h; }
-$("#bbDots").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if(b){ go(+b.dataset.g); scrollTo({ top: 0, behavior: "smooth" }); } });
-$("#bbMap").addEventListener("click", () => MX.open());
-$("#bbList").addEventListener("click", () => PL.open());
+/* ---------- Dash de páginas + edição dos cartões ---------- */
+function pageLabel(id){ const pg = PAGES.find(p => p[0] === id); return pg ? t(pg[1]) : id; }
+function renderDash(){
+  const bar = $("#bbar"); if(!bar) return;
+  document.body.dataset.page = activePage;
+  bar.innerHTML = PAGES.map(([id, label, icon]) =>
+    `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 21)}<span>${t(label)}</span></button>`).join("") +
+    `<button type="button" class="dash-btn dash-map" id="dashMap" aria-label="${t("Mapa")}">${ci("map", 21)}<span>${t("Mapa")}</span></button>`;
+  const title = $("#pageTitle"); if(title) title.textContent = pageLabel(activePage);
+  const edit = $("#editCards");
+  if(edit){ edit.querySelector("span").textContent = t("Editar cartões"); edit.setAttribute("aria-label", t("Editar cartões")); }
+  const hint = $("#editHint"); if(hint) hint.textContent = t("Arraste os cartões, mude a página ou o tamanho");
+  const done = $("#editDone"); if(done) done.textContent = t("Concluído");
+  const reset = $("#editReset"); if(reset) reset.textContent = t("Restaurar padrão");
+  document.querySelectorAll("#details .page").forEach(sec => { sec.hidden = sec.dataset.page !== activePage; });
+}
+function renderBBar(){ renderDash(); } /* nome antigo usado pelo renderAll */
+function setPage(id, scroll = true){
+  if(!PAGE_KEYS.includes(id)) return;
+  activePage = id;
+  renderDash();
+  mountMap();
+  if(scroll) scrollTo({ top: 0, behavior: "smooth" });
+}
+function rerenderDetails(){
+  if(!state.data || !state.data.fc) { renderDash(); return; }
+  const fc = state.data.fc, key = fc.current.time.slice(0, 13);
+  let idx = fc.hourly.time.findIndex(x => x.slice(0, 13) === key); if(idx < 0) idx = 0;
+  renderDetails(fc, idx, todayIndex(fc), state.data.aq);
+  renderDash();
+}
+function setEditingCards(on){
+  editingCards = !!on;
+  document.body.classList.toggle("editing", editingCards);
+  const bar = $("#editBar"); if(bar) bar.hidden = !editingCards;
+  if(editingCards){
+    renderDash();
+    const head = $("#pageHead");
+    if(head) setTimeout(() => head.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    if(navigator.vibrate) navigator.vibrate(12);
+  }
+}
+function resetCardLayout(){
+  if(!confirm(t("Repor a organização dos cartões?"))) return false;
+  cfg.cardLayout = defaultCardLayout();
+  saveCardLayout();
+  rerenderDetails();
+  return true;
+}
+function moveCardToPage(key, target){
+  if(!PAGE_KEYS.includes(target)) return;
+  const layout = cardLayout();
+  PAGE_KEYS.forEach(pg => { layout.pages[pg] = layout.pages[pg].filter(k => k !== key); });
+  layout.pages[target].push(key);
+  saveCardLayout();
+  rerenderDetails();
+}
+function syncLayoutFromDOM(){
+  const layout = cardLayout();
+  document.querySelectorAll("#details .page").forEach(sec => {
+    const keys = [...sec.querySelectorAll(":scope > .cd[data-ck]")].map(el => el.dataset.ck)
+      .filter((k, i, a) => CARDS.some(c => c[0] === k) && a.indexOf(k) === i);
+    layout.pages[sec.dataset.page] = keys;
+  });
+  /* segurança: nenhum cartão pode desaparecer da organização */
+  const seen = new Set(PAGE_KEYS.flatMap(pg => layout.pages[pg]));
+  CARDS.map(c => c[0]).filter(k => !seen.has(k)).forEach(k => layout.pages[cardPageOf(k)].push(k));
+  saveCardLayout();
+}
+$("#bbar").addEventListener("click", e => {
+  if(e.target.closest("#dashMap")){ MX.open(); return; }
+  const b = e.target.closest("[data-page]"); if(b) setPage(b.dataset.page);
+});
+$("#editCards").addEventListener("click", () => setEditingCards(true));
+$("#editDone").addEventListener("click", () => setEditingCards(false));
+$("#editReset").addEventListener("click", resetCardLayout);
+document.addEventListener("click", e => {
+  if(!editingCards) return;
+  const sizeBtn = e.target.closest("[data-size]");
+  if(sizeBtn){
+    const key = sizeBtn.dataset.size, layout = cardLayout();
+    layout.sizes[key] = layout.sizes[key] === "wide" ? "half" : "wide";
+    saveCardLayout(); rerenderDetails(); return;
+  }
+  const eyeBtn = e.target.closest("[data-eye]");
+  if(eyeBtn){
+    const key = eyeBtn.dataset.eye;
+    cfg.hidden = cfg.hidden.includes(key) ? cfg.hidden.filter(k => k !== key) : [...cfg.hidden, key];
+    saveCfg(); rerenderDetails();
+  }
+});
+document.addEventListener("change", e => {
+  const pick = e.target.closest && e.target.closest("[data-pagepick]");
+  if(pick) moveCardToPage(pick.dataset.pagepick, pick.value);
+});
+/* pressionar e segurar um cartão entra no modo de edição, como nos widgets */
+(() => {
+  let timer = null, sx = 0, sy = 0;
+  document.addEventListener("pointerdown", e => {
+    if(editingCards || WMODE || e.button > 0) return;
+    const cardEl = e.target.closest("#details .cd[data-ck]");
+    if(!cardEl || e.target.closest("button,input,select,summary,a,.tabs,.htabs")) return;
+    sx = e.clientX; sy = e.clientY;
+    clearTimeout(timer);
+    timer = setTimeout(() => setEditingCards(true), 560);
+  }, { passive: true });
+  document.addEventListener("pointermove", e => {
+    if(timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 12){ clearTimeout(timer); timer = null; }
+  }, { passive: true });
+  ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { clearTimeout(timer); timer = null; }, { passive: true }));
+})();
+/* arrastar pela pega: reordena dentro da página e, ao pairar sobre o Dash,
+   muda de página; o seletor no cartão faz o mesmo sem arrastar */
+document.addEventListener("pointerdown", e => {
+  const handle = e.target.closest && e.target.closest("[data-drag]");
+  if(!editingCards || !handle || e.button > 0) return;
+  const cardEl = handle.closest(".cd[data-ck]"); if(!cardEl) return;
+  e.preventDefault();
+  const rect = cardEl.getBoundingClientRect();
+  const slot = document.createElement("div");
+  slot.className = "drag-slot" + (cardEl.classList.contains("wide") ? " wide" : "");
+  slot.style.minHeight = Math.max(90, rect.height) + "px";
+  cardEl.parentNode.insertBefore(slot, cardEl);
+  dragState = { key: cardEl.dataset.ck, el: cardEl, slot, pointerId: e.pointerId,
+    dx: e.clientX - rect.left, dy: e.clientY - rect.top, w: rect.width, h: rect.height,
+    hoverPage: null, hoverTimer: null, raf: 0, x: e.clientX, y: e.clientY };
+  cardEl.classList.add("dragging");
+  Object.assign(cardEl.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px", margin: "0" });
+  document.body.appendChild(cardEl);
+  try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+  if(navigator.vibrate) navigator.vibrate(10);
+});
+document.addEventListener("pointermove", e => {
+  const d = dragState; if(!d || e.pointerId !== d.pointerId) return;
+  e.preventDefault();
+  d.x = e.clientX; d.y = e.clientY;
+  d.el.style.left = (e.clientX - d.dx) + "px";
+  d.el.style.top = (e.clientY - d.dy) + "px";
+  if(e.clientY < 90) scrollBy(0, -14);
+  else if(e.clientY > innerHeight - 150) scrollBy(0, 14);
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const dashBtn = under && under.closest ? under.closest("#bbar [data-page]") : null;
+  document.querySelectorAll("#bbar .dash-btn").forEach(b => b.classList.toggle("drop-target", b === dashBtn));
+  if(dashBtn && dashBtn.dataset.page !== activePage){
+    if(d.hoverPage !== dashBtn.dataset.page){
+      d.hoverPage = dashBtn.dataset.page;
+      clearTimeout(d.hoverTimer);
+      d.hoverTimer = setTimeout(() => {
+        if(!dragState || dragState.hoverPage !== d.hoverPage) return;
+        const sec = document.querySelector(`#details .page[data-page="${d.hoverPage}"]`);
+        if(sec){ sec.appendChild(d.slot); setPage(d.hoverPage, false); }
+      }, 450);
+    }
+    return;
+  }
+  d.hoverPage = null; clearTimeout(d.hoverTimer);
+  const target = under && under.closest ? under.closest("#details .page:not([hidden]) > .cd[data-ck]") : null;
+  if(target && target !== d.el){
+    const r = target.getBoundingClientRect();
+    const after = e.clientY > r.top + r.height / 2 || (Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 3 && e.clientX > r.left + r.width / 2);
+    target.parentNode.insertBefore(d.slot, after ? target.nextSibling : target);
+  } else {
+    const sec = under && under.closest ? under.closest("#details .page:not([hidden])") : null;
+    if(sec && !sec.contains(d.slot)) sec.appendChild(d.slot);
+  }
+}, { passive: false });
+function endCardDrag(e){
+  const d = dragState; if(!d || (e && e.pointerId !== d.pointerId)) return;
+  clearTimeout(d.hoverTimer);
+  document.querySelectorAll("#bbar .dash-btn").forEach(b => b.classList.remove("drop-target"));
+  d.el.classList.remove("dragging");
+  d.el.removeAttribute("style");
+  if(d.slot.parentNode) d.slot.parentNode.insertBefore(d.el, d.slot);
+  d.slot.remove();
+  const droppedPage = d.el.closest(".page")?.dataset.page;
+  dragState = null;
+  syncLayoutFromDOM();
+  const pick = d.el.querySelector("[data-pagepick]"); if(pick && droppedPage) pick.value = droppedPage;
+  document.querySelectorAll("#details .page").forEach(sec => {
+    const hasVisible = [...sec.querySelectorAll(":scope > .cd[data-ck]:not(.card-placeholder):not(.card-hidden)")].length > 0;
+    let empty = sec.querySelector(":scope > .page-empty");
+    if(hasVisible && empty) empty.remove();
+    if(!hasVisible && !empty){
+      empty = document.createElement("div"); empty.className = "page-empty";
+      empty.textContent = t("Nada para mostrar nesta página"); sec.appendChild(empty);
+    }
+  });
+  if(pendingDetailsRender){ pendingDetailsRender = false; rerenderDetails(); }
+  else renderDash();
+}
+document.addEventListener("pointerup", endCardDrag);
+document.addEventListener("pointercancel", endCardDrag);
+/* deslizar sobre os cartões muda de página (no hero continua a mudar de local) */
+(() => {
+  let x0 = null, y0 = null;
+  document.addEventListener("touchstart", e => {
+    if(WMODE || editingCards || document.querySelector(".sheet.open") || document.documentElement.matches(".mx-open,.pl-open")){ x0 = null; return; }
+    if(!e.target.closest("#details,.page-empty") || e.target.closest("#hourly,.hs,button,input,select,summary")){ x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if(x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if(Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const i = PAGE_KEYS.indexOf(activePage), next = PAGE_KEYS[i + (dx < 0 ? 1 : -1)];
+    if(next) setPage(next);
+  }, { passive: true });
+})();
 /* lista de locais (como na Apple): cartões com o tempo de cada local */
 const PL = (() => {
   let root = null, isOp = false;
