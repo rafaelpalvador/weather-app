@@ -668,13 +668,34 @@ body.has-warn .dash-btn[data-page="home"]::after{content:"";position:absolute;to
 html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important}
 @media (min-width:980px){
   .wrap{padding-bottom:118px}
-  #bbar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px))}
-  #editBar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px))}
+  /* grelha real (não alvenaria): "largo" atravessa 2 colunas, "metade" emparelha */
+  #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;column-count:auto}
+  #app>*{margin:0!important;min-width:0}
+  #warnings,#hourly,#nowcast,#daily,#pageHead,#app>footer{grid-column:1/-1}
   #details{display:contents!important}
   .page{display:contents!important}.page[hidden]{display:none!important}
-  .page>.cd,.page>.page-empty,.page>.drag-slot{break-inside:avoid;-webkit-column-break-inside:avoid;width:100%;box-sizing:border-box;margin:0 0 16px!important}
-  #pageHead{column-span:all;-webkit-column-span:all;margin-top:4px}
+  .page>.cd,.page>.drag-slot{grid-column:span 1;width:auto;box-sizing:border-box;margin:0!important}
+  .page>.cd.wide,.page>.drag-slot.wide{grid-column:span 2}
+  .page>.page-empty{grid-column:1/-1;margin:0!important}
+  #pageHead{margin-top:4px}
+  /* Dash como pastilha flutuante centrada no painel de informação */
+  #bbar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px));padding:6px}
+  #editBar{left:calc(40vw + 30vw);width:min(640px,calc(60vw - 56px))}
+  .dash-btn{flex-direction:row;gap:7px;padding:10px 8px;font-size:12px;cursor:pointer;transition:background .18s,color .18s}
+  .dash-btn svg{width:19px;height:19px}
+  .dash-btn:hover{background:rgba(138,184,255,.14);color:#fff}
+  .dash-btn.on:hover{background:rgba(138,184,255,.26)}
+  .dash-map{flex:0 0 auto}
+  body.has-warn .dash-btn[data-page="home"]::after{top:7px;right:9px}
+  #editCards{cursor:pointer}
+  #editCards:hover{background:rgba(138,184,255,.16)}
+  body.editing .cd{cursor:default}
+  body.editing .card-tools button,body.editing .card-tools select{min-height:38px;cursor:pointer}
+  body.editing .card-tools .drag-handle{cursor:grab;padding-inline:14px}
+  body.dragging-cards,body.dragging-cards *{cursor:grabbing!important}
+  .drag-slot{outline:2px dashed rgba(138,184,255,.65);outline-offset:-2px}
 }
+@media (min-width:1500px){#app{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:420px){.dash-btn{font-size:9.5px}.dash-map{flex-basis:42px}.card-tools select{max-width:92px}}
 </style>
 </head>
@@ -1078,6 +1099,7 @@ const I18N = {
 "Metade": ["Half", "Metade", "Mitad", "Halb", "Połowa"],
 "Arrastar para reorganizar": ["Drag to rearrange", "Arrastar para reorganizar", "Arrastra para reorganizar", "Zum Anordnen ziehen", "Przeciągnij, aby ułożyć"],
 "Arraste os cartões, mude a página ou o tamanho": ["Drag cards, change their page or size", "Arraste os cartões, mude a página ou o tamanho", "Arrastra las tarjetas y cambia su página o tamaño", "Karten ziehen, Seite oder Größe ändern", "Przeciągaj karty, zmieniaj stronę lub rozmiar"],
+"Arraste com o rato · Esc para concluir · Ctrl+1–5 muda de página": ["Drag with the mouse · Esc to finish · Ctrl+1–5 switches page", "Arraste com o rato · Esc para concluir · Ctrl+1–5 muda de página", "Arrastra con el ratón · Esc para terminar · Ctrl+1–5 cambia de página", "Mit der Maus ziehen · Esc zum Beenden · Strg+1–5 wechselt die Seite", "Przeciągaj myszą · Esc kończy · Ctrl+1–5 zmienia stronę"],
 "Cartão oculto": ["Hidden card", "Cartão oculto", "Tarjeta oculta", "Ausgeblendete Karte", "Ukryta karta"],
 "Sem dados agora": ["No data right now", "Sem dados agora", "Sin datos ahora", "Gerade keine Daten", "Brak danych"],
 "Nada para mostrar nesta página": ["Nothing to show on this page", "Nada para mostrar nesta página", "Nada que mostrar en esta página", "Auf dieser Seite gibt es nichts zu zeigen", "Nic do pokazania na tej stronie"],
@@ -1606,7 +1628,7 @@ const hh = s => s.slice(11,13) + "h";
 const minutesOf = s => +s.slice(11,13) * 60 + +s.slice(14,16);
 
 const TAURI = window.__TAURI__ && window.__TAURI__.core ? window.__TAURI__.core : null;
-const WMODE = new URLSearchParams(location.search).has("widget"), IS_ANDROID = /Android/i.test(navigator.userAgent), IS_DESK = !!TAURI && !IS_ANDROID && /Windows/i.test(navigator.userAgent);
+const WMODE = new URLSearchParams(location.search).has("widget"), IS_ANDROID = /Android/i.test(navigator.userAgent), IS_WIN = !!TAURI && !IS_ANDROID && /Windows/i.test(navigator.userAgent), IS_LINUX = !!TAURI && !IS_ANDROID && /Linux|X11/i.test(navigator.userAgent), IS_DESK = IS_WIN || IS_LINUX;
 if(WMODE) document.documentElement.classList.add("wmode");
 /* modo widget do KDE Plasma (plasmoide): local e estilo vêm das definições do widget */
 const QP = new URLSearchParams(location.search), KDE = QP.has("kde");
@@ -5981,7 +6003,7 @@ function renderSettings(){ setTimeout(glassDraw, 30);
     ${row("Local", "", sel("wplace", wopts, cfg.wplace))}
     ${row("Atualizar", "", seg("wsync", [[30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"]], cfg.wsync))}
     ${cfg.wstyle === "glass" ? glassSection() : ""}` : ""}
-    ${IS_DESK ? `<div class="set-sec">${t("Widget no ambiente de trabalho")}</div>${row("Mostrar", "Arrasta para mover · botão direito para estilo e tamanho", sel("dwSel", [["on", "Sim"], ["off", "Não"]], cfg.dwidget !== false ? "on" : "off"))}` : ""}
+    ${IS_WIN ? `<div class="set-sec">${t("Widget no ambiente de trabalho")}</div>${row("Mostrar", "Arrasta para mover · botão direito para estilo e tamanho", sel("dwSel", [["on", "Sim"], ["off", "Não"]], cfg.dwidget !== false ? "on" : "off"))}` : ""}
 
     <div class="set-sec">${t("Dados")}</div>
     ${row("backup.export", "backup.export.sub", `<button class="mini" id="bkExport">${t("Exportar")}</button>`)}
@@ -6331,19 +6353,19 @@ if(WMODE){
     else if(d.ac === "hide"){ $("#dwMenu").hidden = true; TAURI.invoke("hide_desktop_widget"); }
     else $("#dwMenu").hidden = true; });
 }
-if(IS_DESK && !WMODE && cfg.dwidget !== false) TAURI.invoke("show_desktop_widget").catch(e => console.warn(e));
+if(IS_WIN && !WMODE && cfg.dwidget !== false) TAURI.invoke("show_desktop_widget").catch(e => console.warn(e));
 /* ---------- Dash de páginas + edição dos cartões ---------- */
 function pageLabel(id){ const pg = PAGES.find(p => p[0] === id); return pg ? t(pg[1]) : id; }
 function renderDash(){
   const bar = $("#bbar"); if(!bar) return;
   document.body.dataset.page = activePage;
   bar.innerHTML = PAGES.map(([id, label, icon]) =>
-    `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 21)}<span>${t(label)}</span></button>`).join("") +
+    `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" title="${t(label)} (Ctrl+${PAGE_KEYS.indexOf(id) + 1})" aria-keyshortcuts="Control+${PAGE_KEYS.indexOf(id) + 1}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 21)}<span>${t(label)}</span></button>`).join("") +
     `<button type="button" class="dash-btn dash-map" id="dashMap" aria-label="${t("Mapa")}">${ci("map", 21)}<span>${t("Mapa")}</span></button>`;
   const title = $("#pageTitle"); if(title) title.textContent = pageLabel(activePage);
   const edit = $("#editCards");
   if(edit){ edit.querySelector("span").textContent = t("Editar cartões"); edit.setAttribute("aria-label", t("Editar cartões")); }
-  const hint = $("#editHint"); if(hint) hint.textContent = t("Arraste os cartões, mude a página ou o tamanho");
+  const hint = $("#editHint"); if(hint) hint.textContent = t(matchMedia("(hover:hover) and (pointer:fine)").matches ? "Arraste com o rato · Esc para concluir · Ctrl+1–5 muda de página" : "Arraste os cartões, mude a página ou o tamanho");
   const done = $("#editDone"); if(done) done.textContent = t("Concluído");
   const reset = $("#editReset"); if(reset) reset.textContent = t("Restaurar padrão");
   document.querySelectorAll("#details .page").forEach(sec => { sec.hidden = sec.dataset.page !== activePage; });
@@ -6406,6 +6428,33 @@ $("#bbar").addEventListener("click", e => {
   const b = e.target.closest("[data-page]"); if(b) setPage(b.dataset.page);
 });
 $("#editCards").addEventListener("click", () => setEditingCards(true));
+/* computador: botão direito num cartão entra no modo de edição (equivalente
+   ao pressionar e segurar); Esc conclui. No modo widget nada disto corre. */
+document.addEventListener("contextmenu", e => {
+  if(WMODE || editingCards) return;
+  const cardEl = e.target.closest && e.target.closest("#details .cd[data-ck]");
+  if(!cardEl || e.target.closest("input,select,textarea,a,iframe")) return;
+  e.preventDefault();
+  setEditingCards(true);
+});
+/* teclado (Windows/Linux): Ctrl+Tab / Ctrl+Shift+Tab e Ctrl+1–5 mudam de
+   página, Alt+←/→ também; ←/→ simples continuam a mudar de local */
+document.addEventListener("keydown", e => {
+  if(WMODE || document.querySelector(".sheet.open") || document.documentElement.matches(".mx-open,.pl-open")) return;
+  if(e.key === "Escape" && editingCards){ setEditingCards(false); return; }
+  if(/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "") || e.target.isContentEditable) return;
+  const i = PAGE_KEYS.indexOf(activePage);
+  if((e.ctrlKey || e.metaKey) && e.key === "Tab"){
+    e.preventDefault();
+    setPage(PAGE_KEYS[(i + (e.shiftKey ? -1 : 1) + PAGE_KEYS.length) % PAGE_KEYS.length]);
+  } else if((e.ctrlKey || e.metaKey) && /^[1-5]$/.test(e.key)){
+    e.preventDefault();
+    setPage(PAGE_KEYS[+e.key - 1]);
+  } else if(e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+    const next = PAGE_KEYS[i + (e.key === "ArrowRight" ? 1 : -1)];
+    if(next){ e.preventDefault(); setPage(next); }
+  }
+});
 $("#editDone").addEventListener("click", () => setEditingCards(false));
 $("#editReset").addEventListener("click", resetCardLayout);
 document.addEventListener("click", e => {
@@ -6445,11 +6494,8 @@ document.addEventListener("change", e => {
 })();
 /* arrastar pela pega: reordena dentro da página e, ao pairar sobre o Dash,
    muda de página; o seletor no cartão faz o mesmo sem arrastar */
-document.addEventListener("pointerdown", e => {
-  const handle = e.target.closest && e.target.closest("[data-drag]");
-  if(!editingCards || !handle || e.button > 0) return;
-  const cardEl = handle.closest(".cd[data-ck]"); if(!cardEl) return;
-  e.preventDefault();
+let pendingDrag = null;
+function beginCardDrag(e, handle, cardEl){
   const rect = cardEl.getBoundingClientRect();
   const slot = document.createElement("div");
   slot.className = "drag-slot" + (cardEl.classList.contains("wide") ? " wide" : "");
@@ -6462,8 +6508,26 @@ document.addEventListener("pointerdown", e => {
   Object.assign(cardEl.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px", margin: "0" });
   document.body.appendChild(cardEl);
   try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+  document.body.classList.add("dragging-cards");
   if(navigator.vibrate) navigator.vibrate(10);
+}
+document.addEventListener("pointerdown", e => {
+  const handle = e.target.closest && e.target.closest("[data-drag]");
+  if(!editingCards || !handle || e.button > 0) return;
+  const cardEl = handle.closest(".cd[data-ck]"); if(!cardEl) return;
+  if(e.pointerType === "touch"){ e.preventDefault(); beginCardDrag(e, handle, cardEl); return; }
+  /* rato/caneta: só começa a arrastar depois de 5px, para o clique continuar clique */
+  pendingDrag = { handle, cardEl, pointerId: e.pointerId, x: e.clientX, y: e.clientY };
 });
+document.addEventListener("pointermove", e => {
+  const pd = pendingDrag;
+  if(!pd || e.pointerId !== pd.pointerId) return;
+  if(Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 5) return;
+  pendingDrag = null;
+  e.preventDefault();
+  beginCardDrag(e, pd.handle, pd.cardEl);
+}, { passive: false });
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { pendingDrag = null; }, { passive: true }));
 document.addEventListener("pointermove", e => {
   const d = dragState; if(!d || e.pointerId !== d.pointerId) return;
   e.preventDefault();
@@ -6501,6 +6565,7 @@ document.addEventListener("pointermove", e => {
 function endCardDrag(e){
   const d = dragState; if(!d || (e && e.pointerId !== d.pointerId)) return;
   clearTimeout(d.hoverTimer);
+  document.body.classList.remove("dragging-cards");
   document.querySelectorAll("#bbar .dash-btn").forEach(b => b.classList.remove("drop-target"));
   d.el.classList.remove("dragging");
   d.el.removeAttribute("style");
