@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wbg_clear" android:clipToOutline="true">
+    <ImageView android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:contentDescription="Cena" />
+    <FrameLayout android:id="@+id/w_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wscrim" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="13dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="11dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/w_city" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Lisboa" android:textColor="#FFFFFFFF" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#66000000" android:shadowDy="1" android:shadowRadius="3" android:textStyle="bold" />
+            <ImageView android:id="@+id/w_refresh" android:layout_width="25dp" android:layout_height="25dp" android:padding="4dp" android:layout_marginEnd="-4dp" android:layout_marginTop="-4dp" android:layout_marginBottom="-4dp" android:src="@drawable/wi_refresh" android:alpha="0.82" android:contentDescription="Atualizar" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/w_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°" android:textColor="#FFFFFFFF" android:textSize="37sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#66000000" android:shadowDy="1" android:shadowRadius="4" android:fontFamily="sans-serif-light" />
+            <ImageView android:id="@+id/w_icon" android:layout_width="30dp" android:layout_height="30dp" android:scaleType="fitCenter" android:src="@drawable/wi_clear_day" android:contentDescription="Tempo" android:layout_marginStart="8dp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/w_cond" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Clear sky" android:textColor="#F0FFFFFF" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#66000000" android:shadowDy="1" android:shadowRadius="3" />
+                <TextView android:id="@+id/w_hilo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="↑24° ↓14°" android:textColor="#CCFFFFFF" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#66000000" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

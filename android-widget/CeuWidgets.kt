@@ -78,8 +78,8 @@ object CeuWidgetData {
     /* Recorta com center-crop exato para a proporção real do widget, aplica cantos arredondados
      * suaves (anti-aliased) e um véu de contraste/vidro diretamente no bitmap ARGB_8888. */
     private fun prepareCardBitmap(src: Bitmap, wDp: Float, hDp: Float, isGlass: Boolean): Bitmap {
-        val safeW = wDp.coerceIn(90f, 700f)
-        val safeH = hDp.coerceIn(60f, 700f)
+        val safeW = wDp.coerceIn(40f, 700f)
+        val safeH = hDp.coerceIn(40f, 700f)
         val aspect = (safeW / safeH).coerceIn(0.45f, 4.0f)
         val outW = sqrt(MAX_BITMAP_PIXELS * aspect).roundToInt().coerceIn(220, 720)
         val outH = (outW / aspect).roundToInt().coerceIn(140, 640)
@@ -402,26 +402,88 @@ object CeuWidgetData {
         intArrayOf(R.id.c4t, R.id.c4i, R.id.c4v, R.id.c4p), intArrayOf(R.id.c5t, R.id.c5i, R.id.c5v, R.id.c5p)
     )
 
-    private fun layoutFor(type: String): Int = when (type) {
-        "small" -> R.layout.ceu_widget_small
-        "scene" -> R.layout.ceu_widget_scene
-        "clock" -> R.layout.ceu_widget_clock
-        "compact" -> R.layout.ceu_widget_compact
-        else -> R.layout.ceu_widget_wide
+    /* ---------- tamanhos adaptativos: pequeno / médio / grande ----------
+     * O layout é escolhido pelo tamanho real (dp) que o launcher deu ao widget,
+     * para o mesmo widget caber de 1x1 até 4x3 sem cortar texto:
+     *  - SMALL: só o essencial (temperatura + ícone; variantes "_s" estreitas
+     *    para 1 célula de largura e "_sw" baixas e largas para 2x1 / 2x2);
+     *  - MEDIUM ("_m"): acrescenta cidade/condição (e parte da faixa de previsão);
+     *  - LARGE: o layout completo original.
+     * 1 célula ≈ 40dp no mínimo do Android (70*n-30), 2 ≈ 110dp, 4 ≈ 250dp;
+     * os limiares abaixo ficam entre células para absorver launchers diferentes. */
+    private enum class WidgetTier { SMALL, MEDIUM, LARGE }
+
+    private fun tierFor(type: String, wDp: Float, hDp: Float): WidgetTier = when (type) {
+        "hours", "days" -> when {
+            wDp < 150f || hDp < 82f -> WidgetTier.SMALL
+            wDp < 242f || hDp < 105f -> WidgetTier.MEDIUM
+            else -> WidgetTier.LARGE
+        }
+        "clock" -> when {
+            wDp < 150f || hDp < 82f -> WidgetTier.SMALL
+            wDp < 242f || hDp < 108f -> WidgetTier.MEDIUM
+            else -> WidgetTier.LARGE
+        }
+        "compact" -> when {
+            wDp < 150f || hDp < 78f -> WidgetTier.SMALL
+            wDp < 242f || hDp < 105f -> WidgetTier.MEDIUM
+            else -> WidgetTier.LARGE
+        }
+        /* mini, small (Agora) e scene partilham os mesmos limiares */
+        else -> when {
+            wDp < 155f || hDp < 88f -> WidgetTier.SMALL
+            wDp < 235f || hDp < 130f -> WidgetTier.MEDIUM
+            else -> WidgetTier.LARGE
+        }
+    }
+
+    private fun layoutFor(type: String, wDp: Float, hDp: Float): Int {
+        val tier = tierFor(type, wDp, hDp)
+        /* Dentro do SMALL: estreito (1 célula) empilha ícone+temperatura;
+         * largo e baixo (2x1, ou 2x2) usa a variante horizontal. */
+        val narrow = wDp < 105f
+        return when (type) {
+            "scene" -> when (tier) {
+                WidgetTier.SMALL -> if (narrow) R.layout.ceu_widget_scene_s else R.layout.ceu_widget_scene_sw
+                WidgetTier.MEDIUM -> R.layout.ceu_widget_scene_m
+                WidgetTier.LARGE -> R.layout.ceu_widget_scene
+            }
+            "clock" -> when (tier) {
+                WidgetTier.SMALL -> if (narrow) R.layout.ceu_widget_clock_s else R.layout.ceu_widget_clock_sw
+                WidgetTier.MEDIUM -> R.layout.ceu_widget_clock_m
+                WidgetTier.LARGE -> R.layout.ceu_widget_clock
+            }
+            "compact" -> when (tier) {
+                WidgetTier.SMALL -> if (narrow) R.layout.ceu_widget_compact_s else R.layout.ceu_widget_compact_sw
+                WidgetTier.MEDIUM -> R.layout.ceu_widget_compact_m
+                WidgetTier.LARGE -> R.layout.ceu_widget_compact
+            }
+            "hours", "days" -> when (tier) {
+                WidgetTier.SMALL -> if (narrow) R.layout.ceu_widget_wide_s else R.layout.ceu_widget_wide_sw
+                WidgetTier.MEDIUM -> R.layout.ceu_widget_wide_m
+                WidgetTier.LARGE -> R.layout.ceu_widget_wide
+            }
+            /* "small" (Agora) e "mini" partilham a mesma família de layouts */
+            else -> when (tier) {
+                WidgetTier.SMALL -> if (narrow) R.layout.ceu_widget_small_s else R.layout.ceu_widget_small_sw
+                WidgetTier.MEDIUM -> R.layout.ceu_widget_small_m
+                WidgetTier.LARGE -> R.layout.ceu_widget_small
+            }
+        }
     }
 
     private fun widgetSizeDp(ctx: Context, opts: Bundle?, type: String): Pair<Float, Float> {
-        val defW = if (type == "small") 170f else 320f
+        /* Sem opções do launcher, assume o tamanho padrão (pequeno) de cada tipo */
+        val defW = 110f
         val defH = when (type) {
-            "small" -> 170f
-            "compact" -> 145f
-            else -> 165f
+            "mini", "small", "compact" -> 55f
+            else -> 110f
         }
         if (opts == null) return defW to defH
         val land = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val w = opts.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val h = opts.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        return (if (w > 40) w.toFloat() else defW) to (if (h > 40) h.toFloat() else defH)
+        return (if (w > 0) w.toFloat() else defW) to (if (h > 0) h.toFloat() else defH)
     }
 
     /* aplica o estilo escolhido no app: clássico, vidro fosco escuro, vidro fosco claro ou imagem da cena */
@@ -442,7 +504,8 @@ object CeuWidgetData {
             bmp = sceneBitmap(ctx, wDp, hDp, code, day)
             if (bmp == null) st = "classic"
         }
-        if (st == "glass") bmp = glassBitmap(ctx, type, wDp, hDp)
+        /* O mini partilha o fundo de vidro do Agora (o app só gera um por tipo conhecido) */
+        if (st == "glass") bmp = glassBitmap(ctx, if (type == "mini") "small" else type, wDp, hDp)
         val light = st == "frost"
         if (bmp != null) {
             /* Bitmap já tem cantos arredondados anti-aliased, véu e borda: fundo transparente evita rebarbas */
@@ -500,7 +563,7 @@ object CeuWidgetData {
         val style = settings(ctx)?.optString("wstyle", "classic") ?: "classic"
         val lang = widgetLang(ctx)
         val (wDp, hDp) = widgetSizeDp(ctx, opts, type)
-        val v = RemoteViews(ctx.packageName, layoutFor(type))
+        val v = RemoteViews(ctx.packageName, layoutFor(type, wDp, hDp))
         val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
         if (open != null) {
             v.setOnClickPendingIntent(
@@ -509,6 +572,7 @@ object CeuWidgetData {
             )
         }
         val cls = when (type) {
+            "mini" -> CeuWidgetMini::class.java
             "small" -> CeuWidgetSmall::class.java
             "hours" -> CeuWidgetHours::class.java
             "scene" -> CeuWidgetScene::class.java
@@ -573,7 +637,7 @@ object CeuWidgetData {
         val feelSuffix = if (!feel.isNaN() && !temp.isNaN() && abs(feel - temp) >= 2.0) " · ${tr(lang, "Sensação")} ${deg(feel)}" else ""
         val hiloTxt = when (type) {
             "clock" -> "↑${deg(hiToday)} ↓${deg(loToday)}$feelSuffix"
-            "small" -> "↑${deg(hiToday)} ↓${deg(loToday)}$feelSuffix"
+            "small", "mini" -> "↑${deg(hiToday)} ↓${deg(loToday)}$feelSuffix"
             "scene" -> "${tr(lang, "Máx.")} ${deg(hiToday)}  ${tr(lang, "Mín.")} ${deg(loToday)}$feelSuffix"
             else -> "${tr(lang, "Máx.")} ${deg(hiToday)}  ${tr(lang, "Mín.")} ${deg(loToday)}"
         }
@@ -666,6 +730,7 @@ object CeuWidgetData {
     fun drawAll(ctx: Context) {
         val mgr = AppWidgetManager.getInstance(ctx)
         val all = listOf(
+            Pair(CeuWidgetMini::class.java, "mini"),
             Pair(CeuWidgetSmall::class.java, "small"),
             Pair(CeuWidgetHours::class.java, "hours"),
             Pair(CeuWidgetDays::class.java, "days"),
@@ -711,6 +776,7 @@ abstract class CeuWidgetBase(private val widgetType: String) : AppWidgetProvider
     }
 }
 
+class CeuWidgetMini : CeuWidgetBase("mini")
 class CeuWidgetSmall : CeuWidgetBase("small")
 class CeuWidgetHours : CeuWidgetBase("hours")
 class CeuWidgetDays : CeuWidgetBase("days")
