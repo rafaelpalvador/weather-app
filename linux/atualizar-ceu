@@ -5,10 +5,10 @@
 set -u
 
 # Idioma das mensagens: segue o idioma do sistema (LANG), com inglês por
-# omissão. Pode forçar-se com CEU_LANG=en|pt|es|de (ex.: CEU_LANG=pt ./atualizar-ceu).
+# omissão. Pode forçar-se com CEU_LANG=en|pt|es|de|pl (ex.: CEU_LANG=pt ./atualizar-ceu).
 CEU_LANG="${CEU_LANG:-${LANG:-en}}"
 CEU_LANG="${CEU_LANG%%.*}"; CEU_LANG="${CEU_LANG%%_*}"
-case "$CEU_LANG" in pt|es|de) : ;; *) CEU_LANG="en" ;; esac
+case "$CEU_LANG" in pt|es|de|pl) : ;; *) CEU_LANG="en" ;; esac
 case "$CEU_LANG" in
   pt)
     L_LATEST='mais recente'
@@ -45,6 +45,18 @@ case "$CEU_LANG" in
     L_KDE_UPD='✓ KDE-Widget aktualisiert (starte Plasma neu oder melde dich ab und wieder an, um es zu sehen: plasmashell --replace & disown).'
     L_KDE_INST='✓ KDE-Widget installiert (suche "Céu" unter Widgets hinzufügen).'
     L_GENERIC='Wettervorhersage'
+    ;;
+  pl)
+    L_LATEST='najnowsza'
+    L_UPTODATE='✓ Céu jest już w najnowszej wersji (%s).'
+    L_DOWNLOAD='↓ Pobieranie Céu %s…'
+    L_RETRY='  połączenie przerwane, wznawianie (próba %s)…'
+    L_DL_FAIL='✗ Nie udało się pobrać Céu.'
+    L_UPDATED='✓ Zaktualizowano Céu do %s.'
+    L_SHORTCUT='✓ Skrót „Céu” w menu aplikacji.'
+    L_KDE_UPD='✓ Widżet KDE zaktualizowany (uruchom ponownie Plasmę lub wyloguj się i zaloguj ponownie, aby go zobaczyć: plasmashell --replace & disown).'
+    L_KDE_INST='✓ Widżet KDE zainstalowany (szukaj „Céu” w sekcji Dodaj widżety).'
+    L_GENERIC='Prognoza pogody'
     ;;
   *)
     L_LATEST='latest'
@@ -106,7 +118,7 @@ Exec=$APP
 Icon=$ICON
 Terminal=false
 Categories=Utility;
-Keywords=tempo;meteorologia;clima;weather;ceu;previsão;forecast;pronóstico;vorhersage;
+Keywords=tempo;meteorologia;clima;weather;ceu;previsão;forecast;pronóstico;vorhersage;pogoda;prognoza;
 X-AppImage-Integrate=false
 DESK
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1

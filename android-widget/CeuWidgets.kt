@@ -1,12 +1,19 @@
 package app.ceu.tempo
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.location.Location
+import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
@@ -47,7 +54,9 @@ import kotlin.math.sqrt
  * O app grava a localização e preferências em "ceu-widget.json" e as cenas em PNG;
  * o widget vai buscar a previsão ao Open-Meteo e guarda a última resposta para mostrar sem rede.
  * Idioma: o widget espelha sempre o idioma escolhido no app (cfg.lang, gravado como "lang"
- * em ceu-widget.json); sem escolha guardada, inglês. Não há idioma próprio do widget. */
+ * em ceu-widget.json); sem escolha guardada, inglês. Não há idioma próprio do widget.
+ * Notificações: no mesmo ciclo de atualização, publica avisos de chuva em breve,
+ * mau tempo (IPMA/MeteoAlarm) e o resumo da manhã, se ligados nas definições. */
 object CeuWidgetData {
     const val ACTION_REFRESH = "app.ceu.tempo.WIDGET_REFRESH"
     private const val PREFS = "ceu_widget"
@@ -186,7 +195,7 @@ object CeuWidgetData {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("fc", null)?.let { JSONObject(it) }
     } catch (_: Exception) { null }
 
-    private fun fetchUrl(url: String): JSONObject? {
+    private fun httpGetText(url: String): String? {
         var con: HttpURLConnection? = null
         return try {
             con = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -196,15 +205,26 @@ object CeuWidgetData {
                 setRequestProperty("Accept", "application/json")
             }
             if (con.responseCode !in 200..299) return null
-            val txt = con.inputStream.bufferedReader().use { it.readText() }
-            val j = JSONObject(txt)
-            if (j.optBoolean("error", false) || !j.has("hourly")) null else j
+            con.inputStream.bufferedReader().use { it.readText() }
         } catch (_: Exception) {
             null
         } finally {
             try { con?.disconnect() } catch (_: Exception) {}
         }
     }
+
+    private fun fetchUrl(url: String): JSONObject? {
+        val txt = httpGetText(url) ?: return null
+        return try {
+            val j = JSONObject(txt)
+            if (j.optBoolean("error", false) || !j.has("hourly")) null else j
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun fetchJsonAny(url: String): JSONObject? =
+        try { httpGetText(url)?.let { JSONObject(it) } } catch (_: Exception) { null }
 
     fun fetch(ctx: Context): Boolean {
         val s = settings(ctx) ?: return false
@@ -216,7 +236,7 @@ object CeuWidgetData {
             .append(String.format(Locale.US, "%.4f", lat)).append("&longitude=").append(String.format(Locale.US, "%.4f", lon))
             .append("&timezone=auto&forecast_days=7")
             .append("&current=temperature_2m,apparent_temperature,is_day,weather_code")
-            .append("&hourly=temperature_2m,weather_code,is_day,precipitation_probability")
+            .append("&hourly=temperature_2m,weather_code,is_day,precipitation_probability,precipitation")
             .append("&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max")
         if (s.optString("tu", "c") == "f") base.append("&temperature_unit=fahrenheit")
 
@@ -263,6 +283,7 @@ object CeuWidgetData {
                         fetching.set(false)
                     }
                 }
+                notifyCheck(app)
             } catch (_: Throwable) {}
         }
     }
@@ -270,8 +291,8 @@ object CeuWidgetData {
     /* ---------- idioma: espelha sempre o idioma escolhido no app ----------
      * O app grava "lang" em ceu-widget.json (cfg.lang); sem escolha guardada, inglês.
      * As chaves são as mesmas do dicionário I18N do app (src/index.html) e os valores
-     * [en, pt, es, de] foram copiados de lá, para o widget e o app concordarem. */
-    private val LANGS = arrayOf("en", "pt", "es", "de")
+     * [en, pt, es, de, pl] foram copiados de lá, para o widget e o app concordarem. */
+    private val LANGS = arrayOf("en", "pt", "es", "de", "pl")
 
     private fun widgetLang(ctx: Context): String {
         val l = settings(ctx)?.optString("lang", "en") ?: "en"
@@ -282,33 +303,64 @@ object CeuWidgetData {
         "pt" -> Locale("pt", "PT")
         "es" -> Locale("es", "ES")
         "de" -> Locale("de", "DE")
+        "pl" -> Locale("pl", "PL")
         else -> Locale.ENGLISH
     }
 
     private val TR = mapOf(
-        "Céu limpo" to arrayOf("Clear sky", "Céu limpo", "Cielo despejado", "Klarer Himmel"),
-        "Noite limpa" to arrayOf("Clear night", "Noite limpa", "Noche despejada", "Klare Nacht"),
-        "Pouco nublado" to arrayOf("Mostly clear", "Pouco nublado", "Poco nuboso", "Wenig bewölkt"),
-        "Noite pouco nublada" to arrayOf("Mostly clear night", "Noite pouco nublada", "Noche poco nubosa", "Wenig bewölkte Nacht"),
-        "Parcialmente nublado" to arrayOf("Partly cloudy", "Parcialmente nublado", "Parcialmente nublado", "Teilweise bewölkt"),
-        "Nublado" to arrayOf("Cloudy", "Nublado", "Nublado", "Bewölkt"),
-        "Nevoeiro" to arrayOf("Fog", "Nevoeiro", "Niebla", "Nebel"),
-        "Chuvisco" to arrayOf("Drizzle", "Chuvisco", "Llovizna", "Nieselregen"),
-        "Chuva fraca" to arrayOf("Light rain", "Chuva fraca", "Lluvia ligera", "Leichter Regen"),
-        "Chuva" to arrayOf("Rain", "Chuva", "Lluvia", "Regen"),
-        "Chuva forte" to arrayOf("Heavy rain", "Chuva forte", "Lluvia intensa", "Starker Regen"),
-        "Neve" to arrayOf("Snow", "Neve", "Nieve", "Schnee"),
-        "Aguaceiros" to arrayOf("Showers", "Aguaceiros", "Chubascos", "Schauer"),
-        "Aguaceiros fortes" to arrayOf("Heavy showers", "Aguaceiros fortes", "Chubascos intensos", "Starke Schauer"),
-        "Aguaceiros de neve" to arrayOf("Snow showers", "Aguaceiros de neve", "Chubascos de nieve", "Schneeschauer"),
-        "Trovoada" to arrayOf("Thunderstorm", "Trovoada", "Tormenta", "Gewitter"),
-        "Trovoada com granizo" to arrayOf("Thunderstorm with hail", "Trovoada com granizo", "Tormenta con granizo", "Gewitter mit Hagel"),
-        "Hoje" to arrayOf("Today", "Hoje", "Hoy", "Heute"),
-        "Máx." to arrayOf("Max.", "Máx.", "Máx.", "Max."),
-        "Mín." to arrayOf("Min.", "Mín.", "Mín.", "Min."),
-        "Sensação" to arrayOf("Feels like", "Sensação", "Sensación térmica", "Gefühlt"),
-        "Abre o app para definir o local" to arrayOf("Open the app to set the place", "Abre o app para definir o local", "Abre la app para definir el lugar", "Öffne die App, um den Ort festzulegen"),
-        "A obter a previsão…" to arrayOf("Getting the forecast…", "A obter a previsão…", "Obteniendo la previsión…", "Vorhersage wird abgerufen…")
+        "Céu limpo" to arrayOf("Clear sky", "Céu limpo", "Cielo despejado", "Klarer Himmel", "Bezchmurnie"),
+        "Noite limpa" to arrayOf("Clear night", "Noite limpa", "Noche despejada", "Klare Nacht", "Bezchmurna noc"),
+        "Pouco nublado" to arrayOf("Mostly clear", "Pouco nublado", "Poco nuboso", "Wenig bewölkt", "Małe zachmurzenie"),
+        "Noite pouco nublada" to arrayOf("Mostly clear night", "Noite pouco nublada", "Noche poco nubosa", "Wenig bewölkte Nacht", "Noc z małym zachmurzeniem"),
+        "Parcialmente nublado" to arrayOf("Partly cloudy", "Parcialmente nublado", "Parcialmente nublado", "Teilweise bewölkt", "Częściowe zachmurzenie"),
+        "Nublado" to arrayOf("Cloudy", "Nublado", "Nublado", "Bewölkt", "Pochmurno"),
+        "Nevoeiro" to arrayOf("Fog", "Nevoeiro", "Niebla", "Nebel", "Mgła"),
+        "Chuvisco" to arrayOf("Drizzle", "Chuvisco", "Llovizna", "Nieselregen", "Mżawka"),
+        "Chuva fraca" to arrayOf("Light rain", "Chuva fraca", "Lluvia ligera", "Leichter Regen", "Słaby deszcz"),
+        "Chuva" to arrayOf("Rain", "Chuva", "Lluvia", "Regen", "Deszcz"),
+        "Chuva forte" to arrayOf("Heavy rain", "Chuva forte", "Lluvia intensa", "Starker Regen", "Silny deszcz"),
+        "Neve" to arrayOf("Snow", "Neve", "Nieve", "Schnee", "Śnieg"),
+        "Aguaceiros" to arrayOf("Showers", "Aguaceiros", "Chubascos", "Schauer", "Przelotny deszcz"),
+        "Aguaceiros fortes" to arrayOf("Heavy showers", "Aguaceiros fortes", "Chubascos intensos", "Starke Schauer", "Silne przelotne opady deszczu"),
+        "Aguaceiros de neve" to arrayOf("Snow showers", "Aguaceiros de neve", "Chubascos de nieve", "Schneeschauer", "Przelotne opady śniegu"),
+        "Trovoada" to arrayOf("Thunderstorm", "Trovoada", "Tormenta", "Gewitter", "Burza"),
+        "Trovoada com granizo" to arrayOf("Thunderstorm with hail", "Trovoada com granizo", "Tormenta con granizo", "Gewitter mit Hagel", "Burza z gradem"),
+        "Hoje" to arrayOf("Today", "Hoje", "Hoy", "Heute", "Dziś"),
+        "Máx." to arrayOf("Max.", "Máx.", "Máx.", "Max.", "Maks."),
+        "Mín." to arrayOf("Min.", "Mín.", "Mín.", "Min.", "Min."),
+        "Sensação" to arrayOf("Feels like", "Sensação", "Sensación térmica", "Gefühlt", "Odczuwalna"),
+        "Abre o app para definir o local" to arrayOf("Open the app to set the place", "Abre o app para definir o local", "Abre la app para definir el lugar", "Öffne die App, um den Ort festzulegen", "Otwórz aplikację, aby ustawić miejsce"),
+        "A obter a previsão…" to arrayOf("Getting the forecast…", "A obter a previsão…", "Obteniendo la previsión…", "Vorhersage wird abgerufen…", "Pobieranie prognozy…"),
+        /* notificações: nomes de canais, modelos de texto e tipos de aviso
+           (chaves e valores iguais aos do dicionário I18N do app) */
+        "Amarelo" to arrayOf("Yellow", "Amarelo", "Amarillo", "Gelb", "Żółty"),
+        "Laranja" to arrayOf("Orange", "Laranja", "Naranja", "Orange", "Pomarańczowy"),
+        "Vermelho" to arrayOf("Red", "Vermelho", "Rojo", "Rot", "Czerwony"),
+        "Aviso" to arrayOf("Warning", "Aviso", "Aviso", "Warnung", "Ostrzeżenie"),
+        "Precipitação" to arrayOf("Precipitation", "Precipitação", "Precipitación", "Niederschlag", "Opady"),
+        "Vento" to arrayOf("Wind", "Vento", "Viento", "Wind", "Wiatr"),
+        "Agitação Marítima" to arrayOf("Rough seas", "Agitação Marítima", "Mar gruesa", "Starker Seegang", "Wzburzone morze"),
+        "Tempo Quente" to arrayOf("Hot weather", "Tempo Quente", "Tiempo caluroso", "Heißes Wetter", "Upał"),
+        "Tempo Frio" to arrayOf("Cold weather", "Tempo Frio", "Tiempo frío", "Kaltes Wetter", "Mróz"),
+        "Neve e gelo" to arrayOf("Snow and ice", "Neve e gelo", "Nieve y hielo", "Schnee und Eis", "Śnieg i lód"),
+        "Inundação" to arrayOf("Flooding", "Inundação", "Inundación", "Überschwemmung", "Powódź"),
+        "Chuva e inundação" to arrayOf("Rain and flooding", "Chuva e inundação", "Lluvia e inundación", "Regen und Überschwemmung", "Deszcz i powódź"),
+        "Avalanches" to arrayOf("Avalanches", "Avalanches", "Aludes", "Lawinen", "Lawiny"),
+        "Incêndio florestal" to arrayOf("Forest fire", "Incêndio florestal", "Incendio forestal", "Waldbrand", "Pożar lasu"),
+        "Calor extremo" to arrayOf("Extreme heat", "Calor extremo", "Calor extremo", "Extreme Hitze", "Ekstremalny upał"),
+        "Frio extremo" to arrayOf("Extreme cold", "Frio extremo", "Frío extremo", "Extreme Kälte", "Ekstremalny mróz"),
+        "Evento costeiro" to arrayOf("Coastal event", "Evento costeiro", "Evento costero", "Küstenereignis", "Zdarzenie przybrzeżne"),
+        "Chuva em breve" to arrayOf("Rain soon", "Chuva em breve", "Lluvia pronto", "Bald Regen", "Wkrótce deszcz"),
+        "Avisos de mau tempo" to arrayOf("Severe weather warnings", "Avisos de mau tempo", "Avisos de mal tiempo", "Unwetterwarnungen", "Ostrzeżenia pogodowe"),
+        "Resumo da manhã" to arrayOf("Morning summary", "Resumo da manhã", "Resumen de la mañana", "Morgenübersicht", "Poranne podsumowanie"),
+        "ntf.rain.title" to arrayOf("Rain on the way", "Chuva a caminho", "Lluvia en camino", "Regen im Anmarsch", "Nadchodzi deszcz"),
+        "ntf.rain.body" to arrayOf("Rain in {place} around {t}.", "Chuva em {place} por volta das {t}.", "Lluvia en {place} hacia las {t}.", "Regen in {place} gegen {t} Uhr.", "Deszcz: {place}, około {t}."),
+        "ntf.warn.title" to arrayOf("Weather warning · {place}", "Aviso de mau tempo · {place}", "Aviso de mal tiempo · {place}", "Unwetterwarnung · {place}", "Ostrzeżenie pogodowe · {place}"),
+        "ntf.warn.body" to arrayOf("{level} · {type} · until {t}", "{level} · {type} · até {t}", "{level} · {type} · hasta {t}", "{level} · {type} · bis {t} Uhr", "{level} · {type} · do {t}"),
+        "ntf.warn.many" to arrayOf("{n} warnings: {types}", "{n} avisos: {types}", "{n} avisos: {types}", "{n} Warnungen: {types}", "{n} ostrzeżeń: {types}"),
+        "ntf.morn.title" to arrayOf("Today in {place}", "Hoje em {place}", "Hoy en {place}", "Heute in {place}", "Dziś: {place}"),
+        "ntf.morn.rain" to arrayOf("rain around {t} — take an umbrella", "chuva por volta das {t} — leva guarda-chuva", "lluvia hacia las {t}: lleva paraguas", "Regen gegen {t} Uhr — Regenschirm mitnehmen", "deszcz około {t} — weź parasol"),
+        "ntf.morn.dry" to arrayOf("no rain expected", "sem chuva prevista", "sin lluvia prevista", "kein Regen erwartet", "bez deszczu")
     )
 
     private fun tr(lang: String, key: String): String {
@@ -743,6 +795,411 @@ object CeuWidgetData {
             for (id in ids) drawOne(ctx, mgr, id, type)
         }
     }
+
+    /* ---------- notificações: chuva em breve, avisos laranja/vermelho, resumo da manhã ----------
+     * Publicadas daqui, no ciclo de atualização dos widgets (30 min), mesmo com o
+     * app fechado. As preferências vêm de ceu-widget.json ("ntf"), gravadas pelo app;
+     * a permissão POST_NOTIFICATIONS é declarada pela biblioteca do plugin de
+     * notificações do Tauri e pedida no app quando o utilizador liga um aviso.
+     * Sem permissão, nada é publicado nem marcado como avisado. O estado anti-spam
+     * vive nas SharedPreferences "ceu_notify". */
+    private val notifying = AtomicBoolean(false)
+
+    private fun tpl(s: String, vararg vars: Pair<String, String>): String {
+        var out = s
+        for ((k, v) in vars) out = out.replace("{$k}", v)
+        return out
+    }
+
+    private fun placeName(s: JSONObject): String = s.optString("name", "").ifEmpty { "Céu" }
+
+    private fun postNtf(
+        ctx: Context, channelId: String, channelName: String, importance: Int,
+        id: Int, title: String, body: String
+    ): Boolean {
+        return try {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+            if (!nm.areNotificationsEnabled()) return false
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+            ) return false
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(NotificationChannel(channelId, channelName, importance))
+            }
+            val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+            val pi = if (open != null) PendingIntent.getActivity(
+                ctx, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            ) else null
+            val icon = ctx.resources.getIdentifier("ic_launcher", "mipmap", ctx.packageName)
+            @Suppress("DEPRECATION")
+            val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channelId) else Notification.Builder(ctx)
+            b.setSmallIcon(if (icon != 0) icon else android.R.drawable.ic_dialog_info)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+            if (pi != null) b.setContentIntent(pi)
+            if (Build.VERSION.SDK_INT < 26) {
+                b.setPriority(
+                    if (importance >= NotificationManager.IMPORTANCE_HIGH) Notification.PRIORITY_HIGH
+                    else Notification.PRIORITY_DEFAULT
+                )
+            }
+            nm.notify(id, b.build())
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    fun notifyCheck(ctx: Context) {
+        val s = settings(ctx) ?: return
+        val ntf = s.optJSONObject("ntf") ?: return
+        val rain = ntf.optBoolean("rain", false)
+        val warn = ntf.optBoolean("warn", false)
+        val morn = ntf.optBoolean("morn", false)
+        if (!rain && !warn && !morn) return
+        if (!notifying.compareAndSet(false, true)) return
+        try {
+            val lang = widgetLang(ctx)
+            val prefs = ctx.getSharedPreferences("ceu_notify", Context.MODE_PRIVATE)
+            if (morn) try { checkMorning(ctx, s, lang, prefs) } catch (_: Throwable) {}
+            if (rain) try { checkRain(ctx, s, lang, prefs) } catch (_: Throwable) {}
+            if (warn) try { checkWarnings(ctx, s, lang, prefs) } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        } finally {
+            notifying.set(false)
+        }
+    }
+
+    /* chuva a começar nos próximos 45 min (dados de 15 em 15 min, modelo automático);
+       um aviso por episódio: a chave é a hora prevista de início */
+    private fun checkRain(ctx: Context, s: JSONObject, lang: String, prefs: SharedPreferences) {
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("rainFetchTs", 0) < 20 * 60_000L) return
+        val lat = s.optDouble("lat", Double.NaN)
+        val lon = s.optDouble("lon", Double.NaN)
+        if (lat.isNaN() || lon.isNaN()) return
+        val url = "https://api.open-meteo.com/v1/forecast?latitude=" + String.format(Locale.US, "%.4f", lat) +
+            "&longitude=" + String.format(Locale.US, "%.4f", lon) +
+            "&timezone=auto&current=precipitation&minutely_15=precipitation&forecast_minutely_15=8"
+        val j = fetchJsonAny(url)
+        prefs.edit().putLong("rainFetchTs", now).apply()
+        if (j == null) return
+        val cur = j.optJSONObject("current") ?: return
+        val m = j.optJSONObject("minutely_15") ?: return
+        val times = m.optJSONArray("time") ?: return
+        val prec = m.optJSONArray("precipitation") ?: return
+        if (times.length() == 0) return
+        val curT = cur.optString("time")
+        var i0 = 0
+        for (i in 0 until times.length()) {
+            if (times.optString(i) > curT) { i0 = max(0, i - 1); break }
+        }
+        fun wet(idx: Int): Boolean {
+            if (idx !in 0 until prec.length()) return false
+            val v = prec.optDouble(idx, Double.NaN)
+            return !v.isNaN() && v >= 0.1
+        }
+        val raining = cur.optDouble("precipitation", 0.0) >= 0.1 || wet(i0)
+        var k = -1
+        for (i in i0 until min(times.length(), i0 + 8)) if (wet(i)) { k = i - i0; break }
+        if (!raining && k in 1..3) {
+            val key = times.optString(i0 + k)
+            if (prefs.getString("rainKey", "") != key) {
+                val body = tpl(tr(lang, "ntf.rain.body"), "place" to placeName(s), "t" to safeSub(key, 11, 16))
+                if (postNtf(ctx, "ceu_rain", tr(lang, "Chuva em breve"),
+                        NotificationManager.IMPORTANCE_DEFAULT, 1001, tr(lang, "ntf.rain.title"), body)
+                ) {
+                    prefs.edit().putString("rainKey", key).apply()
+                }
+            }
+        } else if (k < 0 && !prefs.getString("rainKey", "").isNullOrEmpty()) {
+            prefs.edit().putString("rainKey", "").apply() /* episódio acabou: próximo pode avisar */
+        }
+    }
+
+    /* resumo da manhã: uma vez por dia, na hora escolhida (janela de 3 h),
+       a partir da previsão já guardada pelos widgets */
+    private fun checkMorning(ctx: Context, s: JSONObject, lang: String, prefs: SharedPreferences) {
+        val j = cached(ctx) ?: return
+        if (System.currentTimeMillis() - j.optLong("_ts", 0) > 18 * 3600_000L) return
+        val tz = tzFor(j)
+        val hour = Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY)
+        val mornH = s.optJSONObject("ntf")?.optInt("mornH", 7) ?: 7
+        if (hour < mornH || hour > mornH + 3) return
+        val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = tz }.format(Date())
+        if (prefs.getString("mornDate", "") == todayKey) return
+        val d = j.optJSONObject("daily") ?: return
+        val dt = d.optJSONArray("time") ?: return
+        var di = -1
+        for (i in 0 until dt.length()) if (dt.optString(i) == todayKey) { di = i; break }
+        if (di < 0) return
+        val lo = d.optJSONArray("temperature_2m_min")?.optDouble(di, Double.NaN) ?: Double.NaN
+        val hi = d.optJSONArray("temperature_2m_max")?.optDouble(di, Double.NaN) ?: Double.NaN
+        val code = d.optJSONArray("weather_code")?.optInt(di, 3) ?: 3
+        var rainT = ""
+        val h = j.optJSONObject("hourly")
+        val ht = h?.optJSONArray("time")
+        val hp = h?.optJSONArray("precipitation_probability")
+        val hpr = h?.optJSONArray("precipitation")
+        if (ht != null) {
+            for (i in 0 until ht.length()) {
+                val ts = ht.optString(i)
+                if (!ts.startsWith(todayKey)) continue
+                val prob = hp?.optInt(i, 0) ?: 0
+                val mm = hpr?.optDouble(i, 0.0) ?: 0.0
+                if (prob >= 50 || mm >= 0.3) { rainT = safeSub(ts, 11, 16); break }
+            }
+        }
+        val body = "${deg(lo)}–${deg(hi)} · ${cond(code, true, lang)} · " +
+            if (rainT.isNotEmpty()) tpl(tr(lang, "ntf.morn.rain"), "t" to rainT) else tr(lang, "ntf.morn.dry")
+        val title = tpl(tr(lang, "ntf.morn.title"), "place" to placeName(s))
+        if (postNtf(ctx, "ceu_morn", tr(lang, "Resumo da manhã"),
+                NotificationManager.IMPORTANCE_DEFAULT, 1003, title, body)
+        ) {
+            prefs.edit().putString("mornDate", todayKey).apply()
+        }
+    }
+
+    /* ---------- avisos de mau tempo (IPMA em Portugal, MeteoAlarm fora) ---------- */
+    private data class Warn(val level: String, val type: String, val endMs: Long, val key: String)
+
+    private fun parseTimeMs(str: String, tz: TimeZone): Long {
+        if (str.isEmpty()) return 0
+        val s = if (str.endsWith("Z")) str.dropLast(1) + "+00:00" else str
+        val patterns = listOf(
+            "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"
+        )
+        for (p in patterns) {
+            try {
+                val f = SimpleDateFormat(p, Locale.US)
+                if (!p.contains("XXX")) f.timeZone = tz
+                val d = f.parse(s)
+                if (d != null) return d.time
+            } catch (_: Exception) {}
+        }
+        return 0
+    }
+
+    private fun untilTxt(ms: Long, tz: TimeZone, lang: String): String {
+        val cal = Calendar.getInstance(tz).apply { timeInMillis = ms }
+        val today = Calendar.getInstance(tz)
+        val hm = SimpleDateFormat("HH:mm", Locale.US).apply { timeZone = tz }.format(Date(ms))
+        val sameDay = cal.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+            cal.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+        return if (sameDay) hm else "${weekdayShort(lang, cal)} $hm"
+    }
+
+    private fun loadSeen(prefs: SharedPreferences, now: Long): MutableList<Pair<String, Long>> {
+        val out = mutableListOf<Pair<String, Long>>()
+        try {
+            val arr = JSONArray(prefs.getString("warnSeen", "[]"))
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val e = o.optLong("e", 0)
+                if (e > now) out.add(o.optString("k") to e)
+            }
+        } catch (_: Exception) {}
+        return out
+    }
+
+    private fun saveSeen(prefs: SharedPreferences, seen: List<Pair<String, Long>>) {
+        val arr = JSONArray()
+        for ((k, e) in seen) arr.put(JSONObject().put("k", k).put("e", e))
+        prefs.edit().putString("warnSeen", arr.toString()).apply()
+    }
+
+    private fun checkWarnings(ctx: Context, s: JSONObject, lang: String, prefs: SharedPreferences) {
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("warnFetchTs", 0) < 20 * 60_000L) return
+        val lat = s.optDouble("lat", Double.NaN)
+        val lon = s.optDouble("lon", Double.NaN)
+        if (lat.isNaN() || lon.isNaN()) return
+        val tz = cached(ctx)?.let { tzFor(it) } ?: TimeZone.getDefault()
+        val cc = s.optString("cc", "")
+        val inPt = if (cc.isNotEmpty()) cc == "PT" else (lat > 32 && lat < 42.3 && lon > -31.5 && lon < -6.1)
+        val list = if (inPt) ipmaWarnings(lat, lon, tz, lang, prefs)
+                   else meteoAlarmWarnings(s, cc, tz, lang)
+        prefs.edit().putLong("warnFetchTs", now).apply()
+        if (list == null) return /* falha de rede: tenta no próximo ciclo */
+        val seen = loadSeen(prefs, now)
+        val news = list.filter { w -> seen.none { it.first == w.key } }
+        if (news.isEmpty()) {
+            saveSeen(prefs, seen)
+            return
+        }
+        val rank = mapOf("orange" to 2, "red" to 3)
+        val top = news.maxByOrNull { rank[it.level] ?: 0 } ?: return
+        val levelWord = tr(lang, if (top.level == "red") "Vermelho" else "Laranja")
+        val types = news.map { it.type }.distinct().joinToString(", ")
+        val body = if (news.size == 1) {
+            tpl(tr(lang, "ntf.warn.body"), "level" to levelWord, "type" to top.type, "t" to untilTxt(top.endMs, tz, lang))
+        } else if (lang == "pl") {
+            val n = news.size
+            val form = if (n == 1) "ostrzeżenie"
+                       else if (n % 10 in 2..4 && n % 100 !in 12..14) "ostrzeżenia" else "ostrzeżeń"
+            "$n $form: $types"
+        } else {
+            tpl(tr(lang, "ntf.warn.many"), "n" to news.size.toString(), "types" to types)
+        }
+        val title = tpl(tr(lang, "ntf.warn.title"), "place" to placeName(s))
+        if (postNtf(ctx, "ceu_warn", tr(lang, "Avisos de mau tempo"),
+                NotificationManager.IMPORTANCE_HIGH, 1002, title, body)
+        ) {
+            news.forEach { seen.add(it.key to it.endMs) }
+            saveSeen(prefs, seen)
+        }
+    }
+
+    private fun ipmaWarnings(
+        lat: Double, lon: Double, tz: TimeZone, lang: String, prefs: SharedPreferences
+    ): List<Warn>? {
+        /* distritos e ilhas (cache de 7 dias, como no app) */
+        var districts: JSONArray? = null
+        val cachedD = prefs.getString("ipmaDistricts", null)
+        if (cachedD != null && System.currentTimeMillis() - prefs.getLong("ipmaDistrictsTs", 0) < 7 * 86400_000L) {
+            districts = try { JSONArray(cachedD) } catch (_: Exception) { null }
+        }
+        if (districts == null) {
+            val j = fetchJsonAny("https://api.ipma.pt/open-data/distrits-islands.json") ?: return null
+            districts = j.optJSONArray("data") ?: return null
+            prefs.edit().putString("ipmaDistricts", districts.toString())
+                .putLong("ipmaDistrictsTs", System.currentTimeMillis()).apply()
+        }
+        var bestId: String? = null
+        var bestKm = Double.MAX_VALUE
+        val res = FloatArray(1)
+        for (i in 0 until districts.length()) {
+            val x = districts.optJSONObject(i) ?: continue
+            val dLat = x.optDouble("latitude", Double.NaN)
+            val dLon = x.optDouble("longitude", Double.NaN)
+            if (dLat.isNaN() || dLon.isNaN()) continue
+            Location.distanceBetween(lat, lon, dLat, dLon, res)
+            val km = res[0] / 1000.0
+            if (km < bestKm) {
+                bestKm = km
+                bestId = x.optString("idAreaAviso")
+            }
+        }
+        if (bestId == null || bestKm > 150) return emptyList()
+        val txt = httpGetText("https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json") ?: return null
+        val arr: JSONArray = try {
+            JSONArray(txt)
+        } catch (_: Exception) {
+            try { JSONObject(txt).optJSONArray("data") } catch (_: Exception) { null }
+        } ?: return null
+        val now = System.currentTimeMillis()
+        val out = mutableListOf<Warn>()
+        for (i in 0 until arr.length()) {
+            val x = arr.optJSONObject(i) ?: continue
+            if (x.optString("idAreaAviso") != bestId) continue
+            val level = x.optString("awarenessLevelID")
+            if (level != "orange" && level != "red") continue
+            val end = x.optString("endTime")
+            val endMs = parseTimeMs(end, tz)
+            if (endMs <= now) continue
+            val typeRaw = x.optString("awarenessTypeName")
+            val start = x.optString("startTime")
+            out.add(Warn(level, tr(lang, typeRaw), endMs, "ipma|$bestId|$typeRaw|$level|$start|$end"))
+        }
+        return out.distinctBy { it.key }
+    }
+
+    /* MeteoAlarm: mesmos países e tipos que o app (feed Atom, leve e sem chave) */
+    private val MA_SLUG = mapOf(
+        "AT" to listOf("austria"), "BE" to listOf("belgium"), "BA" to listOf("bosnia-herzegovina"),
+        "BG" to listOf("bulgaria"), "HR" to listOf("croatia"), "CY" to listOf("cyprus"),
+        "CZ" to listOf("czechia", "czech-republic"), "DK" to listOf("denmark"), "EE" to listOf("estonia"),
+        "FI" to listOf("finland"), "FR" to listOf("france"), "DE" to listOf("germany"),
+        "GR" to listOf("greece"), "HU" to listOf("hungary"), "IS" to listOf("iceland"),
+        "IE" to listOf("ireland"), "IL" to listOf("israel"), "IT" to listOf("italy"),
+        "LV" to listOf("latvia"), "LT" to listOf("lithuania"), "LU" to listOf("luxembourg"),
+        "MT" to listOf("malta"), "MD" to listOf("moldova"), "ME" to listOf("montenegro"),
+        "NL" to listOf("netherlands"), "MK" to listOf("north-macedonia"), "NO" to listOf("norway"),
+        "PL" to listOf("poland"), "RO" to listOf("romania"), "RS" to listOf("serbia"),
+        "SK" to listOf("slovakia"), "SI" to listOf("slovenia"), "ES" to listOf("spain"),
+        "SE" to listOf("sweden"), "CH" to listOf("switzerland"), "UA" to listOf("ukraine"),
+        "GB" to listOf("united-kingdom")
+    )
+    private val MA_TYPES = mapOf(
+        "wind" to "Vento", "rain" to "Chuva", "snow-ice" to "Neve e gelo",
+        "thunderstorm" to "Trovoada", "fog" to "Nevoeiro",
+        "extreme high temperature" to "Calor extremo", "extreme low temperature" to "Frio extremo",
+        "coastal event" to "Evento costeiro", "forest fire" to "Incêndio florestal",
+        "avalanches" to "Avalanches", "rain-flood" to "Chuva e inundação", "flooding" to "Inundação"
+    )
+
+    private fun normTxt(str: String): String =
+        java.text.Normalizer.normalize(str.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("[\\u0300-\\u036f]"), "")
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    private fun xmlUn(str: String): String = str
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+        .replace("&apos;", "'").replace("&amp;", "&")
+
+    private fun maTypeName(event: String, lang: String): String {
+        val k = event.lowercase()
+            .replace(Regex("^(yellow|orange|red|moderate|severe|extreme)\\s+"), "")
+            .replace(Regex("\\s+warning$"), "")
+            .trim()
+        val pt = MA_TYPES[k]
+        return when {
+            pt != null -> tr(lang, pt)
+            k.isNotEmpty() -> k.replaceFirstChar { it.uppercase() }
+            else -> tr(lang, "Aviso")
+        }
+    }
+
+    private fun meteoAlarmWarnings(s: JSONObject, cc: String, tz: TimeZone, lang: String): List<Warn>? {
+        val slugs = MA_SLUG[cc] ?: return emptyList() /* país fora da rede: sem avisos */
+        var text: String? = null
+        for (slug in slugs) {
+            text = httpGetText("https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-$slug")
+            if (text != null) break
+        }
+        if (text == null) return null
+        data class Raw(val level: String, val event: String, val area: String, val onset: String, val expires: String, val endMs: Long)
+        val now = System.currentTimeMillis()
+        val raws = mutableListOf<Raw>()
+        fun tag(e: String, n: String): String {
+            val m = Regex("<cap:$n>([^<]*)</cap:$n>").find(e) ?: return ""
+            return xmlUn(m.groupValues[1].trim())
+        }
+        for (m in Regex("<entry>[\\s\\S]*?</entry>").findAll(text)) {
+            val e = m.value
+            val expires = tag(e, "expires")
+            val endMs = parseTimeMs(expires, tz)
+            if (endMs <= now) continue
+            val level = when (tag(e, "severity")) {
+                "Extreme" -> "red"
+                "Severe" -> "orange"
+                "Moderate" -> "yellow"
+                else -> continue
+            }
+            val onset = tag(e, "onset").ifEmpty { tag(e, "effective") }
+            raws.add(Raw(level, tag(e, "event"), tag(e, "areaDesc"), onset, expires, endMs))
+        }
+        /* avisos da região do local; sem correspondência, só laranja/vermelho
+           ao nível do país, para não fazer ruído (como no app) */
+        val keys = listOf(s.optString("region", ""), s.optString("name", ""))
+            .map { normTxt(it) }.filter { it.length >= 3 }
+        val mine = raws.filter { r ->
+            val a = normTxt(r.area)
+            a.isNotEmpty() && keys.any { k -> a.contains(k) || k.contains(a) }
+        }
+        val use = if (mine.isNotEmpty()) mine else raws.filter { it.level != "yellow" }
+        return use.filter { it.level == "orange" || it.level == "red" }
+            .map { r ->
+                Warn(r.level, maTypeName(r.event, lang), r.endMs,
+                    "ma|${r.level}|${r.event}|${r.area}|${r.onset}|${r.expires}")
+            }
+            .distinctBy { it.key }
+    }
 }
 
 abstract class CeuWidgetBase(private val widgetType: String) : AppWidgetProvider() {
@@ -753,6 +1210,7 @@ abstract class CeuWidgetBase(private val widgetType: String) : AppWidgetProvider
             try {
                 CeuWidgetData.fetch(app)
                 CeuWidgetData.drawAll(app)
+                CeuWidgetData.notifyCheck(app)
             } catch (_: Throwable) {
             } finally {
                 pending.finish()
@@ -762,7 +1220,23 @@ abstract class CeuWidgetBase(private val widgetType: String) : AppWidgetProvider
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         for (id in ids) CeuWidgetData.drawOne(ctx, mgr, id, widgetType)
-        if (CeuWidgetData.needsFetch(ctx)) refreshAsync(ctx)
+        if (CeuWidgetData.needsFetch(ctx)) {
+            refreshAsync(ctx)
+        } else {
+            /* sem ir buscar previsão nova, mas as notificações verificam na mesma
+               (resumo da manhã à hora certa, avisos novos); os limites internos
+               de 20 min e o estado anti-spam evitam repetições */
+            val app = ctx.applicationContext
+            val pending = goAsync()
+            thread {
+                try {
+                    CeuWidgetData.notifyCheck(app)
+                } catch (_: Throwable) {
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {

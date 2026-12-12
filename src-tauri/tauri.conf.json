@@ -38,7 +38,7 @@
   "longDescription": "Personal weather forecast with hourly and daily forecasts, air quality, pollen and weather warnings.",
   "windows": {
    "nsis": {
-    "languages": ["English", "Portuguese", "Spanish", "German"],
+    "languages": ["English", "Portuguese", "Spanish", "German", "Polish"],
     "displayLanguageSelector": true
    }
   }

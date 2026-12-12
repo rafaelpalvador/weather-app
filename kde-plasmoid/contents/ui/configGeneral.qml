@@ -35,7 +35,7 @@ KCM.SimpleKCM {
         Pick {
             Kirigami.FormData.label: I18n.tr(page.cfg_lang, "Idioma:")
             value: page.cfg_lang
-            options: [ { t: "English", v: "en" }, { t: "Português", v: "pt" }, { t: "Español", v: "es" }, { t: "Deutsch", v: "de" } ]
+            options: [ { t: "English", v: "en" }, { t: "Português", v: "pt" }, { t: "Español", v: "es" }, { t: "Deutsch", v: "de" }, { t: "Polski", v: "pl" } ]
             onPicked: v => page.cfg_lang = v
         }
         QQC2.Label {
