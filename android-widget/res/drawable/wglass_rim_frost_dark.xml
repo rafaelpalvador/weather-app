@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acabamento vetorial Frost Glass escuro sobre recorte real desfocado do papel de parede -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#981E2029"
+                android:centerColor="#A615171F"
+                android:endColor="#B40E1016" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="220dp"
+                android:centerX="0.14"
+                android:centerY="0.02"
+                android:startColor="#20FFF9F2"
+                android:endColor="#00FFFFFF" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="2dp" android:color="#14FFF9F2" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="0.9dp" android:color="#3CFFF9F2" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+</layer-list>

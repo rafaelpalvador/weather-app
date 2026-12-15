@@ -1,23 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Frost Glass escuro: vidro fosco fumado, alta legibilidade sobre qualquer papel de parede -->
+<!-- Frost Glass escuro: vidro fumado acetinado com cantos vetoriais nativos -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#D11B2436" android:centerColor="#C9131A29" android:endColor="#D90D121E" />
-            <corners android:radius="28dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="#D41F212B"
+                android:centerColor="#CC161820"
+                android:endColor="#DA0E1016" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient android:type="radial" android:gradientRadius="250dp" android:centerX="0.12" android:centerY="0.0" android:startColor="#29FFFFFF" android:endColor="#00FFFFFF" />
-            <corners android:radius="28dp" />
+            <gradient
+                android:type="radial"
+                android:gradientRadius="230dp"
+                android:centerX="0.14"
+                android:centerY="0.02"
+                android:startColor="#24FFF9F2"
+                android:endColor="#00FFFFFF" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="1dp" android:color="#3DFFFFFF" />
-            <corners android:radius="28dp" />
+            <stroke android:width="2dp" android:color="#16FFF9F2" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="0.9dp" android:color="#3EFFF9F2" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
 </layer-list>

@@ -72,7 +72,7 @@ jobs:
           src = open("android-widget/CeuWidgets.kt").read()
           src = re.sub(r"^package\s+[\w.]+", "package " + pkg, src, count=1, flags=re.M)
           open(os.path.join(os.path.dirname(ma), "CeuWidgets.kt"), "w").write(src)
-          for sub in ("layout", "xml", "drawable"):
+          for sub in ("layout", "xml", "drawable", "values", "values-v31"):
               os.makedirs(f"{G}/res/{sub}", exist_ok=True)
               for f in glob.glob(f"android-widget/res/{sub}/*.xml"):
                   shutil.copy(f, f"{G}/res/{sub}/")

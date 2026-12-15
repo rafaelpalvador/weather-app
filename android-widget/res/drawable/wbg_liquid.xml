@@ -1,36 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Liquid Glass: cristal translúcido com brilho especular superior, refração fria e contorno luminoso -->
+<!-- Liquid Glass: vidro óptico neutro-quente, sedoso e translúcido, com cantos vetoriais nativos -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Corpo cristalino opticamente neutro com leve calor perolado (sem tom azulado/frio) -->
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#48DCEAFF" android:centerColor="#2A9FB8DC" android:endColor="#38647EA8" />
-            <corners android:radius="28dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="#30FFF9F0"
+                android:centerColor="#16FFFDF9"
+                android:endColor="#28161210"
+                android:centerX="0.46"
+                android:centerY="0.50" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
+    <!-- Brilho difuso suave de superfície líquida no topo -->
     <item>
         <shape android:shape="rectangle">
-            <gradient android:type="radial" android:gradientRadius="260dp" android:centerX="0.14" android:centerY="0.02" android:startColor="#4DFFFFFF" android:endColor="#00FFFFFF" />
-            <corners android:radius="28dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#26FFFBF4"
+                android:centerColor="#0AFFFDF9"
+                android:endColor="#00FFFFFF"
+                android:centerY="0.34" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
+    <!-- Reflexo especular quente-pérola suave no canto superior esquerdo -->
     <item>
         <shape android:shape="rectangle">
-            <gradient android:type="radial" android:gradientRadius="220dp" android:centerX="0.92" android:centerY="0.98" android:startColor="#2EB4D8FF" android:endColor="#00FFFFFF" />
-            <corners android:radius="28dp" />
+            <gradient
+                android:type="radial"
+                android:gradientRadius="220dp"
+                android:centerX="0.12"
+                android:centerY="0.02"
+                android:startColor="#2CFFF8EE"
+                android:endColor="#00FFF8EE" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
+    <!-- Reflexo cáustico âmbar-pérola subtil no canto inferior direito -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="210dp"
+                android:centerX="0.90"
+                android:centerY="0.98"
+                android:startColor="#22FFEBD6"
+                android:endColor="#00FFEBD6" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <!-- Profundidade suave na base para proteger a leitura sobre papéis de parede claros -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#20120F0D"
+                android:centerColor="#00000000"
+                android:endColor="#00000000"
+                android:centerY="0.34" />
+            <corners android:radius="@dimen/w_radius" />
+        </shape>
+    </item>
+    <!-- Almofada refrativa interior sedosa (concêntrica, sem linha escura fria) -->
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="1.2dp" android:color="#7AFFFFFF" />
-            <corners android:radius="28dp" />
+            <stroke android:width="2.5dp" android:color="#1CFFF9F0" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
-    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+    <!-- Borda especular fina e suave em pérola quente-neutra -->
+    <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="0.8dp" android:color="#240C1628" />
-            <corners android:radius="27dp" />
+            <stroke android:width="0.9dp" android:color="#52FFF8EE" />
+            <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
 </layer-list>
