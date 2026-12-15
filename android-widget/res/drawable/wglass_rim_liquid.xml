@@ -1,41 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reflexo direcional de borda Liquid Glass (aplicado em w_scrim e recortado por clipToOutline de w_root):
-     luz especular suave nas curvas topo-esquerda e fundo-direita, desvanecendo nas retas sem parecer arame -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:paddingMode="stack">
-    <!-- Absorção ótica fumada muito leve quando sobre foto desfocada -->
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:startColor="#1C0C121E"
-                android:centerColor="#0E0E1522"
-                android:endColor="#28070B13"
-                android:centerY="0.45" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <!-- Fio base ultra-discreto em toda a volta (conecta suavemente as bordas) -->
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="0.6dp" android:color="#1AFFFFFF" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <!-- Brilho especular direcional no topo e esquerda (recortado fora na direita e base pelo clipToOutline) -->
-    <item android:right="-1.5dp" android:bottom="-1.5dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="1dp" android:color="#48FFFFFF" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <!-- Contra-reflexo subtil na base e direita (recortado fora no topo e esquerda pelo clipToOutline) -->
-    <item android:left="-1.5dp" android:top="-1.5dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="0.9dp" android:color="#2EFFFFFF" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-</layer-list>
+<!-- Acabamento fumado translúcido sem bordas sobre o recorte desfocado do papel de parede -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#1E0C121E"
+        android:centerColor="#100E1522"
+        android:endColor="#2A070B13"
+        android:centerY="0.45" />
+    <corners android:radius="@dimen/w_radius" />
+</shape>

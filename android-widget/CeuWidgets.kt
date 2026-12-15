@@ -565,17 +565,12 @@ object CeuWidgetData {
             }
             v.setInt(R.id.w_scrim, "setBackgroundResource", rimRes)
             v.setViewVisibility(R.id.w_scrim, View.VISIBLE)
-        } else if (st == "liquid") {
-            /* Liquid Glass sem captura: base fumada translúcida + borda especular direcional em w_scrim */
-            v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_liquid)
-            v.setViewVisibility(R.id.w_bg, View.GONE)
-            v.setInt(R.id.w_scrim, "setBackgroundResource", R.drawable.wglass_rim_liquid)
-            v.setViewVisibility(R.id.w_scrim, View.VISIBLE)
         } else {
-            /* Superfícies 100% vetoriais na resolução nativa do ecrã: cantos perfeitos em qualquer tamanho */
+            /* Superfícies 100% vetoriais na resolução nativa do ecrã, sem bordas brancas/claras */
             v.setViewVisibility(R.id.w_bg, View.GONE)
             v.setViewVisibility(R.id.w_scrim, View.GONE)
             when (st) {
+                "liquid" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_liquid)
                 "frost" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost)
                 "frost_dark" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost_dark)
                 "minimal" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_minimal)

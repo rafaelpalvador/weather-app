@@ -26,7 +26,6 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="0.75dp" android:color="#A8FFFFFF" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>

@@ -2,5 +2,5 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape android:shape="rectangle"><gradient android:type="radial" android:gradientRadius="240dp" android:centerX="0.12" android:centerY="0.0" android:startColor="#30FFFFFF" android:endColor="#00FFFFFF" /><corners android:radius="@dimen/w_radius" /></shape></item>
     <item><shape android:shape="rectangle"><gradient android:angle="270" android:startColor="#00000000" android:endColor="#18000000" /><corners android:radius="@dimen/w_radius" /></shape></item>
-    <item><shape android:shape="rectangle"><solid android:color="#00000000" /><stroke android:width="1.1dp" android:color="#5EFFFFFF" /><corners android:radius="@dimen/w_radius" /></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="#00000000" /><corners android:radius="@dimen/w_radius" /></shape></item>
 </layer-list>
