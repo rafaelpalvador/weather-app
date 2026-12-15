@@ -851,15 +851,21 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
   background:radial-gradient(circle at 18% 20%,#5c7cff 0%,transparent 48%),radial-gradient(circle at 86% 24%,#ff8c66 0%,transparent 45%),radial-gradient(circle at 62% 88%,#33c9b8 0%,transparent 52%),linear-gradient(145deg,#182442,#2b1e4a 55%,#12253a);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .wpv-card{position:relative;border-radius:24px;padding:14px 15px 12px;color:#fff;overflow:hidden;transition:all .24s var(--ease)}
-.wpv-card.st-liquid{background:radial-gradient(90% 60% at 12% 2%,rgba(255,248,238,.26),transparent 58%),radial-gradient(85% 65% at 90% 98%,rgba(255,235,214,.18),transparent 62%),linear-gradient(145deg,rgba(255,250,242,.22),rgba(255,253,249,.10) 50%,rgba(22,18,16,.22));
-  -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
-  border:1px solid rgba(255,252,248,.32);box-shadow:inset 0 0 12px rgba(255,250,244,.10),0 12px 28px rgba(0,0,0,.26)}
+.wpv-card.st-liquid{background:linear-gradient(145deg,rgba(14,21,34,.46),rgba(18,26,40,.36) 50%,rgba(8,12,21,.54));
+  -webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 1px 1px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.34)}
 .wpv-card.st-frost{background:linear-gradient(145deg,rgba(255,253,251,.90),rgba(238,235,230,.84));color:#111827;
   -webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%);
   border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 0 10px rgba(255,255,255,.22),0 10px 26px rgba(0,0,0,.20)}
 .wpv-card.st-frost_dark{background:linear-gradient(145deg,rgba(31,33,43,.84),rgba(14,16,22,.88));
   -webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);
   border:1px solid rgba(255,252,248,.22);box-shadow:inset 0 0 10px rgba(255,250,244,.07),0 12px 28px rgba(0,0,0,.34)}
+.wpv-card.st-nothing{background:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1px) 0 0/8px 8px,#0d0e11;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 28px rgba(0,0,0,.44)}
+.wpv-card.st-nothing .wpv-city{text-transform:uppercase;letter-spacing:.10em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+.wpv-card.st-nothing .wpv-city::before{content:"";width:6px;height:6px;border-radius:50%;background:#d71921;display:inline-block}
+.wpv-card.st-nothing .wpv-temp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:400;letter-spacing:-.04em}
+.wpv-card.st-nothing .wpv-meta,.wpv-card.st-nothing .wpv-tray{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .wpv-card.st-clean{background:transparent;border:1px dashed rgba(255,255,255,.22);box-shadow:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .wpv-card.st-minimal{background:radial-gradient(110% 80% at 6% 4%,rgba(111,182,255,.22),transparent 58%),linear-gradient(155deg,#21293c,#0e131e);
   border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.38)}
@@ -875,8 +881,9 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
 .wpv-ico{width:34px;height:34px;flex:none;margin-left:auto}
 .wpv-ico svg{width:100%;height:100%}
 .wpv-tray{margin-top:10px;padding:7px 8px;border-radius:15px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:10.5px;background:rgba(10,16,28,.22);border:1px solid rgba(255,255,255,.12)}
-.wpv-card.st-liquid .wpv-tray{background:rgba(255,252,248,.13);border-color:rgba(255,248,238,.22)}
+.wpv-card.st-liquid .wpv-tray{background:rgba(8,12,20,.26);border-color:rgba(255,255,255,.12)}
 .wpv-card.st-frost .wpv-tray{background:rgba(24,32,46,.08);border-color:rgba(255,255,255,.5)}
+.wpv-card.st-nothing .wpv-tray{background:#17181c;border-color:rgba(255,255,255,.13)}
 .wpv-card.st-clean .wpv-tray{background:transparent;border-color:transparent;padding-inline:0}
 .wpv-tray span{display:block;opacity:.76}
 .wpv-tray b{display:block;font-weight:600;margin-top:2px}
@@ -889,10 +896,13 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
 .wstyle-sw{flex:none;width:100%;height:34px;border-radius:10px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
 .wstyle-opt:last-child:nth-child(odd) .wstyle-sw{width:76px;height:42px}
 .wstyle-sw::after{content:"21°";position:absolute;inset:0;display:flex;align-items:center;padding-inline:10px;font-size:12px;font-weight:600;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
-.wstyle-sw.sw-liquid{background:radial-gradient(circle at 16% 12%,rgba(255,248,238,.62),transparent 54%),radial-gradient(circle at 86% 92%,rgba(255,214,178,.42),transparent 55%),linear-gradient(135deg,#665d78,#8c7d8f 48%,#3f3a48);border-color:rgba(255,248,238,.52);box-shadow:inset 0 0 0 1.5px rgba(255,249,240,.20)}
+.wstyle-sw.sw-liquid{background:radial-gradient(circle at 22% 18%,rgba(110,165,255,.28),transparent 54%),radial-gradient(circle at 82% 88%,rgba(74,140,220,.22),transparent 55%),linear-gradient(145deg,#151e30,#1b2538 50%,#0c111c);border-color:rgba(255,255,255,.18);box-shadow:inset 1px 1px 0 rgba(255,255,255,.34),inset -1px -1px 0 rgba(255,255,255,.12)}
 .wstyle-sw.sw-frost{background:linear-gradient(145deg,#fffdfb,#ece9e4);border-color:#fff}
 .wstyle-sw.sw-frost::after{color:#111827;text-shadow:none}
 .wstyle-sw.sw-frost_dark{background:radial-gradient(circle at 20% 10%,rgba(255,245,232,.22),transparent 55%),linear-gradient(145deg,#262834,#12141c);border-color:rgba(255,249,242,.30)}
+.wstyle-sw.sw-nothing{background:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px) 0 0/6px 6px,#0d0e11;border-color:rgba(255,255,255,.22)}
+.wstyle-sw.sw-nothing::before{content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#d71921}
+.wstyle-sw.sw-nothing::after{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
 .wstyle-sw.sw-clean{background:linear-gradient(135deg,#3e5bb8,#b55c78);border-style:dashed;border-color:rgba(255,255,255,.65)}
 .wstyle-sw.sw-clean::after{justify-content:center;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .wstyle-sw.sw-minimal{background:radial-gradient(circle at 12% 10%,rgba(111,182,255,.4),transparent 58%),linear-gradient(155deg,#21293c,#0e131e)}
@@ -1363,9 +1373,11 @@ const I18N = {
 "Vidro fosco escuro": ["Frost Glass (Dark)", "Frost Glass (Escuro)", "Frost Glass (Oscuro)", "Frost Glass (Dunkel)", "Frost Glass (Ciemne)"],
 "Vidro fosco claro": ["Frost Glass (Light)", "Frost Glass (Claro)", "Frost Glass (Claro)", "Frost Glass (Hell)", "Frost Glass (Jasne)"],
 "Imagem da cena": ["Illustrated scene", "Com cena", "Con escena", "Mit Szene", "Ze sceną"],
-"ws.liquid.sub": ["Translucent crystal sheen", "Cristal translúcido", "Cristal translúcido", "Durchscheinender Glanz", "Przezroczysty połysk"],
+"ws.liquid.sub": ["Smoked translucent glass", "Vidro fumado translúcido", "Cristal ahumado translúcido", "Rauchglas-Effekt", "Przyciemnione szkło"],
 "ws.frost.sub": ["Milky satin glass", "Vidro fosco leitoso", "Vidrio esmerilado claro", "Milchiges Mattglas", "Mleczne szkło matowe"],
-"ws.frost_dark.sub": ["Smoked dark glass", "Vidro fumado escuro", "Vidrio ahumado oscuro", "Dunkles Rauchglas", "Przyciemnione szkło"],
+"ws.frost_dark.sub": ["Smoked dark glass", "Vidro fosco escuro", "Vidrio ahumado oscuro", "Dunkles Mattglas", "Ciemne szkło matowe"],
+"Nothing OS": ["Nothing OS", "Nothing OS", "Nothing OS", "Nothing OS", "Nothing OS"],
+"ws.nothing.sub": ["Dot-matrix & matte black", "Matriz de pontos e preto fosco", "Matriz de puntos y negro mate", "Punktmatrix & Mattschwarz", "Matryca punktowa i mat"],
 "ws.clean": ["Transparent (No scene)", "Sem cena · Transparente", "Sin escena · Transparente", "Ohne Szene · Transparent", "Bez sceny · Przezroczysty"],
 "ws.clean.sub": ["Floating text & icons", "Só texto e ícones", "Solo texto e iconos", "Schwebender Text & Symbole", "Tylko tekst i ikony"],
 "ws.minimal": ["Minimal dark (No scene)", "Sem cena · Escuro", "Sin escena · Oscuro", "Ohne Szene · Dunkel", "Bez sceny · Ciemny"],
@@ -6184,7 +6196,7 @@ function parseBackup(text){
   if(!["classic", "glass"].includes(c.design)) c.design = "classic";
   if(!["corner", "center"].includes(c.layout)) c.layout = "corner";
   if(c.wstyle === "glass") c.wstyle = "liquid";
-  if(!["liquid", "frost", "frost_dark", "clean", "minimal", "classic", "scene"].includes(c.wstyle)) c.wstyle = CFG0.wstyle;
+  if(!["liquid", "frost", "frost_dark", "nothing", "clean", "minimal", "classic", "scene"].includes(c.wstyle)) c.wstyle = CFG0.wstyle;
   ["sync", "wsync"].forEach(k => { if(!isNum(c[k]) || c[k] < 0) c[k] = CFG0[k]; });
   ["person", "hiAcc", "showGps", "wblur", "ntfRain", "ntfWarn", "ntfMorn"].forEach(k => { c[k] = !!c[k]; });
   if(!isNum(c.ntfMornH) || c.ntfMornH < 0 || c.ntfMornH > 23) c.ntfMornH = 7;
@@ -6226,6 +6238,7 @@ const WIDGET_STYLES = [
   ["liquid", "Liquid Glass", "ws.liquid.sub"],
   ["frost", "Vidro fosco claro", "ws.frost.sub"],
   ["frost_dark", "Vidro fosco escuro", "ws.frost_dark.sub"],
+  ["nothing", "Nothing OS", "ws.nothing.sub"],
   ["clean", "ws.clean", "ws.clean.sub"],
   ["minimal", "ws.minimal", "ws.minimal.sub"],
   ["classic", "Clássico", "ws.classic.sub"],
@@ -6604,7 +6617,7 @@ $("#setBody").addEventListener("pointerdown", e => { if(e.target.id !== "glCv") 
 $("#setBody").addEventListener("pointermove", e => { if(!GL.drag || e.target.id !== "glCv") return; const d = GL.drag, r = { ...d.r }; r.x = Math.max(0, Math.min(1 - r.w, d.r.x + (e.clientX - d.sx) / d.bw)); r.y = Math.max(0, Math.min(1 - r.h, d.r.y + (e.clientY - d.sy) / d.bh)); glSet(r); });
 $("#setBody").addEventListener("pointerup", () => { GL.drag = null; });
 $("#setBody").addEventListener("input", e => { if(e.target.id !== "glW" && e.target.id !== "glH") return; const r = { ...glRect(GL.type) }; if(e.target.id === "glW"){ r.w = e.target.value / 100; r.x = Math.min(r.x, 1 - r.w); } else { r.h = e.target.value / 100; r.y = Math.min(r.y, 1 - r.h); } glSet(r); });
-/* recorte desfocado sem halos escuros nas bordas (estende as bordas antes do desfoque) e em PNG sem faixas */
+/* recorte desfocado sem halos escuros nas bordas (estende as bordas antes do desfoque) + refração ótica de lente nas bordas para Liquid Glass */
 function glassMake(type, im){
   const r = glRect(type), W = im.width, H = im.height, st = cfg.wstyle === "glass" ? "liquid" : cfg.wstyle;
   const sx = Math.max(0, Math.min(W - 1, r.x * W)), sy = Math.max(0, Math.min(H - 1, r.y * H));
@@ -6616,9 +6629,50 @@ function glassMake(type, im){
   tx.drawImage(im, sx, sy, sw, sh, pad, pad, ow, oh);
   const c = document.createElement("canvas"); c.width = ow; c.height = oh;
   const x = c.getContext("2d");
-  x.filter = st === "liquid" ? "blur(20px) saturate(1.36) brightness(1.04)" : st === "frost" ? "blur(30px) saturate(1.16) brightness(1.14)" : "blur(28px) saturate(1.18) brightness(0.92)";
+  x.filter = st === "liquid" ? "blur(22px) saturate(1.38) brightness(0.86)" : st === "frost" ? "blur(30px) saturate(1.16) brightness(1.14)" : "blur(28px) saturate(1.18) brightness(0.90)";
   x.drawImage(tmp, -pad, -pad);
   x.filter = "none";
+  if(st === "liquid"){
+    /* Refração curva de lente nas margens (imita a distorção ótica nas bordas do Liquid Glass da Honor/iOS) */
+    const src = x.getImageData(0, 0, ow, oh), dst = x.createImageData(ow, oh);
+    const sd = src.data, dd = dst.data;
+    const rad = Math.min(ow, oh) * 0.19, band = Math.min(30, Math.round(Math.min(ow, oh) * 0.14));
+    const hw = ow * 0.5, hh = oh * 0.5, bx = hw - rad, by = hh - rad;
+    for(let y = 0; y < oh; y++){
+      const dy = y - hh, ay = Math.abs(dy) - by;
+      for(let px = 0; px < ow; px++){
+        const dx = px - hw, ax = Math.abs(dx) - bx;
+        const ox = ax > 0 ? ax : 0, oy = ay > 0 ? ay : 0;
+        const sdRect = Math.hypot(ox, oy) + Math.min(Math.max(ax, ay), 0) - rad;
+        const distIn = -sdRect;
+        const oi = (y * ow + px) * 4;
+        if(distIn > 0 && distIn < band){
+          const t = 1 - distIn / band, pull = t * t * 15;
+          let nx = 0, ny = 0;
+          if(ax > 0 || ay > 0){
+            const len = Math.hypot(ox, oy) || 1;
+            nx = (dx >= 0 ? 1 : -1) * (ox / len);
+            ny = (dy >= 0 ? 1 : -1) * (oy / len);
+          } else if(ax > ay){
+            nx = dx >= 0 ? 1 : -1;
+          } else {
+            ny = dy >= 0 ? 1 : -1;
+          }
+          const rx = Math.max(0, Math.min(ow - 1, Math.round(px - nx * pull)));
+          const ry = Math.max(0, Math.min(oh - 1, Math.round(y - ny * pull)));
+          const si = (ry * ow + rx) * 4;
+          const lift = 1 + t * t * 0.16;
+          dd[oi] = Math.min(255, sd[si] * lift);
+          dd[oi + 1] = Math.min(255, sd[si + 1] * lift);
+          dd[oi + 2] = Math.min(255, sd[si + 2] * lift);
+          dd[oi + 3] = 255;
+        } else {
+          dd[oi] = sd[oi]; dd[oi + 1] = sd[oi + 1]; dd[oi + 2] = sd[oi + 2]; dd[oi + 3] = 255;
+        }
+      }
+    }
+    x.putImageData(dst, 0, 0);
+  }
   return c.toDataURL("image/png");
 }
 async function glassApply(){ glassImg(async im => { const types = GL_TYPES.map(t => t[0]).filter(t => (cfg.glass || {})[t] || t === GL.type); let n = 0;

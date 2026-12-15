@@ -16,7 +16,9 @@ import android.location.Location
 import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -91,6 +93,29 @@ object CeuWidgetData {
         if (out !== src) src.recycle()
         return out
     }
+
+    /* Padrão matricial de pontos (dot-matrix) estilo Nothing OS, desenhado em alta nitidez
+     * sobre wbg_nothing e recortado pelo clipToOutline nativo com centerCrop (pontos sempre circulares). */
+    private fun nothingDotMatrixBitmap(): Bitmap? = try {
+        val sz = 420
+        val bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x1AFFFFFF
+            style = Paint.Style.FILL
+        }
+        val step = 14
+        var y = step / 2
+        while (y < sz) {
+            var x = step / 2
+            while (x < sz) {
+                c.drawCircle(x.toFloat(), y.toFloat(), 1.35f, p)
+                x += step
+            }
+            y += step
+        }
+        bmp
+    } catch (_: Throwable) { null }
 
     /* imagem da cena gerada pelo app (uma por tipo de tempo, de dia e de noite; prefere PNG sem compressão) */
     private fun sceneBitmap(ctx: Context, wDp: Float, hDp: Float, c: Int, day: Boolean): Bitmap? = try {
@@ -489,13 +514,14 @@ object CeuWidgetData {
             "glass", "liquid" -> "liquid"
             "frost" -> "frost"
             "frost_dark" -> "frost_dark"
+            "nothing" -> "nothing"
             "clean", "transparent" -> "clean"
             "minimal", "dark" -> "minimal"
             "scene" -> "scene"
             else -> "classic"
         }
         /* O widget "Cena" usa cena por padrão quando o estilo global é Clássico/Cena,
-         * mas respeita explicitamente Liquid Glass, Frost Glass ou Sem cena se o utilizador os escolher. */
+         * mas respeita explicitamente Liquid Glass, Frost Glass, Nothing OS ou Sem cena se o utilizador os escolher. */
         var st = when {
             forceClassic -> "classic"
             type == "scene" && (norm == "classic" || norm == "scene") -> "scene"
@@ -510,9 +536,20 @@ object CeuWidgetData {
             bmp = glassBitmap(ctx, if (type == "mini") "small" else type)
         }
         val light = st == "frost"
+        val isNothing = st == "nothing"
         if (st == "clean") {
             v.setInt(R.id.w_root, "setBackgroundResource", 0)
             v.setViewVisibility(R.id.w_bg, View.GONE)
+            v.setViewVisibility(R.id.w_scrim, View.GONE)
+        } else if (isNothing) {
+            v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_nothing)
+            val dots = nothingDotMatrixBitmap()
+            if (dots != null) {
+                v.setImageViewBitmap(R.id.w_bg, dots)
+                v.setViewVisibility(R.id.w_bg, View.VISIBLE)
+            } else {
+                v.setViewVisibility(R.id.w_bg, View.GONE)
+            }
             v.setViewVisibility(R.id.w_scrim, View.GONE)
         } else if (bmp != null) {
             /* w_root mantém contorno vetorial nativo (@dimen/w_radius) com clipToOutline=true,
@@ -528,12 +565,17 @@ object CeuWidgetData {
             }
             v.setInt(R.id.w_scrim, "setBackgroundResource", rimRes)
             v.setViewVisibility(R.id.w_scrim, View.VISIBLE)
+        } else if (st == "liquid") {
+            /* Liquid Glass sem captura: base fumada translúcida + borda especular direcional em w_scrim */
+            v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_liquid)
+            v.setViewVisibility(R.id.w_bg, View.GONE)
+            v.setInt(R.id.w_scrim, "setBackgroundResource", R.drawable.wglass_rim_liquid)
+            v.setViewVisibility(R.id.w_scrim, View.VISIBLE)
         } else {
             /* Superfícies 100% vetoriais na resolução nativa do ecrã: cantos perfeitos em qualquer tamanho */
             v.setViewVisibility(R.id.w_bg, View.GONE)
             v.setViewVisibility(R.id.w_scrim, View.GONE)
             when (st) {
-                "liquid" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_liquid)
                 "frost" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost)
                 "frost_dark" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost_dark)
                 "minimal" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_minimal)
@@ -546,14 +588,15 @@ object CeuWidgetData {
                 "clean" -> 0
                 "frost" -> R.drawable.wbg_tray_light
                 "liquid" -> R.drawable.wbg_tray_liquid
+                "nothing" -> R.drawable.wbg_tray_nothing
                 else -> R.drawable.wbg_tray_dark
             }
             v.setInt(R.id.w_tray, "setBackgroundResource", trayBg)
         }
 
         val c1 = if (light) Color.parseColor("#FF111827") else Color.WHITE
-        val c2 = if (light) Color.parseColor("#D918202E") else Color.parseColor("#F2FFFFFF")
-        val c3 = if (light) Color.parseColor("#A618202E") else Color.parseColor("#CCFFFFFF")
+        val c2 = if (light) Color.parseColor("#D918202E") else if (isNothing) Color.parseColor("#D9FFFFFF") else Color.parseColor("#F2FFFFFF")
+        val c3 = if (light) Color.parseColor("#A618202E") else if (isNothing) Color.parseColor("#99FFFFFF") else Color.parseColor("#CCFFFFFF")
         v.setTextColor(R.id.w_city, c1)
         v.setTextColor(R.id.w_temp, c1)
         v.setTextColor(R.id.w_cond, c2)
@@ -562,7 +605,8 @@ object CeuWidgetData {
             v.setTextColor(R.id.w_clock, c1)
             v.setTextColor(R.id.w_date, c2)
         }
-        val tint = if (light) Color.parseColor("#FF263042") else Color.TRANSPARENT
+        val nothingRed = Color.parseColor("#FFD71921")
+        val tint = if (light) Color.parseColor("#FF263042") else if (isNothing) nothingRed else Color.TRANSPARENT
         v.setInt(R.id.w_refresh, "setColorFilter", tint)
         if (type == "compact") {
             v.setInt(R.id.w_pin, "setColorFilter", tint)
@@ -573,10 +617,15 @@ object CeuWidgetData {
             }
         }
         if (type == "hours" || type == "days") {
+            val probColor = when {
+                light -> Color.parseColor("#FF1E5EC2")
+                isNothing -> nothingRed
+                else -> Color.parseColor("#FF8CC8FF")
+            }
             for (cell in CELLS) {
                 v.setTextColor(cell[0], c3)
                 v.setTextColor(cell[2], c1)
-                v.setTextColor(cell[3], if (light) Color.parseColor("#FF1E5EC2") else Color.parseColor("#FF8CC8FF"))
+                v.setTextColor(cell[3], probColor)
             }
         }
         return light
@@ -622,7 +671,7 @@ object CeuWidgetData {
         val dt = d?.optJSONArray("time")
         if (j == null || h == null || d == null || ht == null || dt == null || ht.length() == 0 || dt.length() == 0) {
             val light = applyStyle(ctx, v, type, style, 3, true, wDp, hDp, forceClassic = (style == "scene" || type == "scene"))
-            v.setTextViewText(R.id.w_city, "Céu")
+            v.setTextViewText(R.id.w_city, if (style == "nothing") "CÉU" else "Céu")
             v.setTextViewText(R.id.w_temp, "–")
             setWeatherIcon(v, R.id.w_icon, 3, true, light)
             v.setTextViewText(R.id.w_cond, if (settings(ctx) == null) tr(lang, "Abre o app para definir o local") else tr(lang, "A obter a previsão…"))
@@ -658,7 +707,8 @@ object CeuWidgetData {
         val loToday = tmin?.optDouble(d0, Double.NaN) ?: Double.NaN
 
         val light = applyStyle(ctx, v, type, style, code, day, wDp, hDp)
-        v.setTextViewText(R.id.w_city, j.optString("_name", "").ifEmpty { "Céu" })
+        val rawCity = j.optString("_name", "").ifEmpty { "Céu" }
+        v.setTextViewText(R.id.w_city, if (style == "nothing") rawCity.uppercase(widgetLocale(lang)) else rawCity)
         v.setTextViewText(R.id.w_temp, deg(temp))
         setWeatherIcon(v, R.id.w_icon, code, day, light)
         v.setTextViewText(R.id.w_cond, cond(code, day, lang))
