@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Acabamento vetorial Liquid Glass sobre recorte real desfocado do papel de parede -->
+<!-- Acabamento vetorial Liquid Glass com borda única ultrafina sobre recorte desfocado -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="315"
-                android:startColor="#24FFF9F0"
-                android:centerColor="#0AFFFDF9"
-                android:endColor="#20161210"
+                android:startColor="#22FFFDF9"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#1E141216"
                 android:centerX="0.46"
                 android:centerY="0.50" />
             <corners android:radius="@dimen/w_radius" />
@@ -20,8 +20,8 @@
                 android:gradientRadius="220dp"
                 android:centerX="0.12"
                 android:centerY="0.02"
-                android:startColor="#28FFF8EE"
-                android:endColor="#00FFF8EE" />
+                android:startColor="#24FFFBF4"
+                android:endColor="#00FFFBF4" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
@@ -32,22 +32,15 @@
                 android:gradientRadius="210dp"
                 android:centerX="0.90"
                 android:centerY="0.98"
-                android:startColor="#1EFFEBD6"
-                android:endColor="#00FFEBD6" />
+                android:startColor="#1AFFEFE0"
+                android:endColor="#00FFEFE0" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="2.5dp" android:color="#1CFFF9F0" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="0.9dp" android:color="#52FFF8EE" />
+            <stroke android:width="0.75dp" android:color="#42FFFDF9" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>

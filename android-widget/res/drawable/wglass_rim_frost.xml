@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Acabamento vetorial Frost Glass claro sobre recorte real desfocado do papel de parede -->
+<!-- Acabamento vetorial Frost Glass claro com borda única ultrafina -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -26,14 +26,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="2dp" android:color="#30FFFFFF" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="0.9dp" android:color="#B8FFFFFF" />
+            <stroke android:width="0.75dp" android:color="#A8FFFFFF" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Frost Glass claro: cristal leitoso acetinado neutro-quente com cantos vetoriais nativos -->
+<!-- Frost Glass claro: cristal leitoso acetinado com borda única ultrafina -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -18,7 +18,7 @@
                 android:gradientRadius="240dp"
                 android:centerX="0.16"
                 android:centerY="0.02"
-                android:startColor="#66FFFFFF"
+                android:startColor="#60FFFFFF"
                 android:endColor="#00FFFFFF" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
@@ -26,14 +26,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <stroke android:width="2dp" android:color="#38FFFFFF" />
-            <corners android:radius="@dimen/w_radius" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="0.9dp" android:color="#CCFFFFFF" />
+            <stroke android:width="0.75dp" android:color="#A8FFFFFF" />
             <corners android:radius="@dimen/w_radius" />
         </shape>
     </item>
