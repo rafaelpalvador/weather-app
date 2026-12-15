@@ -77,7 +77,8 @@ jobs:
               for f in glob.glob(f"android-widget/res/{sub}/*.xml"):
                   shutil.copy(f, f"{G}/res/{sub}/")
           rec = ""
-          for cls, info, label in (("CeuWidgetSmall", "ceu_widget_small_info", "Céu · Agora"),
+          for cls, info, label in (("CeuWidgetMini", "ceu_widget_mini_info", "Céu · Mini"),
+                                   ("CeuWidgetSmall", "ceu_widget_small_info", "Céu · Agora"),
                                    ("CeuWidgetHours", "ceu_widget_hours_info", "Céu · Próximas horas"),
                                    ("CeuWidgetDays", "ceu_widget_days_info", "Céu · Próximos dias"),
                                    ("CeuWidgetScene", "ceu_widget_scene_info", "Céu · Cena"),

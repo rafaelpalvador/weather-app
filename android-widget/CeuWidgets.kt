@@ -84,16 +84,65 @@ object CeuWidgetData {
         BitmapFactory.decodeFile(f.absolutePath, o)
     } catch (_: Throwable) { null }
 
-    /* Recorta com center-crop exato para a proporção real do widget, aplica cantos arredondados
-     * suaves (anti-aliased) e um véu de contraste/vidro diretamente no bitmap ARGB_8888. */
-    private fun prepareCardBitmap(src: Bitmap, wDp: Float, hDp: Float, isGlass: Boolean): Bitmap {
+    private fun cardDims(wDp: Float, hDp: Float): Triple<Int, Int, Float> {
         val safeW = wDp.coerceIn(40f, 700f)
         val safeH = hDp.coerceIn(40f, 700f)
         val aspect = (safeW / safeH).coerceIn(0.45f, 4.0f)
         val outW = sqrt(MAX_BITMAP_PIXELS * aspect).roundToInt().coerceIn(220, 720)
         val outH = (outW / aspect).roundToInt().coerceIn(140, 640)
-        val radius = (26f / safeW * outW).coerceIn(14f, min(outW, outH) * 0.42f)
+        val radius = (28f / safeW * outW).coerceIn(16f, min(outW, outH) * 0.44f)
+        return Triple(outW, outH, radius)
+    }
 
+    private fun weatherAccentColor(code: Int, day: Boolean): Int = when (kind(code)) {
+        "clear" -> if (day) 0xFF56A8FF.toInt() else 0xFF6B7CFF.toInt()
+        "partly" -> if (day) 0xFF6BB2FF.toInt() else 0xFF6E7EE8.toInt()
+        "rain" -> 0xFF52A8FF.toInt()
+        "storm" -> 0xFFA68BFF.toInt()
+        "snow" -> 0xFF9AD8FF.toInt()
+        "fog" -> 0xFF9FB0C4.toInt()
+        else -> if (day) 0xFF7EA2CC.toInt() else 0xFF5E73A4.toInt()
+    }
+
+    private fun drawGlassBezel(canvas: Canvas, outW: Int, outH: Int, radius: Float, topCol: Int, botCol: Int, innerCol: Int = 0) {
+        val strokeW = max(1.4f, outW / 270f)
+        val inset = strokeW * 0.5f
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = strokeW
+            shader = LinearGradient(
+                0f, 0f, outW.toFloat(), outH.toFloat(),
+                intArrayOf(topCol, botCol),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRoundRect(
+            RectF(inset, inset, outW - inset, outH - inset),
+            (radius - inset).coerceAtLeast(1f),
+            (radius - inset).coerceAtLeast(1f),
+            borderPaint
+        )
+        if (innerCol != 0) {
+            val inOff = strokeW + 0.6f
+            val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = max(0.8f, strokeW * 0.55f)
+                color = innerCol
+            }
+            canvas.drawRoundRect(
+                RectF(inOff, inOff, outW - inOff, outH - inOff),
+                (radius - inOff).coerceAtLeast(1f),
+                (radius - inOff).coerceAtLeast(1f),
+                innerPaint
+            )
+        }
+    }
+
+    /* Recorta com center-crop exato para a proporção real do widget, aplica cantos arredondados
+     * suaves (28dp anti-aliased) e acabamento de Liquid Glass, Frost Glass ou cena. */
+    private fun prepareCardBitmap(src: Bitmap, wDp: Float, hDp: Float, style: String): Bitmap {
+        val (outW, outH, radius) = cardDims(wDp, hDp)
         val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val rect = RectF(0f, 0f, outW.toFloat(), outH.toFloat())
@@ -114,50 +163,238 @@ object CeuWidgetData {
         canvas.drawRoundRect(rect, radius, radius, bmpPaint)
 
         val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-        if (isGlass) {
-            overlayPaint.shader = RadialGradient(
-                outW * 0.12f, 0f, max(outW, outH) * 0.85f,
-                intArrayOf(0x28FFFFFF, 0x00FFFFFF),
-                floatArrayOf(0f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRoundRect(rect, radius, radius, overlayPaint)
-
-            overlayPaint.shader = LinearGradient(
-                0f, 0f, 0f, outH.toFloat(),
-                intArrayOf(0x00000000, 0x1E000000),
-                floatArrayOf(0.55f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRoundRect(rect, radius, radius, overlayPaint)
-        } else {
-            /* Véu equilibrado: protege leitura em cima e em baixo deixando o centro da cena limpo e nítido */
-            overlayPaint.shader = LinearGradient(
-                0f, 0f, 0f, outH.toFloat(),
-                intArrayOf(0x54000000, 0x0A000000, 0x00000000, 0x38000000, 0x9E000000.toInt()),
-                floatArrayOf(0f, 0.26f, 0.48f, 0.72f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+        when (style) {
+            "liquid" -> {
+                overlayPaint.shader = LinearGradient(
+                    0f, 0f, outW * 0.85f, outH.toFloat(),
+                    intArrayOf(0x36FFFFFF, 0x0CFFFFFF, 0x22101A2C),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                overlayPaint.shader = RadialGradient(
+                    outW * 0.14f, 0f, max(outW, outH) * 0.78f,
+                    intArrayOf(0x42FFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                drawGlassBezel(canvas, outW, outH, radius, 0xB8FFFFFF.toInt(), 0x45B8DCFF, 0x220A1222)
+            }
+            "frost" -> {
+                overlayPaint.shader = LinearGradient(
+                    0f, 0f, outW * 0.5f, outH.toFloat(),
+                    intArrayOf(0xB8F8FBFF.toInt(), 0xA8E9F0FA.toInt(), 0xB2DDE7F5.toInt()),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                overlayPaint.shader = RadialGradient(
+                    outW * 0.16f, 0f, max(outW, outH) * 0.75f,
+                    intArrayOf(0x66FFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                drawGlassBezel(canvas, outW, outH, radius, 0xF0FFFFFF.toInt(), 0x7AFFFFFF, 0x1A18202E)
+            }
+            "frost_dark" -> {
+                overlayPaint.shader = LinearGradient(
+                    0f, 0f, 0f, outH.toFloat(),
+                    intArrayOf(0x9C182133.toInt(), 0xAD101726.toInt(), 0xBA0A0F1A.toInt()),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                overlayPaint.shader = RadialGradient(
+                    outW * 0.14f, 0f, max(outW, outH) * 0.72f,
+                    intArrayOf(0x28FFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                drawGlassBezel(canvas, outW, outH, radius, 0x5CFFFFFF, 0x22FFFFFF)
+            }
+            else -> {
+                /* Cena: véu equilibrado protege texto em cima/em baixo mantendo o centro vivo e nítido */
+                overlayPaint.shader = LinearGradient(
+                    0f, 0f, 0f, outH.toFloat(),
+                    intArrayOf(0x52000000, 0x08000000, 0x00000000, 0x36000000, 0x9C000000.toInt()),
+                    floatArrayOf(0f, 0.25f, 0.48f, 0.73f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, overlayPaint)
+                drawGlassBezel(canvas, outW, outH, radius, 0x4CFFFFFF, 0x20FFFFFF)
+            }
         }
-
-        val strokeW = max(1.2f, outW / 320f)
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = strokeW
-            color = if (isGlass) 0x52FFFFFF else 0x2EFFFFFF
-        }
-        val inset = strokeW * 0.5f
-        canvas.drawRoundRect(
-            RectF(inset, inset, outW - inset, outH - inset),
-            (radius - inset).coerceAtLeast(1f),
-            (radius - inset).coerceAtLeast(1f),
-            borderPaint
-        )
 
         if (src !== out) src.recycle()
         return out
     }
+
+    /* Superfícies procedurais de alta qualidade (Liquid Glass, Frost Glass claro/escuro,
+     * Sem cena escuro e Clássico) com cantos 28dp anti-aliased e brilho especular real. */
+    private fun renderProceduralCard(style: String, code: Int, day: Boolean, wDp: Float, hDp: Float): Bitmap? = try {
+        val (outW, outH, radius) = cardDims(wDp, hDp)
+        val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val rect = RectF(0f, 0f, outW.toFloat(), outH.toFloat())
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+        val acc = weatherAccentColor(code, day)
+        val accR = Color.red(acc)
+        val accG = Color.green(acc)
+        val accB = Color.blue(acc)
+
+        when (style) {
+            "liquid" -> {
+                /* Translúcido cristalino: deixa o papel de parede real aparecer através do vidro
+                 * com refração diagonal, brilho especular superior e contorno luminoso de 2 camadas. */
+                p.shader = LinearGradient(
+                    0f, 0f, outW.toFloat(), outH.toFloat(),
+                    intArrayOf(
+                        Color.argb(92, 224, 238, 255),
+                        Color.argb(58, (150 + accR) / 2, (176 + accG) / 2, (214 + accB) / 2),
+                        Color.argb(82, 34, 48, 76)
+                    ),
+                    floatArrayOf(0f, 0.48f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                /* Faixa diagonal de refração luminosa */
+                p.shader = LinearGradient(
+                    outW * 0.05f, 0f, outW * 0.65f, outH.toFloat(),
+                    intArrayOf(0x00FFFFFF, 0x36FFFFFF, 0x0AFFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 0.24f, 0.48f, 0.78f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                /* Brilho especular suave no topo esquerdo */
+                p.shader = RadialGradient(
+                    outW * 0.16f, outH * 0.02f, max(outW, outH) * 0.75f,
+                    intArrayOf(0x52FFFFFF, 0x16FFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 0.42f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                /* Reflexo cáustico colorido no canto inferior direito */
+                p.shader = RadialGradient(
+                    outW * 0.88f, outH * 0.96f, max(outW, outH) * 0.68f,
+                    intArrayOf(Color.argb(56, accR, accG, accB), 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                drawGlassBezel(canvas, outW, outH, radius, 0xCCFFFFFF.toInt(), 0x56B8DCFF, 0x240C1628)
+            }
+            "frost" -> {
+                /* Frost Glass claro: cristal leitoso acetinado com leve transparência */
+                p.shader = LinearGradient(
+                    0f, 0f, outW * 0.75f, outH.toFloat(),
+                    intArrayOf(0xE0FAFCFF.toInt(), 0xD4ECF2FA.toInt(), 0xDBDCE6F4.toInt()),
+                    floatArrayOf(0f, 0.52f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                p.shader = RadialGradient(
+                    outW * 0.18f, 0f, max(outW, outH) * 0.76f,
+                    intArrayOf(0x88FFFFFF.toInt(), 0x1EFFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 0.48f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                p.shader = RadialGradient(
+                    outW * 0.9f, outH * 0.95f, max(outW, outH) * 0.65f,
+                    intArrayOf(Color.argb(30, accR, accG, accB), 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                drawGlassBezel(canvas, outW, outH, radius, 0xF5FFFFFF.toInt(), 0x85FFFFFF.toInt(), 0x1A18202E)
+            }
+            "frost_dark" -> {
+                /* Frost Glass escuro: vidro fumado acetinado, ótimo contraste sobre qualquer fundo */
+                p.shader = LinearGradient(
+                    0f, 0f, outW * 0.8f, outH.toFloat(),
+                    intArrayOf(0xD21C2538.toInt(), 0xCC131B2A.toInt(), 0xDA0B101B.toInt()),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                p.shader = RadialGradient(
+                    outW * 0.12f, 0f, max(outW, outH) * 0.78f,
+                    intArrayOf(Color.argb(48, accR, accG, accB), 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                p.shader = LinearGradient(
+                    0f, 0f, 0f, outH * 0.36f,
+                    intArrayOf(0x28FFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                drawGlassBezel(canvas, outW, outH, radius, 0x62FFFFFF, 0x24FFFFFF)
+            }
+            "minimal" -> {
+                /* Sem cena (cartão escuro): combina com os novos cartões do app Céu */
+                p.shader = LinearGradient(
+                    0f, 0f, outW * 0.65f, outH.toFloat(),
+                    intArrayOf(0xF221293C.toInt(), 0xF5151B2A.toInt(), 0xFA0E131E.toInt()),
+                    floatArrayOf(0f, 0.55f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                p.shader = RadialGradient(
+                    outW * 0.08f, outH * 0.04f, max(outW, outH) * 0.72f,
+                    intArrayOf(Color.argb(56, accR, accG, accB), 0x00000000),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+
+                drawGlassBezel(canvas, outW, outH, radius, 0x38FFFFFF, 0x16FFFFFF)
+            }
+            else -> {
+                /* Clássico: gradiente atmosférico do céu com brilho subtil no topo */
+                val stops = when (kind(code)) {
+                    "clear", "partly" -> if (day) intArrayOf(0xFF1950B6.toInt(), 0xFF2D74D6.toInt(), 0xFF539DE8.toInt())
+                                         else intArrayOf(0xFF09112A.toInt(), 0xFF131F44.toInt(), 0xFF20305E.toInt())
+                    "rain" -> intArrayOf(0xFF1D2E45.toInt(), 0xFF2D4361.toInt(), 0xFF435D7E.toInt())
+                    "storm" -> intArrayOf(0xFF1D1833.toInt(), 0xFF2F284E.toInt(), 0xFF453C6B.toInt())
+                    "snow" -> intArrayOf(0xFF425874.toInt(), 0xFF5C7594.toInt(), 0xFF7F99B6.toInt())
+                    "fog" -> intArrayOf(0xFF454F5E.toInt(), 0xFF5A6575.toInt(), 0xFF758191.toInt())
+                    else -> if (day) intArrayOf(0xFF39465C.toInt(), 0xFF4F5F76.toInt(), 0xFF6B7B91.toInt())
+                            else intArrayOf(0xFF101724.toInt(), 0xFF1B2435.toInt(), 0xFF2A3448.toInt())
+                }
+                p.shader = LinearGradient(
+                    0f, 0f, outW * 0.5f, outH.toFloat(),
+                    stops, floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+                p.shader = RadialGradient(
+                    outW * 0.16f, 0f, max(outW, outH) * 0.8f,
+                    intArrayOf(0x2EFFFFFF, 0x00FFFFFF),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, radius, radius, p)
+                drawGlassBezel(canvas, outW, outH, radius, 0x45FFFFFF, 0x1CFFFFFF)
+            }
+        }
+        out
+    } catch (_: Throwable) { null }
 
     /* imagem da cena gerada pelo app (uma por tipo de tempo, de dia e de noite; prefere PNG sem compressão) */
     private fun sceneBitmap(ctx: Context, wDp: Float, hDp: Float, c: Int, day: Boolean): Bitmap? = try {
@@ -173,18 +410,18 @@ object CeuWidgetData {
             "ceu-scn-$sz-clear-$dn.png", "ceu-scn-$sz-clear-$dn.jpg"
         )
         val f = dir?.let { d -> candidates.map { File(d, it) }.firstOrNull { it.exists() && it.length() > 0L } }
-        f?.let { decodeArgb(it) }?.let { prepareCardBitmap(it, wDp, hDp, isGlass = false) }
+        f?.let { decodeArgb(it) }?.let { prepareCardBitmap(it, wDp, hDp, style = "scene") }
     } catch (_: Throwable) { null }
 
-    /* fundo de vidro gerado pelo app a partir da captura do ecrã inicial */
-    private fun glassBitmap(ctx: Context, type: String, wDp: Float, hDp: Float): Bitmap? = try {
+    /* fundo de vidro gerado pelo app a partir da captura do ecrã inicial (opcional para Liquid/Frost Glass) */
+    private fun glassBitmap(ctx: Context, type: String, style: String, wDp: Float, hDp: Float): Bitmap? = try {
         val dir = settingsFile(ctx)?.parentFile
         val f = dir?.let { d ->
             listOf("ceu-glass-$type.png", "ceu-glass-$type.jpg")
                 .map { File(d, it) }
                 .firstOrNull { it.exists() && it.length() > 0L }
         }
-        f?.let { decodeArgb(it) }?.let { prepareCardBitmap(it, wDp, hDp, isGlass = true) }
+        f?.let { decodeArgb(it) }?.let { prepareCardBitmap(it, wDp, hDp, style = style) }
     } catch (_: Throwable) { null }
 
     fun settings(ctx: Context): JSONObject? = try {
@@ -538,7 +775,9 @@ object CeuWidgetData {
         return (if (w > 0) w.toFloat() else defW) to (if (h > 0) h.toFloat() else defH)
     }
 
-    /* aplica o estilo escolhido no app: clássico, vidro fosco escuro, vidro fosco claro ou imagem da cena */
+    /* Aplica o estilo escolhido no app:
+     * liquid (Liquid Glass), frost (Frost Glass claro), frost_dark (Frost Glass escuro),
+     * clean (Sem cena · transparente), minimal (Sem cena · escuro), classic (Clássico) ou scene (Com cena). */
     private fun applyStyle(
         ctx: Context,
         v: RemoteViews,
@@ -550,17 +789,43 @@ object CeuWidgetData {
         hDp: Float,
         forceClassic: Boolean = false
     ): Boolean {
-        var st = if (forceClassic) "classic" else if (type == "scene") "scene" else style
+        val norm = when (style) {
+            "glass", "liquid" -> "liquid"
+            "frost" -> "frost"
+            "frost_dark" -> "frost_dark"
+            "clean", "transparent" -> "clean"
+            "minimal", "dark" -> "minimal"
+            "scene" -> "scene"
+            else -> "classic"
+        }
+        /* O widget "Cena" usa cena por padrão quando o estilo global é Clássico/Cena,
+         * mas respeita explicitamente Liquid Glass, Frost Glass ou Sem cena se o utilizador os escolher. */
+        var st = when {
+            forceClassic -> "classic"
+            type == "scene" && (norm == "classic" || norm == "scene") -> "scene"
+            else -> norm
+        }
+        val useWall = settings(ctx)?.optBoolean("wblur", false) ?: false
         var bmp: Bitmap? = null
         if (st == "scene") {
             bmp = sceneBitmap(ctx, wDp, hDp, code, day)
             if (bmp == null) st = "classic"
         }
-        /* O mini partilha o fundo de vidro do Agora (o app só gera um por tipo conhecido) */
-        if (st == "glass") bmp = glassBitmap(ctx, if (type == "mini") "small" else type, wDp, hDp)
+        if (st == "liquid" || st == "frost" || st == "frost_dark") {
+            if (useWall) {
+                bmp = glassBitmap(ctx, if (type == "mini") "small" else type, st, wDp, hDp)
+            }
+            if (bmp == null) bmp = renderProceduralCard(st, code, day, wDp, hDp)
+        } else if (st == "minimal" || st == "classic") {
+            bmp = renderProceduralCard(st, code, day, wDp, hDp)
+        }
         val light = st == "frost"
-        if (bmp != null) {
-            /* Bitmap já tem cantos arredondados anti-aliased, véu e borda: fundo transparente evita rebarbas */
+        if (st == "clean") {
+            v.setInt(R.id.w_root, "setBackgroundResource", 0)
+            v.setViewVisibility(R.id.w_bg, View.GONE)
+            v.setViewVisibility(R.id.w_scrim, View.GONE)
+        } else if (bmp != null) {
+            /* Bitmap já tem cantos arredondados 28dp anti-aliased, brilho e borda: fundo transparente evita rebarbas */
             v.setInt(R.id.w_root, "setBackgroundResource", 0)
             v.setImageViewBitmap(R.id.w_bg, bmp)
             v.setViewVisibility(R.id.w_bg, View.VISIBLE)
@@ -569,13 +834,26 @@ object CeuWidgetData {
             v.setViewVisibility(R.id.w_bg, View.GONE)
             v.setViewVisibility(R.id.w_scrim, View.GONE)
             when (st) {
-                "glass" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_glass)
+                "liquid" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_liquid)
                 "frost" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost)
+                "frost_dark" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_frost_dark)
+                "minimal" -> v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.wbg_minimal)
                 else -> v.setInt(R.id.w_root, "setBackgroundResource", bg(code, day))
             }
         }
-        val c1 = if (light) Color.parseColor("#FF18202E") else Color.WHITE
-        val c2 = if (light) Color.parseColor("#D918202E") else Color.parseColor("#F0FFFFFF")
+        /* Bandeja interior da faixa de previsão adaptada ao estilo */
+        if (type == "compact" || type == "hours" || type == "days") {
+            val trayBg = when (st) {
+                "clean" -> 0
+                "frost" -> R.drawable.wbg_tray_light
+                "liquid" -> R.drawable.wbg_tray_liquid
+                else -> R.drawable.wbg_tray_dark
+            }
+            v.setInt(R.id.w_tray, "setBackgroundResource", trayBg)
+        }
+
+        val c1 = if (light) Color.parseColor("#FF111827") else Color.WHITE
+        val c2 = if (light) Color.parseColor("#D918202E") else Color.parseColor("#F2FFFFFF")
         val c3 = if (light) Color.parseColor("#A618202E") else Color.parseColor("#CCFFFFFF")
         v.setTextColor(R.id.w_city, c1)
         v.setTextColor(R.id.w_temp, c1)
@@ -585,7 +863,7 @@ object CeuWidgetData {
             v.setTextColor(R.id.w_clock, c1)
             v.setTextColor(R.id.w_date, c2)
         }
-        val tint = if (light) Color.parseColor("#FF2C3648") else Color.TRANSPARENT
+        val tint = if (light) Color.parseColor("#FF263042") else Color.TRANSPARENT
         v.setInt(R.id.w_refresh, "setColorFilter", tint)
         if (type == "compact") {
             v.setInt(R.id.w_pin, "setColorFilter", tint)
@@ -599,7 +877,7 @@ object CeuWidgetData {
             for (cell in CELLS) {
                 v.setTextColor(cell[0], c3)
                 v.setTextColor(cell[2], c1)
-                v.setTextColor(cell[3], if (light) Color.parseColor("#FF2366C9") else Color.parseColor("#FF8CC8FF"))
+                v.setTextColor(cell[3], if (light) Color.parseColor("#FF1E5EC2") else Color.parseColor("#FF8CC8FF"))
             }
         }
         return light
@@ -612,7 +890,7 @@ object CeuWidgetData {
     }
 
     fun render(ctx: Context, type: String, opts: Bundle? = null): RemoteViews {
-        val style = settings(ctx)?.optString("wstyle", "classic") ?: "classic"
+        val style = settings(ctx)?.optString("wstyle", "liquid") ?: "liquid"
         val lang = widgetLang(ctx)
         val (wDp, hDp) = widgetSizeDp(ctx, opts, type)
         val v = RemoteViews(ctx.packageName, layoutFor(type, wDp, hDp))
