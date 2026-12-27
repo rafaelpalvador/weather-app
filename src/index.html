@@ -5079,13 +5079,124 @@ const Sky = (() => {
         _R(x, cx - 60 * u, hb - 100 * u, 22 * u, 40 * u, "#c0533e"); _D(x, cx - 49 * u, hb - 100 * u, 12 * u, 14 * u, "#9a8a7a");
         _R(x, cx + 76 * u, hb - 45 * u, 50 * u, 45 * u, "#9b8fa9");
         for(let k = 0; k < 4; k++) _W(lit, x, cx - 6 * u + k * 13 * u, hb - 50 * u, 6 * u, 10 * u, "rgba(50,40,40,.55)"); } },
-    { id: "pt-coimbra", cc: "PT", name: "Universidade de Coimbra", city: "Coimbra", lat: 40.2077, lon: -8.4256, ground: "water", near: "grass", bg: "none",
-      draw(x, W, by, u, lit){ _P(x, [[-10, by], [W * .1, by - 60 * u], [W * .45, by - 120 * u], [W * .75, by - 90 * u], [W + 10, by - 40 * u], [W + 10, by]], "#5d6e4a");
-        for(let i = 0; i < 14; i++){ const a = W * (.05 + i * .07), b = by - 40 * u - Math.sin(i * .5) * 60 * u; _R(x, a, b - 26 * u, 28 * u, 26 * u, i % 3 ? ST.white : "#e9dcc0"); _P(x, [[a - 1, b - 26 * u], [a + 14 * u, b - 34 * u], [a + 29 * u, b - 26 * u]], ST.roof); _W(lit, x, a + 6 * u, b - 18 * u, 5 * u, 6 * u, "rgba(40,40,50,.5)"); }
-        const tx = W * .5, tb = by - 118 * u; _R(x, tx - 50 * u, tb - 40 * u, 100 * u, 40 * u, ST.white);
-        _R(x, tx - 13 * u, tb - 130 * u, 26 * u, 130 * u, "#f3eee2"); _shade(x, tx - 13 * u, tb - 130 * u, 26 * u, 130 * u); _C(x, tx, tb - 105 * u, 7 * u, "#3a3e46"); _C(x, tx, tb - 105 * u, 5.5 * u, "#f3eee2");
-        _R(x, tx - 15 * u, tb - 134 * u, 30 * u, 4 * u, ST.gran); _D(x, tx, tb - 134 * u, 11 * u, 16 * u, "#f3eee2"); _R(x, tx - 1 * u, tb - 160 * u, 2 * u, 12 * u, ST.dark);
-        lit.push([tx - 5 * u, tb - 110 * u, 10 * u, 10 * u]); } },
+    { id: "pt-coimbra", cc: "PT", name: "Universidade de Coimbra", city: "Coimbra", lat: 40.2077, lon: -8.4256, ground: "water", near: "quay", bg: "none",
+      draw(x, W, by, u, lit){
+        /* Coimbra da Ponte de Santa Clara, como na foto do Rafa: Alta densa de
+           casario, Universidade baixa no topo com torre discreta, Mondego grande
+           em frente */
+        let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const dk = "rgba(56,46,38,.58)";
+        const cols = ["#f2ead8", "#eadfc6", "#e2d0ac", "#efe3ce", "#e6cfb0", "#f4eee0", "#dec7a2", "#e9d8c2"];
+        const roofs = ["#a05a3c", "#8f4c34", "#aa6540", "#97543a"];
+        const qy = by - 58 * u; /* muro da margem, o rio começa logo abaixo */
+        const prof = [[0, 118], [.12, 162], [.28, 202], [.45, 218], [.62, 210], [.8, 176], [1, 126]];
+        const hillH = f => { for(let i = 1; i < prof.length; i++) if(f <= prof[i][0]){ const [f0, h0] = prof[i - 1], [f1, h1] = prof[i]; return h0 + (h1 - h0) * (f - f0) / (f1 - f0); } return 148; };
+        /* encosta de cidade, base quente sem verde dominante */
+        _P(x, [[-10, qy], [-10, by - 118 * u], [W * .12, by - 162 * u], [W * .28, by - 202 * u], [W * .45, by - 218 * u], [W * .62, by - 210 * u], [W * .8, by - 176 * u], [W + 10, by - 126 * u], [W + 10, qy]], "#c9b795");
+        _P(x, [[W * .55, qy], [W * .62, by - 210 * u], [W * .8, by - 176 * u], [W + 10, by - 126 * u], [W + 10, qy]], "rgba(120,96,64,.14)");
+        _P(x, [[-10, qy], [-10, by - 118 * u], [W * .12, by - 162 * u], [W * .2, qy]], "rgba(255,246,224,.16)");
+        /* Sé Velha discreta, embebida no casario à esquerda */
+        const sx = W * .185, sy = by - 100 * u;
+        _R(x, sx - 27 * u, sy - 38 * u, 54 * u, 44 * u, "#c3ab84"); _shade(x, sx - 27 * u, sy - 38 * u, 54 * u, 44 * u, .24);
+        _crenel(x, sx - 28 * u, sy - 38 * u, 56 * u, 7, 5 * u, "#c3ab84");
+        _R(x, sx - 8 * u, sy - 56 * u, 16 * u, 20 * u, "#c3ab84"); _crenel(x, sx - 9 * u, sy - 56 * u, 18 * u, 3, 4 * u, "#c3ab84");
+        _P(x, [[sx - 6 * u, sy - 60 * u], [sx, sy - 70 * u], [sx + 6 * u, sy - 60 * u]], "#8a7554");
+        _C(x, sx, sy - 24 * u, 5.6 * u, "#7d6543"); _C(x, sx, sy - 24 * u, 4.4 * u, "#e9dfc6"); lit.push([sx - 4 * u, sy - 28 * u, 8 * u, 8 * u]);
+        /* Universidade no topo: bloco comprido e baixo, torre pequena atrás, Joanina à direita */
+        const yT = by - 208 * u;
+        const winRow = (a, b, y, n, w, h) => { for(let k = 0; k < n; k++){ const wx = a + (b - a) * (k + .5) / n - w / 2; rnd() < .35 ? _W(lit, x, wx, y, w, h, dk) : _R(x, wx, y, w, h, dk); } };
+        const block = (a, b, top, h, c, roofC) => { _R(x, a, top, b - a, h, c); _shade(x, a, top, b - a, h, .16);
+          _P(x, [[a - 3 * u, top], [a + 14 * u, top - 11 * u], [b - 14 * u, top - 11 * u], [b + 3 * u, top]], roofC); };
+        block(W * .13, W * .265, yT - 14 * u, 34 * u, "#e9dcc0", roofs[1]);
+        winRow(W * .14, W * .255, yT - 6 * u, 6, 3.4 * u, 6 * u);
+        block(W * .265, W * .555, yT - 30 * u, 40 * u, "#f0e6d0", "#9c4630");
+        winRow(W * .275, W * .545, yT - 22 * u, 13, 3.6 * u, 6.4 * u);
+        winRow(W * .275, W * .545, yT - 9 * u, 13, 3.6 * u, 6.4 * u);
+        /* Torre da Universidade, pequena e discreta a emergir atrás do bloco */
+        const tx = W * .315;
+        _R(x, tx - 8 * u, yT - 74 * u, 16 * u, 48 * u, "#f2ead6"); _shade(x, tx - 8 * u, yT - 74 * u, 16 * u, 48 * u, .3);
+        _R(x, tx - 9.4 * u, yT - 50 * u, 18.8 * u, 2.6 * u, "#d8c8a4");
+        _C(x, tx, yT - 61 * u, 4.8 * u, "#4a4234"); _C(x, tx, yT - 61 * u, 3.9 * u, "#f6efdc");
+        _L(x, tx, yT - 61 * u, tx, yT - 64 * u, "#4a4234", 1 * u); _L(x, tx, yT - 61 * u, tx + 2.6 * u, yT - 60 * u, "#4a4234", 1 * u);
+        lit.push([tx - 3.4 * u, yT - 64.4 * u, 6.8 * u, 6.8 * u]);
+        _R(x, tx - 3 * u, yT - 44 * u, 6 * u, 10 * u, dk); _D(x, tx, yT - 44 * u, 3 * u, 3 * u, dk);
+        _R(x, tx - 9.4 * u, yT - 77 * u, 18.8 * u, 3 * u, "#d8c8a4");
+        _D(x, tx, yT - 77 * u, 8 * u, 9 * u, "#8a7a5c"); _shade(x, tx - 8 * u, yT - 86 * u, 16 * u, 9 * u, .35);
+        _R(x, tx - .8 * u, yT - 94 * u, 1.6 * u, 8 * u, ST.iron); _C(x, tx, yT - 95 * u, 1.6 * u, ST.gold);
+        /* Biblioteca Joanina: corpo claro com arcadas */
+        const j0 = W * .565, j1 = W * .71;
+        block(j0, j1, yT - 36 * u, 46 * u, "#f4ecd9", roofs[0]);
+        _P(x, [[j0 + 16 * u, yT - 36 * u], [(j0 + j1) / 2, yT - 47 * u], [j1 - 16 * u, yT - 36 * u]], "#e2d2ae");
+        for(let a = j0 + 8 * u; a < j1 - 10 * u; a += 13.5 * u){ _R(x, a, yT - 28 * u, 6.4 * u, 11 * u, dk); _D(x, a + 3.2 * u, yT - 28 * u, 3.2 * u, 3.4 * u, dk);
+          _R(x, a, yT - 12 * u, 6.4 * u, 9 * u, dk); _D(x, a + 3.2 * u, yT - 12 * u, 3.2 * u, 3.2 * u, dk); if(rnd() < .5) lit.push([a, yT - 28 * u, 6.4 * u, 11 * u]); }
+        /* blocos brancos a descer à direita, como na foto */
+        block(W * .715, W * .845, yT - 18 * u, 38 * u, "#f0e8d6", roofs[2]);
+        winRow(W * .725, W * .835, yT - 10 * u, 7, 3.4 * u, 6 * u); winRow(W * .725, W * .835, yT + 3 * u, 7, 3.4 * u, 6 * u);
+        block(W * .85, W * .985, yT + 2 * u, 54 * u, "#e9dcc0", roofs[1]);
+        winRow(W * .86, W * .975, yT + 10 * u, 7, 3.4 * u, 6 * u);
+        /* casario denso e contínuo em fiadas sobrepostas, a colina é cidade */
+        for(let r = 8; r >= 0; r--){
+          const base = by - (62 + r * 18) * u, s = 1 - r * .04;
+          let a = -8 * u - rnd() * 10 * u;
+          while(a < W + 8 * u){
+            const w = (30 + rnd() * 22) * s * u, h = (26 + rnd() * 22) * s * u, top = base - h + rnd() * 4 * u;
+            const f = Math.max(0, Math.min(1, (a + w / 2) / W));
+            const aboveSky = top < by - hillH(f) * u - 18 * u;
+            const uniZone = r >= 7 && a > W * .12 && a < W * .72;
+            if(!aboveSky && !uniZone){
+              const c = cols[Math.floor(rnd() * cols.length)];
+              _R(x, a, top, w, base - top + 6 * u, c); _shade(x, a, top, w, base - top + 6 * u, .13);
+              _P(x, [[a - 2 * u, top], [a + w * .12, top - 5 * s * u], [a + w * .88, top - 5 * s * u], [a + w + 2 * u, top]], roofs[Math.floor(rnd() * roofs.length)]);
+              const nw = Math.max(2, Math.floor(w / (10 * u))), nr = Math.max(1, Math.floor(h / (14 * u)));
+              for(let k = 0; k < nw; k++) for(let q = 0; q < nr; q++){
+                if(rnd() < .22) continue;
+                const wx = a + 3.4 * u + k * (w - 9 * u) / Math.max(1, nw - 1), wy = top + 5 * u + q * 12.5 * u;
+                if(wy + 6 * u < base + 2 * u) rnd() < .3 ? _W(lit, x, wx, wy, 3.2 * u, 5.2 * u, dk) : _R(x, wx, wy, 3.2 * u, 5.2 * u, dk);
+              }
+            }
+            a += w - 1.6 * u;
+          }
+        }
+        /* árvores esparsas, verde só em apontamentos */
+        [[.06, 96], [.3, 84], [.52, 92], [.68, 80], [.82, 104], [.93, 88], [.4, 70], [.76, 66]].forEach(([fx, fh]) => {
+          const a = W * fx, b = by - fh * u;
+          _C(x, a, b, 9 * u, "rgba(62,84,48,.75)"); _C(x, a + 7 * u, b + 4 * u, 7 * u, "rgba(74,98,54,.7)"); _C(x, a - 7 * u, b + 5 * u, 6 * u, "rgba(52,74,42,.7)");
+        });
+        /* frente ribeirinha: prédios maiores, árvores despidas e candeeiros */
+        let a2 = W * .035;
+        while(a2 < W * .995){
+          const w = (42 + rnd() * 34) * u, h = (38 + rnd() * 30) * u, top = qy - h;
+          const c = ["#e8d3a8", "#f0e4c8", "#dfc49c", "#eaddc0"][Math.floor(rnd() * 4)];
+          _R(x, a2, top, w, h, c); _shade(x, a2, top, w, h, .15);
+          if(rnd() < .25) _R(x, a2 - 2 * u, top - 3.4 * u, w + 4 * u, 3.4 * u, roofs[Math.floor(rnd() * roofs.length)]); else _P(x, [[a2 - 2 * u, top], [a2 + w * .18, top - (6 + rnd() * 6) * u], [a2 + w * .82, top - (6 + rnd() * 6) * u], [a2 + w + 2 * u, top]], roofs[Math.floor(rnd() * roofs.length)]);
+          const nw = Math.max(3, Math.floor(w / (13 * u)));
+          for(let k = 0; k < nw; k++) for(let q = 0; q < 3; q++){
+            const wx = a2 + 5 * u + k * (w - 13 * u) / Math.max(1, nw - 1), wy = top + 7 * u + q * 14 * u;
+            if(wy + 8 * u < qy - 2 * u){ _R(x, wx, wy, 4.4 * u, 7.6 * u, dk); _D(x, wx + 2.2 * u, wy, 2.2 * u, 2.4 * u, dk); if(rnd() < .35) lit.push([wx, wy, 4.4 * u, 7.6 * u]); }
+          }
+          a2 += w + 3 * u;
+          if(a2 < W * .97){ const txp = a2 - 1.5 * u; _L(x, txp, qy, txp, qy - 30 * u, "#5a4a3a", 2 * u);
+            [[-11, -42], [10, -46], [-6, -52], [7, -38]].forEach(([dx, dy]) => _L(x, txp, qy - 26 * u, txp + dx * u, qy + dy * u, "rgba(90,74,58,.8)", 1.1 * u)); }
+        }
+        /* muro de pedra da margem */
+        _R(x, -6, qy, W + 12, 11 * u, "#c7b795"); _R(x, -6, qy, W + 12, 2.2 * u, "#e0d2ae");
+        for(let a = 6 * u; a < W; a += 26 * u) _R(x, a, qy + 2 * u, 1.2 * u, 9 * u, "rgba(96,80,56,.35)");
+        _R(x, -6, qy + 6 * u, W + 12, 1 * u, "rgba(96,80,56,.3)");
+        [.16, .38, .6, .82].forEach(fx => { const a = W * fx; _R(x, a - .8 * u, qy - 16 * u, 1.6 * u, 16 * u, ST.iron);
+          _C(x, a, qy - 18 * u, 2.4 * u, "#f4e3b0"); lit.push([a - 2 * u, qy - 20 * u, 4 * u, 4 * u]); });
+        /* Mondego grande: reflexo dourado em cima, azul fundo em baixo */
+        const ry = qy + 11 * u, rg = x.createLinearGradient(0, ry, 0, by + 6);
+        rg.addColorStop(0, "#93a7ae"); rg.addColorStop(.38, "#5f7f96"); rg.addColorStop(1, "#2e4d68");
+        x.fillStyle = rg; x.fillRect(-6, ry, W + 12, by + 6 - ry);
+        for(let i = 0; i < 30; i++){ const a = rnd() * W, w = (3 + rnd() * 7) * u;
+          x.fillStyle = `rgba(240,228,196,${.03 + rnd() * .045})`; x.fillRect(a, ry, w, (10 + rnd() * 18) * u); }
+        for(let i = 0; i < 90; i++){ const a = rnd() * W, yy = ry + 2 * u + rnd() * (by - ry - 2 * u), len = (8 + rnd() * 26) * u;
+          x.strokeStyle = `rgba(255,246,224,${.06 + rnd() * .13})`; x.lineWidth = 1.1 * u;
+          x.beginPath(); x.moveTo(a, yy); x.lineTo(a + len, yy); x.stroke(); }
+        for(let i = 0; i < 40; i++){ const a = rnd() * W, yy = ry + rnd() * (by - ry), len = (10 + rnd() * 22) * u;
+          x.strokeStyle = `rgba(18,38,58,${.08 + rnd() * .1})`; x.lineWidth = 1.2 * u;
+          x.beginPath(); x.moveTo(a, yy); x.lineTo(a + len, yy); x.stroke(); }
+ } },
     { id: "pt-evora", cc: "PT", name: "Templo Romano", city: "Évora", lat: 38.5726, lon: -7.9072, ground: "plaza", bg: "city",
       draw(x, W, by, u, lit){ const cx = W * .6, g = ST.gran, m = "#ece6d6";
         _R(x, cx - 110 * u, by - 50 * u, 220 * u, 50 * u, g); _shade(x, cx - 110 * u, by - 50 * u, 220 * u, 50 * u);
