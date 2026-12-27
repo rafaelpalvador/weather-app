@@ -794,17 +794,37 @@ body:not(.wmode)::after{content:"";position:fixed;left:0;right:0;bottom:0;height
 html.wmode body::after{display:none}
 #bbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(540px,calc(100vw - 20px));
   margin:0;padding:5px;display:flex;align-items:stretch;gap:3px;border:1px solid var(--card-line);border-radius:24px;
-  background:rgba(16,20,30,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 36px rgba(0,0,0,.44);
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(18,24,38,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.38);
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
 body.glass #bbar{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.10)),rgba(28,36,52,.38);border-color:rgba(255,255,255,.32)}
 .dash-btn{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   padding:6px 2px 5px;border-radius:18px;color:var(--dim);font-size:10.5px;font-weight:600;line-height:1.05;transition:background .18s,color .18s}
 .dash-btn svg{width:20px;height:20px;flex:none}
 .dash-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dash-btn.on{background:rgba(138,184,255,.20);color:#fff;box-shadow:inset 0 0 0 1px rgba(138,184,255,.38)}
+.dash-btn.on{background:transparent;color:transparent}
 .dash-btn.drop-target{background:rgba(94,230,168,.28);color:#fff;outline:2px solid rgba(94,230,168,.75)}
 body.has-warn .dash-btn[data-page="home"]::after{content:"";position:absolute;top:5px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:#ffb340;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+
 .dash-map{flex:0 0 48px}
+/* Liquid Glass: lente de seleção (camada 3 sobre a barra) */
+#bbar{touch-action:pan-y}
+#bbar .dash-btn{z-index:1}
+.lg-bubble{position:absolute;top:50%;left:0;height:calc(100% + 12px);border-radius:999px;overflow:hidden;pointer-events:none;z-index:2;
+  background:rgba(24,34,50,.52);border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.35),inset 2px 0 3px rgba(140,225,255,.30),inset -2px 0 3px rgba(255,190,130,.30),0 6px 18px rgba(8,16,30,.42);
+  will-change:transform,width}
+.lg-bubble::after{content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+  background:radial-gradient(ellipse 72% 46% at 50% 0%,rgba(255,255,255,.30),rgba(255,255,255,0) 70%)}
+.lg-clone{position:absolute;top:50%;left:0;display:flex;align-items:stretch;gap:3px;padding:5px;pointer-events:none;will-change:transform}
+.lg-clone .dash-btn{color:#fff;font-weight:700}
+.lg-clone .dash-btn svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.lg-clone.ca-r .dash-btn{color:#ff5a3c}.lg-clone.ca-b .dash-btn{color:#35c4ff}
+.lg-clone.ca-r,.lg-clone.ca-b{mix-blend-mode:screen;opacity:.12}
+.lg-rimwrap{position:absolute;inset:0;overflow:hidden;border-radius:999px;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 64% 74% at 50% 50%,transparent 72%,#000 94%,transparent 99.5%);
+  mask-image:radial-gradient(ellipse 64% 74% at 50% 50%,transparent 72%,#000 94%,transparent 99.5%)}
+@media (min-width:980px){ .lg-bubble{height:calc(100% + 12px)} .lg-clone .dash-btn{flex-direction:row;gap:7px;padding:9px 10px;font-size:12.5px} }
+@media (prefers-reduced-motion:reduce){ .lg-bubble{transition:none} }
 .toast{bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:75}
 html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important}
 .cd[data-sz="2x1"] .suncv,.cd[data-sz="full"] .suncv{max-height:84px;width:100%}
@@ -9249,12 +9269,151 @@ function selectCard(key){
   });
   renderEditInspector();
 }
+
+/* ===== Liquid Glass: lente de navegação =====
+   Camada 1: botões reais. Camada 2: superfície de vidro da barra (CSS).
+   Camada 3: lente independente com magnificação (cópia sincronizada ampliada),
+   refração no aro (camada extra mais ampliada com máscara radial) e
+   displacement map SVG (feDisplacementMap) sobre a cópia, gerado por SDF.
+   Sem backdrop-filter:url() (pinta preto em alguns WebViews): a distorção
+   das letras é garantida pelas camadas duplicadas mesmo sem o filtro SVG. */
+const LG = { x:null, w:80, vx:0, tx:null, tw:80, raf:0, last:0, drag:false, inflate:0, suppressClick:false,
+  reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, dispW:0 };
+function lgCloneRow(cls){
+  return `<div class="lg-clone ${cls}" aria-hidden="true">` +
+    PAGES.map(([id, label, icon]) => `<div class="dash-btn" data-lg="${id}">${ci(icon, 20)}<span>${t(label)}</span></div>`).join("") +
+    `<div class="dash-btn dash-map">${ci("map", 20)}<span>${t("Mapa")}</span></div></div>`;
+}
+function lgLensHTML(){
+  return `<div class="lg-bubble" id="lgBubble" aria-hidden="true">${lgCloneRow("ca-r")}${lgCloneRow("ca-b")}${lgCloneRow("main")}<div class="lg-rimwrap">${lgCloneRow("rim")}</div></div>`;
+}
+function lgMeasure(){
+  const bar = $("#bbar"); if(!bar) return null;
+  const br = bar.getBoundingClientRect();
+  const items = [...bar.querySelectorAll(".dash-btn[data-page]")].map(b => {
+    const r = b.getBoundingClientRect();
+    return { id:b.dataset.page, cx:r.left - br.left + r.width/2, w:r.width };
+  });
+  return { bar, br, items };
+}
+function lgTarget(){
+  const m = lgMeasure(); if(!m || !m.items.length) return;
+  const it = m.items.find(i => i.id === activePage) || m.items[0];
+  LG.tx = it.cx; LG.tw = Math.max(56, it.w * 1.34);
+  if(LG.x === null || LG.reduced){ LG.x = LG.tx; LG.w = LG.tw; LG.vx = 0; lgPaint(); }
+  else lgKick();
+}
+function lgPaint(){
+  const bar = $("#bbar"), bub = $("#lgBubble"); if(!bar || !bub || LG.x === null) return;
+  const bw = bar.clientWidth, bh = bar.clientHeight;
+  const stretch = Math.min(.38, Math.abs(LG.vx) * .00085);
+  const sx = (1 + stretch) * (1 + LG.inflate), sy = (1 - stretch * .45) * (1 + LG.inflate * .8);
+  bub.style.width = LG.w + "px";
+  bub.style.transform = `translate(${LG.x - LG.w/2}px,-50%) scale(${sx},${sy})`;
+  const mag = 1.26 + LG.inflate * .5, rimMag = 1.52 + LG.inflate * .6;
+  bub.querySelectorAll(".lg-clone").forEach(cl => {
+    const isRim = cl.classList.contains("rim");
+    const m = isRim ? rimMag : mag;
+    const ca = cl.classList.contains("ca-r") ? -1.4 : cl.classList.contains("ca-b") ? 1.4 : 0;
+    cl.style.width = bw + "px"; cl.style.height = bh + "px";
+    cl.style.transformOrigin = `${LG.x}px 50%`;
+    cl.style.transform = `translate(${-LG.x + LG.w/2 + ca}px,-50%) scale(${m})`;
+  });
+  lgDisplacement(Math.round(LG.w), Math.round(bh + 12));
+}
+/* displacement map: banda de refração junto ao aro da elipse, neutro no centro */
+function lgDisplacement(w, h){
+  if(!w || Math.abs(w - LG.dispW) < 6) return;
+  if(!window.CSS || !CSS.supports || !CSS.supports("filter", "url(#lgDisp)")) return;
+  LG.dispW = w;
+  try{
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const cx2 = cv.getContext("2d"), img = cx2.createImageData(w, h), d = img.data;
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+      const nx = (x - w/2) / (w/2), ny = (y - h/2) / (h/2);
+      const r = Math.sqrt(nx*nx + ny*ny);
+      const band = Math.max(0, Math.min(1, (r - .55) / .45));
+      const k = band * band * 26;
+      const i = (y * w + x) * 4;
+      d[i] = 128 + nx * k; d[i+1] = 128 + ny * k * .7; d[i+2] = 128; d[i+3] = 255;
+    }
+    cx2.putImageData(img, 0, 0);
+    let svg = $("#lgSvg");
+    if(!svg){
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "lgSvg"; svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+      svg.style.cssText = "position:absolute;width:0;height:0";
+      svg.innerHTML = `<defs><filter id="lgDisp" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feImage id="lgDispImg" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="lgDispImg" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
+      document.body.appendChild(svg);
+    }
+    const fe = svg.querySelector("#lgDispImg");
+    fe.setAttribute("href", cv.toDataURL());
+    fe.setAttribute("width", w); fe.setAttribute("height", h);
+    const main = document.querySelector("#lgBubble .lg-clone.main");
+    if(main) main.style.filter = "url(#lgDisp)";
+  }catch(e){ /* sem filtro SVG, as camadas duplicadas mantêm a distorção */ }
+}
+function lgKick(){
+  if(LG.raf) return;
+  LG.last = performance.now();
+  const step = now => {
+    LG.raf = 0;
+    const dt = Math.min(.032, (now - LG.last) / 1000 || .016); LG.last = now;
+    if(!LG.drag && LG.tx !== null){
+      const k = 210, c = 24; /* mola com overshoot subtil */
+      LG.vx += ((LG.tx - LG.x) * k - LG.vx * c) * dt;
+      LG.x += LG.vx * dt;
+      LG.w += (LG.tw - LG.w) * Math.min(1, dt * 14);
+    }
+    LG.inflate += ((LG.drag ? .15 : 0) - LG.inflate) * Math.min(1, dt * 12);
+    lgPaint();
+    const settled = !LG.drag && Math.abs(LG.tx - LG.x) < .4 && Math.abs(LG.vx) < 6 && LG.inflate < .004;
+    if(settled){ LG.x = LG.tx; LG.vx = 0; LG.inflate = 0; lgPaint(); return; }
+    LG.raf = requestAnimationFrame(step);
+  };
+  LG.raf = requestAnimationFrame(step);
+}
+function lgInitDrag(){
+  const bar = $("#bbar"); if(!bar || bar.dataset.lgDrag) return;
+  bar.dataset.lgDrag = "1";
+  let startX = 0, moved = false;
+  bar.addEventListener("pointerdown", e => {
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    startX = e.clientX; moved = false;
+  });
+  bar.addEventListener("pointermove", e => {
+    if(!e.buttons && e.pointerType === "mouse") return;
+    if(!moved && Math.abs(e.clientX - startX) < 9) return;
+    const m = lgMeasure(); if(!m) return;
+    if(!moved){ moved = true; LG.drag = true; try{ bar.setPointerCapture(e.pointerId); }catch(err){} }
+    const x = e.clientX - m.br.left;
+    const lo = m.items[0].cx, hi = m.items[m.items.length - 1].cx;
+    const nx = Math.max(lo, Math.min(hi, x));
+    LG.vx = (nx - LG.x) * 18; LG.x = nx;
+    const near = m.items.reduce((a, b) => Math.abs(b.cx - nx) < Math.abs(a.cx - nx) ? b : a);
+    LG.tw = Math.max(56, near.w * 1.34); LG.w += (LG.tw - LG.w) * .35;
+    lgKick();
+  });
+  const end = e => {
+    if(!moved) return;
+    moved = false; LG.drag = false; LG.suppressClick = true;
+    setTimeout(() => LG.suppressClick = false, 80);
+    const m = lgMeasure(); if(!m) return;
+    const near = m.items.reduce((a, b) => Math.abs(b.cx - LG.x) < Math.abs(a.cx - LG.x) ? b : a);
+    if(near.id !== activePage) setPage(near.id); else lgTarget();
+  };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  addEventListener("resize", () => { LG.dispW = 0; lgTarget(); });
+}
+
 function renderDash(){
   const bar = $("#bbar"); if(!bar) return;
   document.body.dataset.page = activePage;
   bar.innerHTML = PAGES.map(([id, label, icon]) =>
     `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" title="${t(label)} (Ctrl+${PAGE_KEYS.indexOf(id) + 1})" aria-keyshortcuts="Control+${PAGE_KEYS.indexOf(id) + 1}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 20)}<span>${t(label)}</span></button>`).join("") +
-    `<button type="button" class="dash-btn dash-map" id="dashMap" aria-label="${t("Mapa")}">${ci("map", 20)}<span>${t("Mapa")}</span></button>`;
+    `<button type="button" class="dash-btn dash-map" id="dashMap" aria-label="${t("Mapa")}">${ci("map", 20)}<span>${t("Mapa")}</span></button>` + lgLensHTML();
+  lgInitDrag(); requestAnimationFrame(lgTarget);
   const title = $("#pageTitle"); if(title) title.textContent = pageLabel(activePage);
   const edit = $("#editCards");
   if(edit){ edit.querySelector("span").textContent = t("Editar cartões"); edit.setAttribute("aria-label", t("Editar cartões")); }
@@ -9398,6 +9557,7 @@ function renderWidgetPicker(){
 function openWidgetPicker(){ renderWidgetPicker(); openSheet("#widgetSheet"); }
 
 $("#bbar").addEventListener("click", e => {
+  if(LG.suppressClick) return;
   if(e.target.closest("#dashMap")){ MX.open(); return; }
   const b = e.target.closest("[data-page]"); if(b) setPage(b.dataset.page);
 });
