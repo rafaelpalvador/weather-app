@@ -1,10 +1,10 @@
 [package]
-name = "ceu-tempo"
+name = "klima-weather"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "ceu_lib"
+name = "klima_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

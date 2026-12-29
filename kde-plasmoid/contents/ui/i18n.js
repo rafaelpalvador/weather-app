@@ -2,7 +2,7 @@
 // Chaves = texto original em português; valores = [English, Português, Spanish, German, Polski].
 // O Qt Linguist (.ts/.po) não está configurado neste repo, por isso o dicionário
 // vive aqui e cada página de configuração traduz-se com tr(lang, chave).
-// Os nomes próprios (monumentos, cidades, "Céu") não entram no dicionário.
+// Os nomes próprios (monumentos, cidades, "Klima") não entram no dicionário.
 // Sem ".pragma library" de propósito: o ficheiro é JavaScript puro e pode
 // ser validado com `node --check`.
 var LANGS = ["en", "pt", "es", "de", "pl"];
@@ -24,9 +24,9 @@ var DICT = {
     "30 minutos": ["30 minutes", "30 minutos", "30 minutos", "30 Minuten", "30 minut"],
     "1 hora": ["1 hour", "1 hora", "1 hora", "1 Stunde", "1 godzinę"],
     "Clique no widget": ["Click on the widget", "Clique no widget", "Clic en el widget", "Klick auf das Widget", "Kliknięcie widżetu"],
-    "Abrir o app Céu ao clicar no widget": ["Open the Céu app when clicking the widget", "Abrir o app Céu ao clicar no widget", "Abrir la app Céu al hacer clic en el widget", "Céu-App beim Klicken auf das Widget öffnen", "Otwieraj aplikację Céu po kliknięciu widżetu"],
+    "Abrir o app Klima ao clicar no widget": ["Open the Klima app when clicking the widget", "Abrir o app Klima ao clicar no widget", "Abrir la app Klima al hacer clic en el widget", "Klima-App beim Klicken auf das Widget öffnen", "Otwieraj aplikację Klima po kliknięciu widżetu"],
     "Comando (opcional):": ["Command (optional):", "Comando (opcional):", "Comando (opcional):", "Befehl (optional):", "Polecenie (opcjonalne):"],
-    "Automático (procura o Céu instalado ou o AppImage)": ["Automatic (finds the installed Céu or the AppImage)", "Automático (procura o Céu instalado ou o AppImage)", "Automático (busca Céu instalado o el AppImage)", "Automatisch (sucht das installierte Céu oder das AppImage)", "Automatycznie (wyszukuje zainstalowane Céu lub AppImage)"],
+    "Automático (procura o Klima instalado ou o AppImage)": ["Automatic (finds the installed Klima or the AppImage)", "Automático (procura o Klima instalado ou o AppImage)", "Automático (busca Klima instalado o el AppImage)", "Automatisch (sucht das installierte Klima oder das AppImage)", "Automatycznie (wyszukuje zainstalowane Klima lub AppImage)"],
     "Estilo:": ["Style:", "Estilo:", "Estilo:", "Stil:", "Styl:"],
     "Cena animada": ["Animated scene", "Cena animada", "Escena animada", "Animierte Szene", "Animowana scena"],
     "Vidro do Plasma (desfocado, cantos do tema)": ["Plasma glass (blurred, theme corners)", "Vidro do Plasma (desfocado, cantos do tema)", "Cristal de Plasma (desenfocado, esquinas del tema)", "Plasma-Glas (unscharf, Ecken des Designs)", "Szkło Plasmy (rozmycie, narożniki motywu)"],

@@ -14,7 +14,7 @@ fn http_client() -> Result<&'static reqwest::Client, String> {
         .get_or_init(|| {
             reqwest::Client::builder()
                 .timeout(std::time::Duration::from_secs(15))
-                .user_agent("Ceu-Tempo/0.1 (app pessoal de previsao do tempo)")
+                .user_agent("Klima/0.1 (personal weather app, Koppen climate code)")
                 .build()
                 .map_err(|e| e.to_string())
         })
@@ -117,7 +117,7 @@ mod desk {
             return Ok(());
         }
         let w = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html?widget=1".into()))
-            .title("Céu · Widget")
+            .title("Klima · Widget")
             .inner_size(380.0, 210.0)
             .min_inner_size(240.0, 130.0)
             .decorations(false)
@@ -206,7 +206,7 @@ async fn open_main_window(app: tauri::AppHandle) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
-    // só uma janela do Céu: abrir de novo (ex.: clique no widget do KDE) traz a que já está aberta para a frente
+    // só uma janela do Klima: abrir de novo (ex.: clique no widget do KDE) traz a que já está aberta para a frente
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         use tauri::Manager;
@@ -235,10 +235,10 @@ pub fn run() {
                         if let Some(m) = _app.get_webview_window("main") { let _ = m.hide(); }
                     }
                     let show_w = MenuItem::with_id(_app, "widget", "Show widget", true, None::<&str>)?;
-                    let open_m = MenuItem::with_id(_app, "open", "Open Céu", true, None::<&str>)?;
+                    let open_m = MenuItem::with_id(_app, "open", "Open Klima", true, None::<&str>)?;
                     let quit = MenuItem::with_id(_app, "quit", "Quit", true, None::<&str>)?;
                     let menu = Menu::with_items(_app, &[&show_w, &open_m, &quit])?;
-                    let mut tray = TrayIconBuilder::new().menu(&menu).tooltip("Céu").on_menu_event(|app, ev| match ev.id.as_ref() {
+                    let mut tray = TrayIconBuilder::new().menu(&menu).tooltip("Klima").on_menu_event(|app, ev| match ev.id.as_ref() {
                         "widget" => { let _ = desk::show(app); }
                         "open" => desk::open_main(app),
                         "quit" => app.exit(0),

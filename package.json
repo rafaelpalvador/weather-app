@@ -1,5 +1,5 @@
 {
- "name": "ceu-tempo",
+ "name": "klima-weather",
  "private": true,
  "version": "0.1.0",
  "scripts": {
@@ -12,5 +12,6 @@
  },
  "devDependencies": {
   "@tauri-apps/cli": "^2"
- }
+ },
+ "description": "Klima — weather by Köppen climate code, Clean by day and Night OLED by night"
 }

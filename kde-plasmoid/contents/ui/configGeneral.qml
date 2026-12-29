@@ -83,12 +83,12 @@ KCM.SimpleKCM {
         }
 
         Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: I18n.tr(page.cfg_lang, "Clique no widget") }
-        QQC2.CheckBox { text: I18n.tr(page.cfg_lang, "Abrir o app Céu ao clicar no widget"); checked: page.cfg_clickOpen; onToggled: page.cfg_clickOpen = checked }
+        QQC2.CheckBox { text: I18n.tr(page.cfg_lang, "Abrir o app Klima ao clicar no widget"); checked: page.cfg_clickOpen; onToggled: page.cfg_clickOpen = checked }
         QQC2.TextField {
             Kirigami.FormData.label: I18n.tr(page.cfg_lang, "Comando (opcional):")
             enabled: page.cfg_clickOpen
             text: page.cfg_openCmd
-            placeholderText: I18n.tr(page.cfg_lang, "Automático (procura o Céu instalado ou o AppImage)")
+            placeholderText: I18n.tr(page.cfg_lang, "Automático (procura o Klima instalado ou o AppImage)")
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
             onTextEdited: page.cfg_openCmd = text
         }

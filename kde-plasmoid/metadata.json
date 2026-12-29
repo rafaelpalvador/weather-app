@@ -3,21 +3,22 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Céu"
+                "Name": "Rafael Piske Salvador"
             }
         ],
         "Category": "Environment and Weather",
-        "Description": "Weather forecast with the animated Klima scene (monuments, rain, snow, night)",
-        "Description[pt]": "Previsão do tempo com a cena animada do Klima (monumentos, chuva, neve, noite)",
-        "Description[en]": "Weather forecast with the animated Klima scene (monuments, rain, snow, night)",
-        "Description[es]": "Previsión del tiempo con la escena animada de Klima (monumentos, lluvia, nieve, noche)",
-        "Description[de]": "Wettervorhersage mit der animierten Klima-Szene (Denkmäler, Regen, Schnee, Nacht)",
+        "Description": "Klima weather widget: Köppen climate code, animated scene, Clean by day and Night OLED by night",
+        "Description[pt]": "Widget Klima: código climático de Köppen, cena animada, Clean de dia e Night OLED à noite",
+        "Description[en]": "Klima weather widget: Köppen climate code, animated scene, Clean by day and Night OLED by night",
+        "Description[es]": "Widget Klima: código climático de Köppen, escena animada, Clean de día y Night OLED de noche",
+        "Description[de]": "Klima-Widget: Köppen-Klimacode, animierte Szene, Clean am Tag und Night OLED in der Nacht",
         "Icon": "weather-few-clouds",
-        "Id": "pt.ceu.tempo",
+        "Id": "app.klima.weather",
         "License": "MIT",
-        "Name": "Céu",
-        "Version": "1.5",
-        "Website": "https://github.com/rafaelpalvador/weather-app"
+        "Name": "Klima",
+        "Version": "2.0",
+        "Website": "https://github.com/rafaelpalvador/weather-app",
+        "Description[pl]": "Widżet Klima: kod klimatyczny Köppena, animowana scena, Clean w dzień i Night OLED w nocy"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

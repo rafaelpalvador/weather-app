@@ -6,7 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 
-/* Céu para o KDE Plasma: mostra o modo widget do app (a mesma página do Céu) no ambiente de trabalho.
+/* Klima para o KDE Plasma: mostra o modo widget do app (a mesma página do Klima) no ambiente de trabalho.
    Todas as definições vêm de "Configurar" e são passadas à página. No estilo "Vidro do Plasma"
    é o próprio Plasma que desenha o fundo translúcido e desfocado. */
 PlasmoidItem {
@@ -22,7 +22,7 @@ PlasmoidItem {
         click: c.clickOpen
     })
 
-    /* abrir o app Céu: comando escolhido nas definições, ou procura o programa instalado (.deb/pacote) ou o AppImage */
+    /* abrir o app Klima: comando escolhido nas definições, ou procura o programa instalado (.deb/pacote) ou o AppImage */
     readonly property string autoCmd: 'for c in Ceu ceu ceu-tempo; do command -v "$c" >/dev/null 2>&1 && exec "$c"; done; '
         + 'f=$(ls -t "$HOME"/Applications/*[Cc]eu*.AppImage "$HOME"/Aplicativos/*[Cc]eu*.AppImage "$HOME"/.local/bin/*[Cc]eu*.AppImage "$HOME"/Downloads/*[Cc]eu*.AppImage "$HOME"/Transferências/*[Cc]eu*.AppImage "$HOME"/*[Cc]eu*.AppImage 2>/dev/null | head -n 1); '
         + 'if [ -n "$f" ]; then chmod +x "$f"; exec "$f"; fi; '

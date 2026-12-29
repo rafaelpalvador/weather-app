@@ -44,7 +44,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-/* Widgets do ecrã inicial do Céu.
+/* Widgets do ecrã inicial do Klima.
  * O app grava a localização e preferências em "ceu-widget.json" e as cenas em PNG;
  * o widget vai buscar a previsão ao Open-Meteo e guarda a última resposta para mostrar sem rede.
  * Idioma: o widget espelha sempre o idioma escolhido no app (cfg.lang, gravado como "lang"
@@ -666,7 +666,7 @@ object CeuWidgetData {
         val dt = d?.optJSONArray("time")
         if (j == null || h == null || d == null || ht == null || dt == null || ht.length() == 0 || dt.length() == 0) {
             val light = applyStyle(ctx, v, type, style, 3, true, wDp, hDp, forceClassic = (style == "scene" || type == "scene"))
-            v.setTextViewText(R.id.w_city, if (style == "nothing") "CÉU" else "Céu")
+            v.setTextViewText(R.id.w_city, if (style == "nothing") "KLIMA" else "Klima")
             v.setTextViewText(R.id.w_temp, "–")
             setWeatherIcon(v, R.id.w_icon, 3, true, light)
             v.setTextViewText(R.id.w_cond, if (settings(ctx) == null) tr(lang, "Abre o app para definir o local") else tr(lang, "A obter a previsão…"))
@@ -702,7 +702,7 @@ object CeuWidgetData {
         val loToday = tmin?.optDouble(d0, Double.NaN) ?: Double.NaN
 
         val light = applyStyle(ctx, v, type, style, code, day, wDp, hDp)
-        val rawCity = j.optString("_name", "").ifEmpty { "Céu" }
+        val rawCity = j.optString("_name", "").ifEmpty { "Klima" }
         v.setTextViewText(R.id.w_city, if (style == "nothing") rawCity.uppercase(widgetLocale(lang)) else rawCity)
         v.setTextViewText(R.id.w_temp, deg(temp))
         setWeatherIcon(v, R.id.w_icon, code, day, light)
@@ -833,7 +833,7 @@ object CeuWidgetData {
         return out
     }
 
-    private fun placeName(s: JSONObject): String = s.optString("name", "").ifEmpty { "Céu" }
+    private fun placeName(s: JSONObject): String = s.optString("name", "").ifEmpty { "Klima" }
 
     private fun postNtf(
         ctx: Context, channelId: String, channelName: String, importance: Int,

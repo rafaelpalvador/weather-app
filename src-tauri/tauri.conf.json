@@ -1,9 +1,9 @@
 {
  "$schema": "https://schema.tauri.app/config/2",
- "productName": "Céu",
- "mainBinaryName": "Ceu",
+ "productName": "Klima",
+ "mainBinaryName": "Klima",
  "version": "0.1.0",
- "identifier": "app.ceu.tempo",
+ "identifier": "app.klima.weather",
  "build": {
   "frontendDist": "../src"
  },
@@ -11,7 +11,7 @@
   "withGlobalTauri": true,
   "windows": [
    {
-    "title": "Céu — Weather forecast",
+    "title": "Klima — Weather, by climate code",
     "width": 460,
     "height": 900,
     "minWidth": 360,
@@ -34,11 +34,17 @@
    "icons/icon.ico"
   ],
   "category": "Weather",
-  "shortDescription": "Personal weather forecast",
-  "longDescription": "Personal weather forecast with hourly and daily forecasts, air quality, pollen and weather warnings.",
+  "shortDescription": "Weather by Köppen climate code",
+  "longDescription": "Klima shows the weather where you stand, with your city's real Köppen climate code, a character dressed for the day, local monuments, and Clean by day / Night OLED after sunset.",
   "windows": {
    "nsis": {
-    "languages": ["English", "Portuguese", "Spanish", "German", "Polish"],
+    "languages": [
+     "English",
+     "Portuguese",
+     "Spanish",
+     "German",
+     "Polish"
+    ],
     "displayLanguageSelector": true
    }
   }

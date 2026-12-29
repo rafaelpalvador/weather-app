@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# atualizar-ceu — instala ou atualiza o Céu (AppImage) e o widget do KDE a partir das Releases do GitHub.
+# atualizar-ceu — instala ou atualiza o Klima (AppImage) e o widget do KDE a partir das Releases do GitHub.
 # Uso: atualizar-ceu            (só descarrega se houver versão nova)
 #      atualizar-ceu --forcar   (descarrega sempre)
 set -u
@@ -12,62 +12,62 @@ case "$CEU_LANG" in pt|es|de|pl) : ;; *) CEU_LANG="en" ;; esac
 case "$CEU_LANG" in
   pt)
     L_LATEST='mais recente'
-    L_UPTODATE='✓ O Céu já está na versão mais recente (%s).'
-    L_DOWNLOAD='↓ A descarregar o Céu %s…'
+    L_UPTODATE='✓ O Klima já está na versão mais recente (%s).'
+    L_DOWNLOAD='↓ A descarregar o Klima %s…'
     L_RETRY='  ligação interrompida, a continuar (tentativa %s)…'
-    L_DL_FAIL='✗ Não foi possível descarregar o Céu.'
-    L_UPDATED='✓ Céu atualizado para %s.'
-    L_SHORTCUT='✓ Atalho "Céu" no menu de aplicações.'
+    L_DL_FAIL='✗ Não foi possível descarregar o Klima.'
+    L_UPDATED='✓ Klima atualizado para %s.'
+    L_SHORTCUT='✓ Atalho "Klima" no menu de aplicações.'
     L_KDE_UPD='✓ Widget do KDE atualizado (reinicia o Plasma ou termina a sessão para o ver: plasmashell --replace & disown).'
-    L_KDE_INST='✓ Widget do KDE instalado (procura "Céu" em Adicionar widgets).'
+    L_KDE_INST='✓ Widget do KDE instalado (procura "Klima" em Adicionar widgets).'
     L_GENERIC='Previsão do tempo'
     ;;
   es)
     L_LATEST='más reciente'
-    L_UPTODATE='✓ Céu ya está en la versión más reciente (%s).'
-    L_DOWNLOAD='↓ Descargando Céu %s…'
+    L_UPTODATE='✓ Klima ya está en la versión más reciente (%s).'
+    L_DOWNLOAD='↓ Descargando Klima %s…'
     L_RETRY='  conexión interrumpida, reintentando (intento %s)…'
-    L_DL_FAIL='✗ No se pudo descargar Céu.'
-    L_UPDATED='✓ Céu actualizado a %s.'
-    L_SHORTCUT='✓ Acceso directo "Céu" en el menú de aplicaciones.'
+    L_DL_FAIL='✗ No se pudo descargar Klima.'
+    L_UPDATED='✓ Klima actualizado a %s.'
+    L_SHORTCUT='✓ Acceso directo "Klima" en el menú de aplicaciones.'
     L_KDE_UPD='✓ Widget de KDE actualizado (reinicia Plasma o cierra la sesión para verlo: plasmashell --replace & disown).'
-    L_KDE_INST='✓ Widget de KDE instalado (busca "Céu" en Añadir widgets).'
+    L_KDE_INST='✓ Widget de KDE instalado (busca "Klima" en Añadir widgets).'
     L_GENERIC='Previsión del tiempo'
     ;;
   de)
     L_LATEST='neueste'
-    L_UPTODATE='✓ Céu ist bereits auf dem neuesten Stand (%s).'
-    L_DOWNLOAD='↓ Céu %s wird heruntergeladen…'
+    L_UPTODATE='✓ Klima ist bereits auf dem neuesten Stand (%s).'
+    L_DOWNLOAD='↓ Klima %s wird heruntergeladen…'
     L_RETRY='  Verbindung unterbrochen, neuer Versuch (Versuch %s)…'
-    L_DL_FAIL='✗ Céu konnte nicht heruntergeladen werden.'
-    L_UPDATED='✓ Céu aktualisiert auf %s.'
-    L_SHORTCUT='✓ Verknüpfung "Céu" im Anwendungsmenü.'
+    L_DL_FAIL='✗ Klima konnte nicht heruntergeladen werden.'
+    L_UPDATED='✓ Klima aktualisiert auf %s.'
+    L_SHORTCUT='✓ Verknüpfung "Klima" im Anwendungsmenü.'
     L_KDE_UPD='✓ KDE-Widget aktualisiert (starte Plasma neu oder melde dich ab und wieder an, um es zu sehen: plasmashell --replace & disown).'
-    L_KDE_INST='✓ KDE-Widget installiert (suche "Céu" unter Widgets hinzufügen).'
+    L_KDE_INST='✓ KDE-Widget installiert (suche "Klima" unter Widgets hinzufügen).'
     L_GENERIC='Wettervorhersage'
     ;;
   pl)
     L_LATEST='najnowsza'
-    L_UPTODATE='✓ Céu jest już w najnowszej wersji (%s).'
-    L_DOWNLOAD='↓ Pobieranie Céu %s…'
+    L_UPTODATE='✓ Klima jest już w najnowszej wersji (%s).'
+    L_DOWNLOAD='↓ Pobieranie Klima %s…'
     L_RETRY='  połączenie przerwane, wznawianie (próba %s)…'
-    L_DL_FAIL='✗ Nie udało się pobrać Céu.'
-    L_UPDATED='✓ Zaktualizowano Céu do %s.'
-    L_SHORTCUT='✓ Skrót „Céu” w menu aplikacji.'
+    L_DL_FAIL='✗ Nie udało się pobrać Klima.'
+    L_UPDATED='✓ Zaktualizowano Klima do %s.'
+    L_SHORTCUT='✓ Skrót „Klima” w menu aplikacji.'
     L_KDE_UPD='✓ Widżet KDE zaktualizowany (uruchom ponownie Plasmę lub wyloguj się i zaloguj ponownie, aby go zobaczyć: plasmashell --replace & disown).'
-    L_KDE_INST='✓ Widżet KDE zainstalowany (szukaj „Céu” w sekcji Dodaj widżety).'
+    L_KDE_INST='✓ Widżet KDE zainstalowany (szukaj „Klima” w sekcji Dodaj widżety).'
     L_GENERIC='Prognoza pogody'
     ;;
   *)
     L_LATEST='latest'
-    L_UPTODATE='✓ Céu is already on the latest version (%s).'
-    L_DOWNLOAD='↓ Downloading Céu %s…'
+    L_UPTODATE='✓ Klima is already on the latest version (%s).'
+    L_DOWNLOAD='↓ Downloading Klima %s…'
     L_RETRY='  connection interrupted, resuming (attempt %s)…'
-    L_DL_FAIL='✗ Could not download Céu.'
-    L_UPDATED='✓ Céu updated to %s.'
-    L_SHORTCUT='✓ "Céu" shortcut in the applications menu.'
+    L_DL_FAIL='✗ Could not download Klima.'
+    L_UPDATED='✓ Klima updated to %s.'
+    L_SHORTCUT='✓ "Klima" shortcut in the applications menu.'
     L_KDE_UPD='✓ KDE widget updated (restart Plasma or log out and back in to see it: plasmashell --replace & disown).'
-    L_KDE_INST='✓ KDE widget installed (look for "Céu" in Add Widgets).'
+    L_KDE_INST='✓ KDE widget installed (look for "Klima" in Add Widgets).'
     L_GENERIC='Weather forecast'
     ;;
 esac
@@ -111,7 +111,7 @@ for f in "$APPS"/appimagekit_*C__u*.desktop "$APPS"/appimagekit_*Ceu*.desktop; d
 cat > "$APPS/ceu.desktop" <<DESK
 [Desktop Entry]
 Type=Application
-Name=Céu
+Name=Klima
 GenericName=$L_GENERIC
 Comment=$L_GENERIC
 Exec=$APP
@@ -127,7 +127,7 @@ printf '%s\n' "$L_SHORTCUT"
 # widget do KDE Plasma
 if command -v kpackagetool6 >/dev/null; then
   if baixar "$BASE/Ceu-KDE.plasmoid" "/tmp/Ceu-KDE.plasmoid"; then
-    if [ -d "$HOME/.local/share/plasma/plasmoids/pt.ceu.tempo" ]; then
+    if [ -d "$HOME/.local/share/plasma/plasmoids/app.klima.weather" ]; then
       kpackagetool6 -t Plasma/Applet -u /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && printf '%s\n' "$L_KDE_UPD"
     else
       kpackagetool6 -t Plasma/Applet -i /tmp/Ceu-KDE.plasmoid >/dev/null 2>&1 && printf '%s\n' "$L_KDE_INST"
