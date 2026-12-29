@@ -949,9 +949,9 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
 /* ===== Klima Köppen identity (approved 29/12/2026): Clean by day, Night OLED by night ===== */
 :root{--band:#7d8c4f;--bandA:#2e6fb7;--bandB:#c96f3b;--bandC:#5b8c5a;--bandD:#6b5b95;--bandE:#a8adb5;
   --serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-body.k-clean{--bg:#fcfcfa;--s1:#ffffff;--s2:#f1efe8;--line:rgba(29,29,26,.12);--txt:#1d1d1a;--dim:#6f6c61;--faint:#a39f92;
+body.k-clean{--bg:#fcfcfa;--s1:#ffffff;--s2:#f1efe8;--line:rgba(29,29,26,.18);--txt:#1d1d1a;--dim:#555248;--faint:#7d7a6e;
   --acc:var(--band);--rain:#3d7ab5;--sun:#d9a441;--card-line:rgba(29,29,26,.12);--inset-bg:transparent;--chip-line:rgba(29,29,26,.18)}
-body.k-night{--bg:#000000;--s1:#0a0a09;--s2:#141412;--line:rgba(243,239,230,.14);--txt:#f3efe6;--dim:#a49f92;--faint:#6b675c;
+body.k-night{--bg:#000000;--s1:#0a0a09;--s2:#141412;--line:rgba(243,239,230,.20);--txt:#f3efe6;--dim:#c2bdae;--faint:#948f81;
   --acc:var(--band);--rain:#7db3dd;--sun:#e3b45c;--card-line:rgba(243,239,230,.14);--inset-bg:transparent;--chip-line:rgba(243,239,230,.22)}
 body.k-clean,body.k-night{background:transparent}
 body.k-clean #sky{opacity:.58;filter:saturate(.6) contrast(.94) brightness(1.22) sepia(.18)}
@@ -963,18 +963,18 @@ body.k-clean .shade::after,body.k-night .shade::after{content:"";position:absolu
   background:repeating-radial-gradient(ellipse 120% 55% at 50% 118%,transparent 0 46px,var(--line) 46px 47px,transparent 47px 92px);opacity:.55}
 body.k-clean .city,body.k-night .city{font-family:var(--serif);font-weight:400;font-size:27px;text-shadow:none}
 body.k-clean .sub,body.k-night .sub{color:var(--dim);font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
-body.k-clean .ib{background:rgba(255,255,255,.66);color:var(--txt);border:1px solid var(--line);backdrop-filter:blur(14px)}
-body.k-night .ib{background:rgba(18,18,16,.72);color:var(--txt);border:1px solid var(--line);backdrop-filter:blur(14px)}
+body.k-clean .ib{background:rgba(255,255,255,.86);color:var(--txt);border:1px solid var(--line);backdrop-filter:blur(14px)}
+body.k-night .ib{background:rgba(18,18,16,.88);color:var(--txt);border:1px solid var(--line);backdrop-filter:blur(14px)}
 body.k-clean .hero,body.k-night .hero{text-shadow:none}
 body.k-clean .h-temp,body.k-night .h-temp{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
 body.k-clean .h-cond,body.k-night .h-cond{color:var(--dim)} body.k-clean .h-cond i,body.k-night .h-cond i{background:var(--line)}
 body.k-clean .h-hl,body.k-night .h-hl{color:var(--txt);font-family:var(--mono);font-size:14px}
-body.k-clean .h-sum{background:rgba(255,255,255,.66);border:1px solid var(--line);color:var(--txt)}
-body.k-night .h-sum{background:rgba(18,18,16,.72);border:1px solid var(--line);color:var(--txt)}
-body.k-clean .h-src,body.k-night .h-src{color:var(--faint);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+body.k-clean .h-sum{background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);color:var(--txt)}
+body.k-night .h-sum{background:rgba(14,14,12,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);color:var(--txt)}
+body.k-clean .h-src,body.k-night .h-src{color:var(--dim);display:inline-block;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
 body.k-clean .h-src b,body.k-night .h-src b{color:var(--dim)}
 /* Köppen badge + A-E strip */
-.kbadge{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:7px 14px 7px 11px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--dim);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.kbadge{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:7px 14px 7px 11px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--txt);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .kbadge .kdot{width:8px;height:8px;border-radius:50%;background:var(--band);flex:none}
 .kbadge .kcode{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--band)}
 .kae{width:min(340px,86%);margin:18px auto 0}
@@ -987,8 +987,11 @@ body.k-clean .h-src b,body.k-night .h-src b{color:var(--dim)}
 .klat{display:flex;align-items:center;gap:10px;width:min(340px,86%);margin:14px auto 0;color:var(--faint);font-family:var(--mono);font-size:9.5px;letter-spacing:.18em}
 .klat::before,.klat::after{content:"";flex:1;height:1px;background:var(--line)}
 /* blocks become classification tables: hairlines, no generic cards */
-body.k-clean .blk,body.k-night .blk,body.k-clean .cd,body.k-night .cd{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;
-  border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 2px}
+body.k-clean .blk,body.k-clean .cd{color:var(--txt);background:linear-gradient(165deg,rgba(255,255,255,.90),rgba(252,252,250,.84));backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);
+  border:1px solid rgba(29,29,26,.14);border-radius:24px;box-shadow:0 16px 40px rgba(29,29,26,.10),inset 0 1px 0 #fff;padding:18px}
+body.k-night .blk,body.k-night .cd{color:var(--txt);background:linear-gradient(165deg,rgba(24,24,21,.88),rgba(8,8,7,.90));backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+  border:1px solid rgba(243,239,230,.17);border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.10);padding:18px}
+body.k-clean .cs,body.k-clean .cd small,body.k-clean .blk small,body.k-clean .wb span,body.k-clean .act span{color:var(--dim)!important}
 body.k-clean .blk h2,body.k-night .blk h2,body.k-clean .cl,body.k-night .cl{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
 body.k-clean .st,body.k-night .st{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px}
 body.k-clean .st b,body.k-night .st b{font-family:var(--mono);font-weight:500}
@@ -1010,13 +1013,14 @@ body.k-clean .chips2 button.on,body.k-night .chips2 button.on{color:var(--band);
 body.k-clean .set-sec,body.k-night .set-sec{font-family:var(--mono);letter-spacing:.22em;color:var(--faint)}
 body.k-clean .sheet h3,body.k-night .sheet h3{font-family:var(--serif);font-weight:400}
 /* bottom Liquid Glass bar adapted */
-body.k-clean #bbar{background:rgba(255,255,255,.66);border-color:rgba(29,29,26,.12);box-shadow:0 14px 34px rgba(29,29,26,.14),inset 0 1px 0 #fff}
-body.k-night #bbar{background:rgba(18,18,16,.72);border-color:rgba(243,239,230,.16);box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
-body.k-clean .dash-btn{color:#8a877d} body.k-night .dash-btn{color:#8f8b80}
-body.k-clean .lg-bubble{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(252,252,250,.88));border-color:var(--band);
-  box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(29,29,26,.14)}
-body.k-night .lg-bubble{background:linear-gradient(180deg,rgba(38,38,34,.96),rgba(16,16,14,.97));border-color:var(--band);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 18px -4px var(--band)}
+body.k-clean #bbar{background:linear-gradient(165deg,rgba(255,255,255,.92),rgba(252,252,250,.82));border-color:rgba(29,29,26,.16);border-radius:28px;padding:6px;box-shadow:0 20px 46px rgba(29,29,26,.20),0 3px 10px rgba(29,29,26,.10),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(29,29,26,.06);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7)}
+body.k-night #bbar{background:linear-gradient(165deg,rgba(34,34,30,.92),rgba(10,10,9,.90));border-color:rgba(243,239,230,.22);border-radius:28px;padding:6px;box-shadow:0 22px 50px rgba(0,0,0,.72),0 3px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.6);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6)}
+body.k-clean .dash-btn{color:#6d6a5f;gap:3px;font-size:10.5px;letter-spacing:.01em} body.k-night .dash-btn{color:#aaa596;gap:3px;font-size:10.5px;letter-spacing:.01em}
+body.k-clean .dash-btn svg,body.k-night .dash-btn svg{width:21px;height:21px}
+body.k-clean .lg-bubble{background:linear-gradient(180deg,rgba(255,255,255,.98),color-mix(in srgb,var(--band) 16%,#fff));border-color:color-mix(in srgb,var(--band) 65%,transparent);
+  box-shadow:inset 0 1.5px 1px #fff,inset 0 -8px 14px color-mix(in srgb,var(--band) 22%,transparent),0 8px 20px rgba(29,29,26,.18),0 0 0 1px color-mix(in srgb,var(--band) 18%,transparent)}
+body.k-night .lg-bubble{background:linear-gradient(180deg,rgba(52,52,46,.98),color-mix(in srgb,var(--band) 26%,#10100e));border-color:color-mix(in srgb,var(--band) 75%,transparent);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.32),inset 0 -9px 16px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.6),0 0 22px -6px var(--band)}
 body.k-clean .lg-clone .dash-btn{color:var(--band);font-weight:700} body.k-night .lg-clone .dash-btn{color:var(--band);font-weight:700}
 body.k-clean:not(.wmode)::after{background:linear-gradient(180deg,transparent,rgba(252,252,250,.9) 82%)}
 body.k-night:not(.wmode)::after{background:linear-gradient(180deg,transparent,rgba(0,0,0,.94) 82%)}
@@ -1028,7 +1032,9 @@ body.k-clean footer,body.k-night footer{color:var(--faint);font-family:var(--mon
   body.k-night .top{background:linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,0))}
 }
 
-body.k-clean .h-hl span,body.k-night .h-hl span,body.k-clean .h-yday,body.k-night .h-yday{background:transparent!important;border:1px solid var(--line);color:var(--txt);backdrop-filter:none}
+body.k-clean .h-hl span,body.k-clean .h-yday{background:rgba(255,255,255,.86)!important;border:1px solid var(--line);color:var(--txt);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.k-night .h-hl span,body.k-night .h-yday{background:rgba(14,14,12,.86)!important;border:1px solid var(--line);color:var(--txt);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.k-clean .h-src{background:rgba(255,255,255,.82)} body.k-night .h-src{background:rgba(10,10,9,.82)}
 body.k-clean .toast{background:#1d1d1a;color:#fcfcfa} body.k-night .toast{background:#f3efe6;color:#000}
 body.k-clean .sk{background:linear-gradient(100deg,#efede6 40%,#f8f7f2 50%,#efede6 60%)}
 body.k-night .sk{background:linear-gradient(100deg,#141412 40%,#1e1e1a 50%,#141412 60%)}
