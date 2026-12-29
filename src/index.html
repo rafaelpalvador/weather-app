@@ -3488,7 +3488,7 @@ function koppenApply(code){
 }
 async function koppenEnsure(p){
   const key = koppenKey(p); if(!key || koppenState.key === key) return;
-  koppenState.key = key;
+  koppenState.key = key; koppenState.code = null; /* nunca mostrar o código da cidade anterior */
   const cacheK = "klima.koppen." + key;
   const cached = store0(cacheK);
   if(cached && cached.code){ koppenApply(cached.code); return; }
@@ -4319,10 +4319,10 @@ const I18N = {
 "backup.export": ["Export places and settings", "Exportar locais e definições", "Exportar lugares y ajustes", "Orte und Einstellungen exportieren", "Eksportuj miejsca i ustawienia"],
 "backup.export.sub": ["Save favourites and settings to a file", "Guarda os favoritos e as definições num ficheiro", "Guarda los favoritos y los ajustes en un archivo", "Favoriten und Einstellungen in einer Datei speichern", "Zapisz ulubione i ustawienia w pliku"],
 "backup.import": ["Import backup", "Importar cópia de segurança", "Importar copia de seguridad", "Sicherung importieren", "Importuj kopię zapasową"],
-"backup.import.sub": ["Restore places and settings from a Klima file", "Repõe locais e definições a partir de um ficheiro do Klima", "Restaura lugares y ajustes desde un archivo de Klima", "Orte und Einstellungen aus einer Céu-Datei wiederherstellen", "Przywróć miejsca i ustawienia z pliku Céu"],
+"backup.import.sub": ["Restore places and settings from a Klima file", "Repõe locais e definições a partir de um ficheiro do Klima", "Restaura lugares y ajustes desde un archivo de Klima", "Orte und Einstellungen aus einer Klima-Datei wiederherstellen", "Przywróć miejsca i ustawienia z pliku Klima"],
 "backup.confirm": ["Replace your current places and settings with this backup ({n} places)?", "Substituir os locais e definições atuais por esta cópia ({n} locais)?", "¿Sustituir tus lugares y ajustes actuales por esta copia ({n} lugares)?", "Aktuelle Orte und Einstellungen durch diese Sicherung ersetzen ({n} Orte)?", "Zastąpić obecne miejsca i ustawienia tą kopią zapasową ({n} miejsc)?"],
 "backup.done": ["Backup restored.", "Cópia de segurança reposta.", "Copia de seguridad restaurada.", "Sicherung wiederhergestellt.", "Kopia zapasowa przywrócona."],
-"backup.invalid": ["That file is not a valid Klima backup.", "Esse ficheiro não é uma cópia de segurança válida do Klima.", "Ese archivo no es una copia de seguridad válida de Klima.", "Diese Datei ist keine gültige Klima-Sicherung.", "Ten plik nie jest prawidłową kopią zapasową Céu."],
+"backup.invalid": ["That file is not a valid Klima backup.", "Esse ficheiro não é uma cópia de segurança válida do Klima.", "Ese archivo no es una copia de seguridad válida de Klima.", "Diese Datei ist keine gültige Klima-Sicherung.", "Ten plik nie jest prawidłową kopią zapasową Klima."],
 "backup.saved": ["Backup saved.", "Cópia de segurança guardada.", "Copia de seguridad guardada.", "Sicherung gespeichert.", "Kopia zapasowa zapisana."],
 "sem avisos": ["no warnings", "sem avisos", "sin avisos", "keine Warnungen", "brak ostrzeżeń"],
 "Neve e gelo": ["Snow and ice", "Neve e gelo", "Nieve y hielo", "Schnee und Eis", "Śnieg i lód"],
@@ -4347,7 +4347,7 @@ const I18N = {
 "Permissão de notificações negada": ["Notification permission denied", "Permissão de notificações negada", "Permiso de notificaciones denegado", "Benachrichtigungsberechtigung verweigert", "Odmówiono zgody na powiadomienia"],
 "ntf.hint.off": ["Notifications are off in system settings.", "As notificações estão desligadas nas definições do sistema.", "Las notificaciones están desactivadas en los ajustes del sistema.", "Benachrichtigungen sind in den Systemeinstellungen deaktiviert.", "Powiadomienia są wyłączone w ustawieniach systemu."],
 "ntf.note.android": ["Alerts arrive even with the app closed — keep a Klima widget on the home screen.", "Os avisos chegam mesmo com o app fechado — mantém um widget do Klima no ecrã inicial.", "Los avisos llegan incluso con la app cerrada: mantén un widget de Klima en la pantalla de inicio.", "Warnungen kommen auch bei geschlossener App — behalte ein Klima-Widget auf dem Startbildschirm.", "Ostrzeżenia przychodzą nawet przy zamkniętej aplikacji — trzymaj widżet Klima na ekranie głównym."],
-"ntf.note.desk": ["Alerts work while Klima is open or in the tray.", "Os avisos funcionam com o Klima aberto ou na bandeja.", "Los avisos funcionan con Klima abierto o en la bandeja.", "Warnungen funktionieren, solange Céu geöffnet oder im Tray ist.", "Ostrzeżenia działają, gdy Klima jest otwarta lub w zasobniku."],
+"ntf.note.desk": ["Alerts work while Klima is open or in the tray.", "Os avisos funcionam com o Klima aberto ou na bandeja.", "Los avisos funcionan con Klima abierto o en la bandeja.", "Warnungen funktionieren, solange Klima geöffnet oder im Tray ist.", "Ostrzeżenia działają, gdy Klima jest otwarta lub w zasobniku."],
 "ntf.rain.title": ["Rain on the way", "Chuva a caminho", "Lluvia en camino", "Regen im Anmarsch", "Nadchodzi deszcz"],
 "ntf.rain.body": ["Rain in {place} around {t}.", "Chuva em {place} por volta das {t}.", "Lluvia en {place} hacia las {t}.", "Regen in {place} gegen {t} Uhr.", "Deszcz: {place}, około {t}."],
 "ntf.warn.title": ["Weather warning · {place}", "Aviso de mau tempo · {place}", "Aviso de mal tiempo · {place}", "Unwetterwarnung · {place}", "Ostrzeżenie pogodowe · {place}"],
@@ -6370,7 +6370,7 @@ const Sky = (() => {
       _P(x, [[-10, by], [W * .25, by - 150 * u], [W * .5, by - 100 * u], [W * .8, by - 190 * u], [W + 10, by - 160 * u], [W + 10, by]], "#3f5e38");
       x.strokeStyle = c; x.lineWidth = 10 * u; x.beginPath(); x.moveTo(-10, by - 30 * u); x.lineTo(W * .25, by - 150 * u); x.lineTo(W * .5, by - 100 * u); x.lineTo(W * .8, by - 190 * u); x.lineTo(W + 10, by - 160 * u); x.stroke();
       [[.25, 150], [.5, 100], [.8, 190]].forEach(([p, h]) => A.tower(x, W * p, by - h * u + 6 * u, u, 30, 34, c, lit, "cren")); A.trees(x, -10, W + 10, by, u, ["#2f5a2e", "#3f6e34"], 1.2); }),
-    mk("cn-beijing", "CN", "Templo do Klima", "Pequim", 39.8822, 116.4066, "plaza", (x, W, by, u, lit) => { const cx = W * .56;
+    mk("cn-beijing", "CN", "Templo do Céu", "Pequim", 39.8822, 116.4066, "plaza", (x, W, by, u, lit) => { const cx = W * .56;
       for(let k = 0; k < 3; k++) _R(x, cx - (130 - k * 20) * u, by - (k + 1) * 10 * u, (260 - k * 40) * u, 10 * u, "#f3f1ea");
       let y = by - 30 * u; [[120, 40], [90, 34], [64, 30]].forEach(([w, h]) => { _R(x, cx - w * .4 * u, y - h * u, w * .8 * u, h * u, "#b5452e"); x.fillStyle = "#2f5f9a"; x.beginPath(); x.moveTo(cx - w * .6 * u, y - h * u + 4 * u); x.quadraticCurveTo(cx, y - h * u - w * .3 * u, cx + w * .6 * u, y - h * u + 4 * u); x.fill(); y -= h * u + w * .15 * u; });
       _C(x, cx, y + 4 * u, 6 * u, ST.gold); }),
@@ -8046,7 +8046,7 @@ function ensureClimate(){
   const k = pkey(place), lat = place.lat.toFixed(4), lon = place.lon.toFixed(4);
   const jobs = [];
   if(!cs.normals) jobs.push(fetchJSON(
-    `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=1961-01-01&end_date=1990-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`, 30000)
+    `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`, 30000)
     .then(j => { const n = computeNormals(j && j.daily); if(!n) throw new Error("sem normais");
       cs.normals = n; store.set("ceu.normals." + k, n); }));
   if(!cs.recent) jobs.push(fetchJSON(
