@@ -1,6 +1,6 @@
-# Chave de assinatura de teste (Android)
+# Test signing key (Android)
 
-`ceu-teste.jks` assina o APK gerado pelo GitHub Actions, para que as atualizações instalem por cima da versão anterior sem precisar de desinstalar.
+`ceu-teste.jks` signs the APK built by GitHub Actions, so updates install over the previous version without uninstalling first.
 
-- Senha: `ceu-teste` · alias: `ceu`
-- Serve **só para uso pessoal**: como a chave está no repositório, não deve ser usada para publicar na Play Store. Para publicar, gera uma chave nova e guarda-a nos *Secrets* do GitHub.
+- Password: `ceu-teste` · alias: `ceu`
+- For **personal use only**: since the key lives in the repository, it must not be used to publish on the Play Store. To publish there, generate a new key and keep it in GitHub *Secrets*.

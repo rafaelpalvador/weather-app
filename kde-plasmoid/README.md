@@ -1,8 +1,10 @@
-# Céu — widget para o KDE Plasma 6
+# Klima — KDE Plasma 6 widget
 
-O ficheiro `Ceu-KDE.plasmoid` é gerado a cada compilação (Releases).
+The `Ceu-KDE.plasmoid` file is generated on every build (see Releases); the asset name will follow the Klima rename.
 
-Instalar: botão direito no ambiente de trabalho → **Adicionar widgets** → **Obter novos widgets** → **Instalar a partir de ficheiro local** → escolher `Ceu-KDE.plasmoid`.
-Ou no terminal: `kpackagetool6 -t Plasma/Applet -i Ceu-KDE.plasmoid` (para atualizar: `-u` em vez de `-i`).
+Install: right-click the desktop → **Add Widgets** → **Get New Widgets** → **Install from Local File** → choose `Ceu-KDE.plasmoid`.
+Or in a terminal: `kpackagetool6 -t Plasma/Applet -i Ceu-KDE.plasmoid` (to update, use `-u` instead of `-i`).
 
-Precisa do módulo QtWebEngine para QML (Arch/CachyOS: `qt6-webengine`; Debian/Ubuntu: `qml6-module-qtwebengine`).
+Requires the QtWebEngine QML module (Arch/CachyOS: `qt6-webengine`; Debian/Ubuntu: `qml6-module-qtwebengine`).
+
+The plasmoid has its own language setting, which is passed to the app page (`?lang=`); its configuration screens use the dictionary in `contents/ui/i18n.js`.
