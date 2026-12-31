@@ -1137,28 +1137,32 @@ html.wmode #frost{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="char-homem.js"></script>
+<script src="char-homem2.js"></script>
+<script src="char-homem2b.js"></script>
 <script src="char-mulher.js"></script>
+<script src="char-mulher2.js"></script>
+<script src="char-mulher2b.js"></script>
 <script>
-/* Klima sprite: atlas WebP com alfa, movimento aprovado parado no lugar.
+/* Klima sprite 120 fps: atlas WebP com alfa, 120 frames por estado, movimento aprovado v2 parado no lugar.
+   Roupa sempre pela sensação térmica; chuva usa o visual de chuva da temperatura (frio até 18°, regata de 19° para cima), nunca casaco no calor.
    Sem vídeo VP9 (frame transparente no WebView Android), sem warp/tremor. */
 const Ceu3D = (() => {
 'use strict';
 const ASSETS={}, SPRITES={};
-if(window.KLIMA_HOMEM){Object.assign(SPRITES,window.KLIMA_HOMEM.sprites);Object.assign(ASSETS,window.KLIMA_HOMEM.assets);}
-if(window.KLIMA_MULHER){Object.assign(SPRITES,window.KLIMA_MULHER.sprites);Object.assign(ASSETS,window.KLIMA_MULHER.assets);}
+[window.KLIMA_HOMEM,window.KLIMA_HOMEM2,window.KLIMA_HOMEM2B,window.KLIMA_MULHER,window.KLIMA_MULHER2,window.KLIMA_MULHER2B].forEach(o=>{if(o){Object.assign(SPRITES,o.sprites);Object.assign(ASSETS,o.assets);}});
 let canvas=null,ctx=null,visible=false,animOn=true,failed=false,onFail=null;
 let outfit='3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulher';
 let target={x:.84,y:.725,h:.16},viewW=0,viewH=0,dpr=1,rafId=0,started=false;
 let box={x:0,y:0,w:0,h:0};
 const imgs={},sprites={},badKeys=new Set(),checked=new Set();
-function vkey(){return (gender==='homem'?'m':'f')+((raining&&!snow)?'rain':band);}
+function vkey(){const p=gender==='homem'?'m':'f';return p+((raining&&!snow)?(band>=5?'rain31':'rain3'):band);}
 function effScale(){return gender==='homem'?1:.852;}
 function bandOf(t){return t<-5?0:t<3?1:t<9?2:t<14?3:t<19?4:t<24?5:t<28?6:t<33?7:8;}
 function outfitOf(temp,rainMm,snowCm,code){
  raining=rainMm>.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
  snow=snowCm>0||[71,73,75,77,85,86].includes(code);
  band=bandOf(temp); if(snow)band=Math.min(band,2);
- return (raining&&!snow)?'rain':String(band);
+ return (raining&&!snow)?(band>=5?'rain31':'rain3'):String(band);
 }
 function alphaCoverage(img,g){
  try{
