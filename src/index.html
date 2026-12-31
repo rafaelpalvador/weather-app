@@ -1134,8 +1134,8 @@ html.wmode #frost{display:none}
 
 <div class="toast" id="toast"></div>
 
-<script src="char-homem.js?v=94"></script>
-<script src="char-mulher.js?v=94"></script>
+<script src="char-homem.js?v=95"></script>
+<script src="char-mulher.js?v=95"></script>
 <script>
 /* ================= Klima desenho, movimento do vídeo =================
    v0.1.66 (feedback do Rafa 30/12/2026: idle repetia o mesmo movimento
@@ -1178,7 +1178,7 @@ function vSettle(){ return vcfg().settle||3.45; }
 function vSpeed(){ return vcfg().speed||1; }
 let canvas=null,ctx=null,visible=false,animOn=true,failed=false,onFail=null;
 let outfit='b3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulher';
-function visual(){ return (raining&&!snow)?'rain':band<=2?'cold':band<=5?'mild':'hot'; }
+function visual(){ return (raining&&!snow)?'rain':String(band); }
 function vkey(){ return (gender==='homem'?'m':'f')+visual(); }
 function vIdle(){ return vcfg().idle||6.6; }
 function effScale(){ return gender==='homem'?1:0.852; }
@@ -1232,7 +1232,7 @@ function playVideo(){
   if(v.readyState===0){ const t=Date.now(); if(!v._loadT||t-v._loadT>1000){ v._loadT=t; try{v.load();}catch(e){} } return; }
   const p=v.play(); if(p&&p.catch)p.catch(()=>{});
   if(!playVideo._warmed){ playVideo._warmed=true;
-    setTimeout(()=>{ ['cold','mild','hot','rain'].forEach(vis=>{ const k=(gender==='homem'?'m':'f')+vis;
+    setTimeout(()=>{ ['0','1','2','3','4','5','6','7','8','rain'].forEach(vis=>{ const k=(gender==='homem'?'m':'f')+vis;
       if(k!==vkey()&&VIDEOS[k]&&!videos[k]){ const w=getVideo(k); if(w)w.preload='metadata'; } }); },600); }
 }
 function videoTime(){
