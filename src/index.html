@@ -1134,8 +1134,8 @@ html.wmode #frost{display:none}
 
 <div class="toast" id="toast"></div>
 
-<script src="char-rafa.js"></script>
-<script src="char-esposa.js"></script>
+<script src="char-rafa.js?v=76"></script>
+<script src="char-esposa.js?v=76"></script>
 <script>
 /* ================= Klima desenho, movimento do vídeo =================
    v0.1.66 (feedback do Rafa 30/12/2026: idle repetia o mesmo movimento
@@ -1170,7 +1170,7 @@ if(window.KLIMA_ESPOSA){ Object.assign(VIDEOS,window.KLIMA_ESPOSA.videos); Objec
    start/speed/dist/settle próprios; dist é em px à largura de
    referência 430 e escala com o ecrã. Chuva dele: guarda-chuva
    fechado a andar, abre ao parar (sequência do vídeo mrain). */
-const VIDEO_DUR = 10;
+const VIDEO_DUR = 11.66; /* entrada aparada à marcha + idle ping-pong sem costura */
 const ENTRY_PTS = [[0,1],[.204,.9],[.426,.633],[.704,.333],[.907,.1],[1,0]];
 function vcfg(){ return VIDEOS[vkey()]||{}; }
 function vStart(){ return vcfg().start||0; }
@@ -1223,7 +1223,7 @@ function watchFrames(v){
 }
 function playVideo(){
   const v=getVideo(outfit); if(!v)return; v.preload='auto';
-  v.playbackRate=vSpeed(); const p=v.play(); if(p&&p.catch)p.catch(()=>{});
+  v.playbackRate=(mode==='entry'?vSpeed():0.8); const p=v.play(); if(p&&p.catch)p.catch(()=>{});
 }
 function videoTime(){
   const v=videos[vkey()];
@@ -1279,11 +1279,16 @@ function draw(now){
   const sh=idleShift(now); lastShiftX=sh.x; lastShiftY=sh.y;
   let tx=entryTx(t)+sh.x, ty=sh.y, tilt=0;
   if(now<gestureUntil){
-    const gp=(gestureUntil-now)/3200, env=Math.sin((1-gp)*Math.PI);
-    if(raining) tilt=Math.sin((1-gp)*Math.PI*2.5)*.022*env;    /* sacudir guarda-chuva */
-    else if(band<=2) tx+=Math.sin((1-gp)*Math.PI*9)*1.1*env;      /* arrepio */
-    else if(band>=7) ty-=Math.abs(Math.sin((1-gp)*Math.PI*3))*2*env; /* abanar */
-    else tx+=Math.sin((1-gp)*Math.PI*2)*1.4*env;                     /* olhar à volta */
+    const gp=(gestureUntil-now)/4600, ph=1-gp, env=Math.sin(ph*Math.PI);
+    const ease=env*env*(3-2*env);
+    if(raining&&!snow) tilt=Math.sin(ph*Math.PI*2)*.012*ease;        /* sacudir guarda-chuva, suave */
+    else if(snow){ ty+=Math.sin(ph*Math.PI*2)*.8*ease; tilt=Math.sin(ph*Math.PI)*.008*ease; } /* sacudir neve dos ombros */
+    else if(band<=1) tx+=Math.sin(ph*Math.PI*6)*.55*ease;            /* arrepio frio */
+    else if(band===2) ty+=Math.sin(ph*Math.PI*2)*.6*ease;            /* encolher no puffer */
+    else if(band>=7) ty-=Math.abs(Math.sin(ph*Math.PI*2.5))*1.1*ease;/* abanar no calor */
+    else if(band>=5) tilt=Math.sin(ph*Math.PI)*.006*ease;            /* respirar fundo */
+    else tx+=Math.sin(ph*Math.PI*1.5)*.9*ease;                        /* olhar à volta */
+    if(windKmh>=35) tilt+=Math.sin(ph*Math.PI*2)*.01*ease;           /* vento empurra */
   }
   const cx=viewW*target.x+tx, feetY=groundY+ty;
   ctx.save();
@@ -1392,14 +1397,14 @@ function loop(now){
       try{ v.currentTime=vIdle(); }catch(e){}
       playVideo();
     }else if(mode==='entry'&&v.currentTime>=vSettle()){
-      mode='idle';
+      mode='idle'; v.playbackRate=0.8;
     }
   }else if(mode==='entry'&&(now-entryT0)/1000>=(vSettle()-vStart())/vSpeed()){
     mode='idle';
   }
   if(mode==='idle'&&animOn&&now>nextGesture){
-    gestureUntil=now+3200;
-    nextGesture=now+(windKmh>=35?5200+Math.random()*4200:9200+Math.random()*6800);
+    gestureUntil=now+4600;
+    nextGesture=now+(windKmh>=35?7000+Math.random()*5000:12000+Math.random()*8000);
   }
   const sh=idleShift(now);
   if(frameDirty||mode==='entry'||now<gestureUntil||
@@ -4910,7 +4915,7 @@ const Sky = (() => {
      null onde não há personagem normal (só céu / gótica, que tem a sua) */
   function anchor(){
     if(!P || !land || land.burton || P.scene === "sky" || P.scene === "gothic") return null;
-    const L = land, h = .16;
+    const L = land, h = .19;
     switch(L.type){
       case "sea": return { x: .6, y: (L.sb + H * .1) / H, h };
       case "city": return { x: .72, y: (L.lb + H * .1) / H, h };
