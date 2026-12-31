@@ -1193,7 +1193,7 @@ function getVideo(o){
   if(videoOk===false || !VIDEOS[o]) return null;
   if(videos[o]) return videos[o];
   const v=document.createElement('video');
-  v.muted=true; v.playsInline=true; v.preload='auto'; v.loop=false;
+  v.muted=true; v.playsInline=true; v.preload='none'; v.loop=false;
   v.setAttribute('playsinline',''); v.setAttribute('muted','');
   v.addEventListener('error',()=>{ videoOk=false; },true);
   v.addEventListener('canplay',()=>{ videoOk=true; if(visible&&animOn)playVideo(); });
@@ -1212,7 +1212,7 @@ function watchFrames(v){
   v.requestVideoFrameCallback(cb);
 }
 function playVideo(){
-  const v=getVideo(outfit); if(!v)return;
+  const v=getVideo(outfit); if(!v)return; v.preload='auto';
   const p=v.play(); if(p&&p.catch)p.catch(()=>{});
 }
 function videoTime(){
@@ -1321,10 +1321,10 @@ function loop(now){
       mode='idle';
       try{ v.currentTime=IDLE_START; }catch(e){}
       playVideo();
-    }else if(mode==='entry'&&v.currentTime>=WALK_END){
+    }else if(mode==='entry'&&v.currentTime>=IDLE_START){
       mode='idle';
     }
-  }else if(mode==='entry'&&(now-entryT0)/1000>=WALK_END){
+  }else if(mode==='entry'&&(now-entryT0)/1000>=IDLE_START){
     mode='idle';
   }
   if(mode==='idle'&&animOn&&now>nextGesture){
@@ -1350,8 +1350,8 @@ function init(cv){
   resize();
   /* pré-carregar/descodificar os 4 vídeos já, para a entrada e as
      trocas de roupa não esperarem pelo descodificador */
-  Object.keys(VIDEOS).forEach(o=>{ const v=getVideo(o);
-    if(v){ v.preload='auto'; try{ v.load(); }catch(e){} } });
+  const cv=getVideo(outfit);
+  if(cv){ cv.preload='auto'; try{ cv.load(); }catch(e){} }
   window.addEventListener('resize',()=>{ resize(); draw(performance.now()); });
   document.addEventListener('visibilitychange',()=>{
     const v=videos[vkey()];
