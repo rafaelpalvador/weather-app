@@ -26,7 +26,7 @@ html{background:var(--bg)}
 body{font-family:-apple-system,"SF Pro Text",Inter,"Segoe UI Variable","Segoe UI",Roboto,"HarmonyOS Sans","Noto Sans",system-ui,sans-serif;color:var(--txt);background:transparent;min-height:100vh;
   font-feature-settings:"tnum" 1,"cv11" 1;overscroll-behavior-y:contain;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block}
-#sky3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none;pointer-events:none}
+#sky3d{position:fixed;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;z-index:1;display:none;pointer-events:none}
 .shade{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.06) 22%,rgba(0,0,0,.1) 40%,rgba(12,14,19,.55) 68%,rgba(12,14,19,.88) 100%)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -1136,8 +1136,8 @@ html.wmode #frost{display:none}
 
 <div class="toast" id="toast"></div>
 
-<script src="char-homem.js?v=96"></script>
-<script src="char-mulher.js?v=96"></script>
+<script src="char-homem.js"></script>
+<script src="char-mulher.js"></script>
 <script>
 /* ================= Klima desenho, movimento do vídeo =================
    v0.1.66 (feedback do Rafa 30/12/2026: idle repetia o mesmo movimento
@@ -1323,6 +1323,7 @@ function startLoop(){
 }
 function stopLoop(){ if(rafId)cancelAnimationFrame(rafId); rafId=0; }
 function init(cv){
+  if(!Object.keys(VIDEOS).length||!Object.keys(ASSETS).length)return false; /* sem assets: fallback 2D, nunca personagem invisível */
   if(canvas===cv&&ctx)return true;
   canvas=cv;
   try{ ctx=canvas.getContext('2d'); }catch(e){ ctx=null; }
