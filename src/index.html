@@ -1134,8 +1134,8 @@ html.wmode #frost{display:none}
 
 <div class="toast" id="toast"></div>
 
-<script src="char-rafa.js?v=80"></script>
-<script src="char-esposa.js?v=80"></script>
+<script src="char-rafa.js?v=81"></script>
+<script src="char-esposa.js?v=81"></script>
 <script>
 /* ================= Klima desenho, movimento do vídeo =================
    v0.1.66 (feedback do Rafa 30/12/2026: idle repetia o mesmo movimento
@@ -1300,6 +1300,20 @@ function draw(now){
   ctx.save();
   if(tilt){ ctx.translate(cx,feetY); ctx.rotate(tilt); ctx.translate(-cx,-feetY); }
   const v=videos[vkey()];
+  if(v&&v.readyState>=2&&videoOk!==false&&!v._alphaChecked){
+    /* guarda anti-regressao v0.1.80: video com alfa achatado em preto
+       opaco desenhava um retangulo preto; amostrar o canto e, se opaco,
+       cair para a imagem parada com alfa em vez de mostrar o bloco */
+    try{
+      const pc=document.createElement('canvas'); pc.width=pc.height=8;
+      const px=pc.getContext('2d',{willReadFrequently:true});
+      px.drawImage(v,0,0,8,8);
+      const d=px.getImageData(0,0,8,8).data;
+      let opaque=0; for(let i=3;i<d.length;i+=4) if(d[i]>245) opaque++;
+      v._alphaChecked=true;
+      if(opaque>60){ videoOk=false; }
+    }catch(e){ v._alphaChecked=true; }
+  }
   if(v&&v.readyState>=2&&videoOk!==false){
     const g=VIDEOS[vkey()];
     const cropH=charH/g.charFrac, cropW=cropH*g.ratio;
@@ -4915,7 +4929,7 @@ const Sky = (() => {
      null onde não há personagem normal (só céu / gótica, que tem a sua) */
   function anchor(){
     if(!P || !land || land.burton || P.scene === "sky" || P.scene === "gothic") return null;
-    const L = land, h = .19;
+    const L = land, h = .16;
     switch(L.type){
       case "sea": return { x: .6, y: (L.sb + H * .1) / H, h };
       case "city": return { x: .72, y: (L.lb + H * .1) / H, h };
