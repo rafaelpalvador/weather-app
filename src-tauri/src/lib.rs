@@ -216,7 +216,7 @@ pub fn run() {
             let _ = w.set_focus();
         }
     }));
-    let builder = builder.plugin(tauri_plugin_notification::init());
+    let builder = builder.plugin(tauri_plugin_notification::init()).plugin(tauri_plugin_opener::init());
     builder
         .setup(|_app| {
             #[cfg(mobile)]

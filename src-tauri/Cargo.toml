@@ -16,6 +16,7 @@ tauri = { version = "2", features = ["tray-icon"] }
 # plugin declara POST_NOTIFICATIONS no seu manifesto, que é fundido no da app;
 # é isso que permite aos widgets publicar avisos com o app fechado.
 tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

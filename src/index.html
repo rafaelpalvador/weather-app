@@ -580,6 +580,8 @@ body.glass .blk,body.glass .cd,body.glass .warn{-webkit-backdrop-filter:blur(28p
 .h-yday{align-self:center;margin-top:10px;padding:5px 12px;border-radius:99px;background:var(--chip-bg);
   border:1px solid var(--chip-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none}
 body.corner .h-yday{align-self:flex-start}
+@media (max-width:979px){body.corner .h-b{max-width:calc(100% - 98px)}body.corner .h-hl{max-width:100%}body.corner .h-sum,body.corner .h-src{max-width:100%}}
+@media (max-width:380px){body.corner .h-b{max-width:calc(100% - 88px)}body.corner .h-temp{font-size:104px}}
 .h-sum{border:1px solid var(--chip-line);box-shadow:0 8px 24px rgba(0,0,0,.20);line-height:1.45}
 .ib{border:1px solid var(--chip-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.22)}
 /* horas: células limpas com fade suave nas bordas */
@@ -1134,8 +1136,8 @@ html.wmode #frost{display:none}
 
 <div class="toast" id="toast"></div>
 
-<script src="char-homem.js?v=95"></script>
-<script src="char-mulher.js?v=95"></script>
+<script src="char-homem.js?v=96"></script>
+<script src="char-mulher.js?v=96"></script>
 <script>
 /* ================= Klima desenho, movimento do vídeo =================
    v0.1.66 (feedback do Rafa 30/12/2026: idle repetia o mesmo movimento
@@ -1178,7 +1180,7 @@ function vSettle(){ return vcfg().settle||3.45; }
 function vSpeed(){ return vcfg().speed||1; }
 let canvas=null,ctx=null,visible=false,animOn=true,failed=false,onFail=null;
 let outfit='b3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulher';
-function visual(){ return (raining&&!snow)?'rain':String(band); }
+function visual(){ return (raining&&!snow)?'rain':band<=2?'cold':band<=5?'mild':'hot'; }
 function vkey(){ return (gender==='homem'?'m':'f')+visual(); }
 function vIdle(){ return vcfg().idle||6.6; }
 function effScale(){ return gender==='homem'?1:0.852; }
@@ -1232,7 +1234,7 @@ function playVideo(){
   if(v.readyState===0){ const t=Date.now(); if(!v._loadT||t-v._loadT>1000){ v._loadT=t; try{v.load();}catch(e){} } return; }
   const p=v.play(); if(p&&p.catch)p.catch(()=>{});
   if(!playVideo._warmed){ playVideo._warmed=true;
-    setTimeout(()=>{ ['0','1','2','3','4','5','6','7','8','rain'].forEach(vis=>{ const k=(gender==='homem'?'m':'f')+vis;
+    setTimeout(()=>{ ['cold','mild','hot','rain'].forEach(vis=>{ const k=(gender==='homem'?'m':'f')+vis;
       if(k!==vkey()&&VIDEOS[k]&&!videos[k]){ const w=getVideo(k); if(w)w.preload='metadata'; } }); },600); }
 }
 function videoTime(){
@@ -1836,6 +1838,14 @@ const I18N = {
 "1 h": ["1 h", "1 h", "1 h", "1 Std.", "1 godz."],
 "Manual": ["Manual", "Manual", "Manual", "Manuell", "Ręcznie"],
 "Última atualização": ["Last update", "Última atualização", "Última actualización", "Letzte Aktualisierung", "Ostatnia aktualizacja"],
+"Atualização do app": ["App update", "Atualização do app", "Actualización de la app", "App-Update", "Aktualizacja aplikacji"],
+"Versão atual": ["Current version", "Versão atual", "Versión actual", "Aktuelle Version", "Aktualna wersja"],
+"Procurar atualização": ["Check for updates", "Procurar atualização", "Buscar actualización", "Nach Updates suchen", "Sprawdź aktualizacje"],
+"Instalar atualização": ["Install update", "Instalar atualização", "Instalar actualización", "Update installieren", "Zainstaluj aktualizację"],
+"Já tens a versão mais recente": ["You already have the latest version", "Já tens a versão mais recente", "Ya tienes la versión más reciente", "Du hast bereits die neueste Version", "Masz już najnowszą wersję"],
+"Atualização disponível nas Definições": ["Update available in Settings", "Atualização disponível nas Definições", "Actualización disponible en Ajustes", "Update in den Einstellungen verfügbar", "Aktualizacja dostępna w Ustawieniach"],
+"Não foi possível verificar atualizações": ["Could not check for updates", "Não foi possível verificar atualizações", "No se pudo buscar actualizaciones", "Updates konnten nicht geprüft werden", "Nie udało się sprawdzić aktualizacji"],
+"A descarregar a atualização": ["Downloading the update", "A descarregar a atualização", "Descargando la actualización", "Update wird heruntergeladen", "Pobieranie aktualizacji"],
 "Atualizar agora": ["Update now", "Atualizar agora", "Actualizar ahora", "Jetzt aktualisieren", "Aktualizuj teraz"],
 "Localização": ["Location", "Localização", "Ubicación", "Standort", "Lokalizacja"],
 "Usar a minha localização": ["Use my location", "Usar a minha localização", "Usar mi ubicación", "Meinen Standort verwenden", "Użyj mojej lokalizacji"],
@@ -4800,14 +4810,18 @@ const Sky = (() => {
      null onde não há personagem normal (só céu / gótica, que tem a sua) */
   function anchor(){
     if(!P || !land || land.burton || P.scene === "sky" || P.scene === "gothic") return null;
-    const L = land, h = .16;
+    const L = land;
+    const hPx = Math.max(104, Math.min(144, Math.min(W * .34, H * .16)));
+    const h = hPx / H;
+    const laneX = W >= 980 ? (20 + Math.min(460, Math.max(330, W * .34)) * .84) / W : (W < 380 ? .855 : .84);
+    const ground = Math.max(.70, Math.min(.745, H < 820 ? .735 : .71));
     switch(L.type){
-      case "sea": return { x: .6, y: (L.sb + H * .1) / H, h };
-      case "city": return { x: .72, y: (L.lb + H * .1) / H, h };
-      case "field": return { x: .58, y: (L.lb + H * .12) / H, h };
-      case "village": return { x: .82, y: (L.lb + H * .1) / H, h };
-      case "monument": return { x: .84, y: ((L.water ? L.lb : L.by) + H * .09) / H, h };
-      default: return { x: .8, y: (L.lb + H * .085) / H, h };
+      case "sea": return { x: Math.min(laneX, .78), y: Math.max(ground, (L.sb + H * .1) / H), h };
+      case "city": return { x: laneX, y: Math.max(ground, (L.lb + H * .1) / H), h };
+      case "field": return { x: Math.min(laneX, .80), y: Math.max(ground, (L.lb + H * .12) / H), h };
+      case "village": return { x: laneX, y: Math.max(ground, (L.lb + H * .1) / H), h };
+      case "monument": return { x: laneX, y: Math.max(ground, ((L.water ? L.lb : L.by) + H * .09) / H), h };
+      default: return { x: laneX, y: Math.max(ground, (L.lb + H * .085) / H), h };
     }
   }
   return {
@@ -7009,6 +7023,44 @@ const swatches = (key, items, val) => `<div class="swrow">${items.map(it => {
 }).join("")}</div>`;
 function fmtWhen(ts){ if(!ts) return t("nunca"); const d = new Date(ts), now = new Date(); const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   return d.toDateString() === now.toDateString() ? t("today.at", {hm}) : `${d.getDate()} ${t(MON[d.getMonth()])} ${t("at")} ${hm}`; }
+
+/* ---------- atualização direta do app (GitHub Releases) ---------- */
+let appVersion = "", updateInfo = null, updateChecking = false;
+async function getAppVersion(){
+  if(appVersion) return appVersion;
+  try{ appVersion = await window.__TAURI__.app.getVersion(); }catch(e){ appVersion = "0.1.87"; }
+  return appVersion;
+}
+const verParts = v => String(v || "").replace(/^v/, "").split(".").map(x => parseInt(x, 10) || 0);
+function verNewer(a, b){ const A = verParts(a), B = verParts(b); for(let i = 0; i < 3; i++){ if((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) > (B[i] || 0); } return false; }
+async function checkAppUpdate(manual){
+  if(updateChecking) return updateInfo;
+  updateChecking = true;
+  try{
+    const cur = await getAppVersion();
+    const rel = await fetchJSON("https://api.github.com/repos/rafaelpalvador/weather-app/releases/latest", 15000);
+    const tag = rel.tag_name || rel.name || "";
+    const asset = (rel.assets || []).find(a => /Ceu-Android\.apk$/i.test(a.name || ""));
+    updateInfo = { cur, tag, url: asset && asset.browser_download_url, available: !!(asset && verNewer(tag, cur)) };
+    store.set("ceu.updateCheck", Date.now());
+    if(updateInfo.available && !manual) toast(t("Atualização disponível nas Definições"));
+    if(manual && !updateInfo.available) toast(t("Já tens a versão mais recente"));
+    return updateInfo;
+  }catch(e){
+    if(manual) toast(t("Não foi possível verificar atualizações"));
+    return null;
+  }finally{
+    updateChecking = false;
+    if($("#setSheet").classList.contains("open")) renderSettings();
+  }
+}
+async function installAppUpdate(){
+  if(!updateInfo || !updateInfo.url) await checkAppUpdate(true);
+  if(!updateInfo || !updateInfo.available || !updateInfo.url) return;
+  toast(t("A descarregar a atualização"));
+  try{ await TAURI.invoke("plugin:opener|open_url", { url: updateInfo.url }); }
+  catch(e){ window.open(updateInfo.url, "_blank"); }
+}
 function renderSettings(){ setTimeout(glassDraw, 30);
   const f = favs(), row = (tt, sub, ctl) => `<div class="set-row"><div>${t(tt)}${sub ? `<small>${t(sub)}</small>` : ""}</div>${ctl}</div>`;
   const sel = (id, opts, val) => `<select class="sel" id="${id}">${opts.map(([v, l]) => `<option value="${v}"${String(val) === String(v) ? " selected" : ""}>${esc(t(l))}</option>`).join("")}</select>`;
@@ -7022,6 +7074,7 @@ function renderSettings(){ setTimeout(glassDraw, 30);
     <div class="set-sec">${t("Atualização")}</div>
     ${row("Atualizar sozinho", "Enquanto o app está aberto e ao voltar a ele", seg("sync", [[15, "15 min"], [30, "30 min"], [60, "1 h"], [0, "Manual"]], cfg.sync))}
     ${row("Última atualização", fmtWhen(store.get("ceu.lastSync")), `<button class="mini" id="syncNow">${t("Atualizar agora")}</button>`)}
+    ${IS_ANDROID ? row("Atualização do app", updateInfo ? `${t("Versão atual")} ${updateInfo.cur}${updateInfo.available ? " → " + updateInfo.tag.replace(/^v/, "") : ""}` : t("Versão atual"), `<button class="mini" id="appUpdate">${t(updateInfo && updateInfo.available ? "Instalar atualização" : "Procurar atualização")}</button>`) : ""}
 
     ${TAURI ? `<div class="set-sec">${t("Notificações")}</div>
     ${row("Chuva em breve", "Avisa quando a chuva estiver a chegar", seg("ntfRain", [[1, "Sim"], [0, "Não"]], cfg.ntfRain ? 1 : 0))}
@@ -7130,6 +7183,7 @@ $("#setBody").addEventListener("click", e => {
   if(e.target.closest("#resetLayoutSet")){ resetCardLayout(); renderSettings(); return; }
   const c = e.target.closest("[data-card]");
   if(c){ const k = c.dataset.card; cfg.hidden = cfg.hidden.includes(k) ? cfg.hidden.filter(x => x !== k) : [...cfg.hidden, k]; saveCfg(); c.classList.toggle("on"); if(state.data) renderAll(); return; }
+  if(e.target.closest("#appUpdate")){ updateInfo && updateInfo.available ? installAppUpdate() : checkAppUpdate(true); return; }
   if(e.target.closest("#bkExport")){ exportBackup(); return; }
   if(e.target.closest("#syncNow")){ toast(t("A sincronizar…")); refresh(true).then(() => { saveWidget(); renderSettings(); }); return; }
   if(e.target.closest("#clearCache")){ state.pc = {}; ["ceu.cache", "ceu.ipmaD", "ceu.locIdx"].forEach(k => store.set(k, null));
@@ -8252,5 +8306,7 @@ document.addEventListener("visibilitychange", () => {
   saveWidget();
 })();
 </script>
+
+<script>setTimeout(()=>{try{if(/Android/i.test(navigator.userAgent)&&window.__TAURI__&&Date.now()-(JSON.parse(localStorage.getItem("ceu.updateCheck")||"0")||0)>86400000&&typeof checkAppUpdate==="function")checkAppUpdate(false);}catch(e){}},4000);</script>
 </body>
 </html>
