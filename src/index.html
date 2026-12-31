@@ -1350,8 +1350,8 @@ function init(cv){
   resize();
   /* pré-carregar/descodificar os 4 vídeos já, para a entrada e as
      trocas de roupa não esperarem pelo descodificador */
-  const cv=getVideo(outfit);
-  if(cv){ cv.preload='auto'; try{ cv.load(); }catch(e){} }
+  const curV=getVideo(outfit);
+  if(curV){ curV.preload='auto'; try{ curV.load(); }catch(e){} }
   window.addEventListener('resize',()=>{ resize(); draw(performance.now()); });
   document.addEventListener('visibilitychange',()=>{
     const v=videos[vkey()];
