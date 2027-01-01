@@ -1143,12 +1143,15 @@ html.wmode #frost{display:none}
 <script src="char-mulher2.js"></script>
 <script src="char-mulher2b.js"></script>
 <script>
-/* Klima sprite v3: atlas WebP com alfa, frames únicos + sequência a 60 fps (loop longo e fechado,
-   5-8 s por estado, movimentos v3 aprovados, parado no lugar, sem tremor nem warp do corpo todo).
-   Roupa sempre pela sensação térmica (bandas 0-8); chuva usa o visual de chuva da temperatura
-   (banda >=5 regata, senão casaco), nunca casaco no calor. Cada estado tem still de fallback:
-   se o atlas falhar ou for rejeitado, a personagem continua visível parada.
-   Sem vídeo VP9 (frame transparente no WebView Android). */
+/* Klima opção 2: frames genéricos de movimento perfeito (todos-v4, segmento parado do
+   protótipo v92) em atlas WebP com alfa, sequência ping-pong a 24 fps nativos, sem
+   interpolação, sem warp, sem tremor e sem redesenhar o rosto frame a frame. Só traços
+   leves do casal: ele cabelo liso escuro repartido de lado e barba; ela cabelo longo
+   escuro ondulado e pinta na bochecha. Roupa pelas 9 bandas de sensação térmica
+   (mapeamento aprovado); chuva mantém a roupa da banda e acrescenta guarda-chuva na
+   mão (nunca casaco no calor); neve limita à banda fria. Alturas: ele 1,76 m, ela
+   1,50 m (0,852x). Cada estado tem still de fallback: se o atlas falhar, a personagem
+   continua visível parada. Sem vídeo VP9 (frame transparente no WebView Android). */
 const Ceu3D = (() => {
 'use strict';
 const ASSETS={}, SPRITES={};
@@ -1158,14 +1161,14 @@ let outfit='3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulh
 let target={x:.84,y:.725,h:.16},viewW=0,viewH=0,dpr=1,rafId=0,started=false;
 let box={x:0,y:0,w:0,h:0};
 const imgs={},sprites={},badKeys=new Set(),checked=new Set();
-function vkey(){const p=gender==='homem'?'m':'f';return p+((raining&&!snow)?(band>=5?'rain31':'rain3'):band);}
-function effScale(){return gender==='homem'?1:.852;}
+function vkey(){return (gender==='homem'?'m':'f')+band;} /* chuva: mesma roupa da banda + guarda-chuva */
+function effScale(){return gender==='homem'?1:1.50/1.76;} /* ele 1,76 m, ela 1,50 m */
 function bandOf(t){return t<-5?0:t<3?1:t<9?2:t<14?3:t<19?4:t<24?5:t<28?6:t<33?7:8;}
 function outfitOf(temp,rainMm,snowCm,code){
  raining=rainMm>.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
  snow=snowCm>0||[71,73,75,77,85,86].includes(code);
  band=bandOf(temp); if(snow)band=Math.min(band,2);
- return (raining&&!snow)?(band>=5?'rain31':'rain3'):String(band);
+ return String(band);
 }
 function alphaCoverage(img,g){
  try{
@@ -1200,7 +1203,7 @@ function resize(){
  dpr=Math.min(2,window.devicePixelRatio||1);viewW=innerWidth;viewH=innerHeight;
  const charH=viewH*target.h*effScale(),g=SPRITES[vkey()];
  const cropH=g?charH/g.charFrac:charH*1.1,cropW=g?cropH*g.ratio:charH*.7;
- const cx=viewW*target.x,feetY=viewH*target.y,pad=24;
+ const cx=viewW*target.x,feetY=viewH*target.y,pad=48; /* folga p/ guarda-chuva sem corte */
  box.x=Math.max(0,Math.floor(cx-cropW/2-pad));
  box.y=Math.max(0,Math.floor(feetY-cropH-pad));
  box.w=Math.max(10,Math.min(viewW-box.x,Math.ceil(cropW+pad*2)));
@@ -1235,6 +1238,32 @@ function draw(now){
   const st=imgs[key]||loadStill(key);
   if(st&&st.complete&&st.naturalWidth)ctx.drawImage(st,dx,dy,cropW,cropH);
  }
+ if(raining&&!snow)drawUmbrella(cx,feetY,charH);
+}
+function drawUmbrella(cx,feetY,charH){
+ /* guarda-chuva segurado: copa sobre a cabeça, cabo até à mão (lado do corpo),
+    desenhado por cima da roupa da banda, sem trocar a roupa na chuva */
+ const hx=cx+charH*.10,hy=feetY-charH*.52;              /* mão */
+ const tx=cx-charH*.05,ty=feetY-charH*1.13;             /* topo do cabo */
+ const R=charH*.44;
+ ctx.save();ctx.lineCap='round';
+ ctx.strokeStyle='rgba(30,34,44,.92)';ctx.lineWidth=Math.max(2,charH*.018);
+ ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);
+ ctx.arc(hx-charH*.035,hy,charH*.035,0,Math.PI,false);ctx.stroke(); /* gancho */
+ const g=ctx.createLinearGradient(tx-R,ty,tx+R,ty);
+ g.addColorStop(0,'#0f4c5c');g.addColorStop(.5,'#17708a');g.addColorStop(1,'#0b3a47');
+ ctx.fillStyle=g;ctx.beginPath();
+ ctx.moveTo(tx-R,ty+charH*.05);
+ ctx.quadraticCurveTo(tx,ty-charH*.34,tx+R,ty+charH*.05);
+ for(let i=0;i<4;i++){const x1=tx+R-(i+.5)*(2*R/4),x2=tx+R-(i+1)*(2*R/4);
+  ctx.quadraticCurveTo(x1,ty-charH*.015,x2,ty+charH*.05);}
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;
+ for(const f of[-.66,-.33,0,.33,.66]){ctx.beginPath();ctx.moveTo(tx,ty-charH*.155);
+  ctx.quadraticCurveTo(tx+f*R*.72,ty-charH*.06,tx+f*R,ty+charH*.045);ctx.stroke();}
+ ctx.strokeStyle='rgba(30,34,44,.92)';ctx.lineWidth=Math.max(2,charH*.016);
+ ctx.beginPath();ctx.moveTo(tx,ty-charH*.155);ctx.lineTo(tx,ty-charH*.21);ctx.stroke();
+ ctx.restore();
 }
 function loop(now){rafId=requestAnimationFrame(loop);if(!document.hidden&&visible)draw(now);}
 function startLoop(){if(!rafId&&animOn)rafId=requestAnimationFrame(loop);}
@@ -1267,6 +1296,7 @@ return{init,setState,hide,set onFail(fn){onFail=fn;},
  debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,windKmh,
   spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth),
   keys:Object.keys(SPRITES).sort(),stillKeys:Object.keys(ASSETS).sort(),
+  umbrella:raining&&!snow,heightM:gender==='homem'?1.76:1.50,
   seqLen:(SPRITES[vkey()]&&SPRITES[vkey()].seq||[]).length,fps:(SPRITES[vkey()]||{}).fps||0})};
 })();
 window.Ceu3D=Ceu3D;
