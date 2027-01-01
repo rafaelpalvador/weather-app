@@ -1178,7 +1178,7 @@ html.wmode #frost{display:none}
 <script src="char-mulher2.js"></script>
 <script src="char-mulher2b.js"></script>
 <script>
-/* Klima opção 2: frames genéricos de movimento perfeito (todos-v4, segmento parado do
+/* Klima cartoon v7 aprovado: 12 desenhos por estado (4 keys + 8 inbetweens desenhados), held drawings a 120fps, sem warp/flow. Frames genéricos anteriores substituídos. (todos-v4, segmento parado do
    protótipo v92) em atlas WebP com alfa, sequência ping-pong a 24 fps nativos, sem
    interpolação, sem warp, sem tremor e sem redesenhar o rosto frame a frame. Só traços
    leves do casal: ele cabelo liso escuro repartido de lado e barba; ela cabelo longo
@@ -1205,7 +1205,7 @@ const FADE_MS=350;
 let target={x:.84,y:.725,h:.16},viewW=0,viewH=0,dpr=1,rafId=0,started=false;
 let box={x:0,y:0,w:0,h:0};
 const imgs={},sprites={},badKeys=new Set(),checked=new Set();
-function vkey(){return STATES[person].bands[band].key;}
+function vkey(){if(raining)return (person==='user'?'m':'f')+(band<=4?'raincold':'rainhot');return STATES[person].bands[band].key;}
 function effScale(){return STATES[person].heightM/1.76;}
 function bandOf(t){return t<-5?0:t<3?1:t<9?2:t<14?3:t<19?4:t<24?5:t<28?6:t<33?7:8;}
 function outfitOf(temp,rainMm,snowCm,code){
