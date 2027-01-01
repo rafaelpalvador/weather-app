@@ -1135,6 +1135,41 @@ html.wmode #frost{display:none}
 </div>
 
 <div class="toast" id="toast"></div>
+<style>#charDebug button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:7px 11px;font:inherit}</style>
+<div id="charDebug" hidden style="position:fixed;left:10px;right:10px;bottom:96px;z-index:999;background:rgba(10,14,22,.92);color:#fff;border-radius:16px;padding:12px;font:13px system-ui">
+ <b>Personagem · estados fechados</b> <span id="charDebugState"></span>
+ <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">
+  <button data-cd="user">Eu</button><button data-cd="spouse">Esposa</button>
+  <button data-cd="rain">Chuva</button><button data-cd="snow">Neve</button><button data-cd="auto">Automático (clima)</button>
+ </div>
+ <div id="charDebugBands" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+</div>
+<script>
+/* Painel de validação manual: ?chardebug=1 — pessoa x 9 bandas, sem ligar à API do clima */
+(function(){
+ if(!new URLSearchParams(location.search).has('chardebug'))return;
+ const panel=document.getElementById('charDebug');panel.hidden=false;
+ let person='spouse',feels=11,rain=false,snow=false;
+ const bands=[['<-5°',-8],['-5..2°',0],['3..8°',5],['9..13°',11],['14..18°',16],['19..23°',21],['24..27°',25],['28..32°',30],['>32°',35]];
+ const box=document.getElementById('charDebugBands');
+ bands.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{feels=v;apply();};box.appendChild(b);});
+ function apply(){
+  document.getElementById('charDebugState').textContent=
+   ' '+(person==='user'?'Eu 1,76m':'Esposa 1,50m')+' · sensação '+feels+'°'+(rain?' · chuva':'')+(snow?' · neve':'');
+  if(window.Ceu3D)Ceu3D.setDebug({temp:feels,rainMm:rain?2:0,snowCm:snow?1:0,code:snow?73:rain?61:0,
+   customization:{gender:person==='user'?'homem':'mulher'}});
+ }
+ panel.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.cd;if(!a)return;
+  if(a==='user'||a==='spouse')person=a;
+  if(a==='rain'){rain=!rain;if(rain)snow=false;}
+  if(a==='snow'){snow=!snow;if(snow)rain=false;}
+  if(a==='auto'){rain=snow=false;if(window.Ceu3D)Ceu3D.setDebug(null);
+   document.getElementById('charDebugState').textContent=' automático';return;}
+  apply();});
+ setTimeout(apply,600);
+})();
+</script>
 
 <script src="char-homem.js"></script>
 <script src="char-homem2.js"></script>
@@ -1158,11 +1193,20 @@ const ASSETS={}, SPRITES={};
 [window.KLIMA_HOMEM,window.KLIMA_HOMEM2,window.KLIMA_HOMEM2B,window.KLIMA_MULHER,window.KLIMA_MULHER2,window.KLIMA_MULHER2B].forEach(o=>{if(o){Object.assign(SPRITES,o.sprites);Object.assign(ASSETS,o.assets);}});
 let canvas=null,ctx=null,visible=false,animOn=true,failed=false,onFail=null;
 let outfit='3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulher';
+/* Estados fechados: pessoa x 9 bandas de sensação térmica aprovadas.
+   O app só escolhe (pessoa, banda) e toca a animação pronta desse estado.
+   Proibido: shake/tremor procedural, braços/props soltos sobre corpo parado,
+   warp ou redesenhar rosto no código. Chuva/neve não trocam a roupa da banda. */
+const BANDS=[['<-5°',-8],['-5..2°',0],['3..8°',5],['9..13°',11],['14..18°',16],['19..23°',21],['24..27°',25],['28..32°',30],['>32°',35]];
+const STATES={user:{heightM:1.76,bands:BANDS.map((b,i)=>({band:i,label:b[0],feels:b[1],key:'m'+i}))},
+ spouse:{heightM:1.50,bands:BANDS.map((b,i)=>({band:i,label:b[0],feels:b[1],key:'f'+i}))}};
+let person='spouse',prevKey=null,fadeStart=0,debugOverride=null,lastAuto=null;
+const FADE_MS=350;
 let target={x:.84,y:.725,h:.16},viewW=0,viewH=0,dpr=1,rafId=0,started=false;
 let box={x:0,y:0,w:0,h:0};
 const imgs={},sprites={},badKeys=new Set(),checked=new Set();
-function vkey(){return (gender==='homem'?'m':'f')+band;} /* chuva: mesma roupa da banda + guarda-chuva */
-function effScale(){return gender==='homem'?1:1.50/1.76;} /* ele 1,76 m, ela 1,50 m */
+function vkey(){return STATES[person].bands[band].key;}
+function effScale(){return STATES[person].heightM/1.76;}
 function bandOf(t){return t<-5?0:t<3?1:t<9?2:t<14?3:t<19?4:t<24?5:t<28?6:t<33?7:8;}
 function outfitOf(temp,rainMm,snowCm,code){
  raining=rainMm>.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
@@ -1228,42 +1272,21 @@ function draw(now){
  ctx.save();ctx.fillStyle='rgba(0,0,0,.48)';ctx.beginPath();
  ctx.ellipse(cx,feetY+3,charH*.22,charH*.032,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const dx=cx-cropW*g.centerFrac,dy=feetY-cropH*g.feetFrac;
- const im=sprites[key];
- if(im&&im.complete&&im.naturalWidth&&!badKeys.has(key)){
-  const tick=animOn?Math.floor(now/1000*(g.fps||60)):0;
-  const frame=g.seq&&g.seq.length?g.seq[tick%g.seq.length]:(tick%(g.frames||1));
-  ctx.drawImage(im,(frame%g.cols)*g.fw,Math.floor(frame/g.cols)*g.fh,g.fw,g.fh,dx,dy,cropW,cropH);
- }else{
-  loadSprite(key);
-  const st=imgs[key]||loadStill(key);
-  if(st&&st.complete&&st.naturalWidth)ctx.drawImage(st,dx,dy,cropW,cropH);
- }
- if(raining&&!snow)drawUmbrella(cx,feetY,charH);
-}
-function drawUmbrella(cx,feetY,charH){
- /* guarda-chuva segurado: copa sobre a cabeça, cabo até à mão (lado do corpo),
-    desenhado por cima da roupa da banda, sem trocar a roupa na chuva */
- const hx=cx+charH*.10,hy=feetY-charH*.52;              /* mão */
- const tx=cx-charH*.05,ty=feetY-charH*1.13;             /* topo do cabo */
- const R=charH*.44;
- ctx.save();ctx.lineCap='round';
- ctx.strokeStyle='rgba(30,34,44,.92)';ctx.lineWidth=Math.max(2,charH*.018);
- ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);
- ctx.arc(hx-charH*.035,hy,charH*.035,0,Math.PI,false);ctx.stroke(); /* gancho */
- const g=ctx.createLinearGradient(tx-R,ty,tx+R,ty);
- g.addColorStop(0,'#0f4c5c');g.addColorStop(.5,'#17708a');g.addColorStop(1,'#0b3a47');
- ctx.fillStyle=g;ctx.beginPath();
- ctx.moveTo(tx-R,ty+charH*.05);
- ctx.quadraticCurveTo(tx,ty-charH*.34,tx+R,ty+charH*.05);
- for(let i=0;i<4;i++){const x1=tx+R-(i+.5)*(2*R/4),x2=tx+R-(i+1)*(2*R/4);
-  ctx.quadraticCurveTo(x1,ty-charH*.015,x2,ty+charH*.05);}
- ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;
- for(const f of[-.66,-.33,0,.33,.66]){ctx.beginPath();ctx.moveTo(tx,ty-charH*.155);
-  ctx.quadraticCurveTo(tx+f*R*.72,ty-charH*.06,tx+f*R,ty+charH*.045);ctx.stroke();}
- ctx.strokeStyle='rgba(30,34,44,.92)';ctx.lineWidth=Math.max(2,charH*.016);
- ctx.beginPath();ctx.moveTo(tx,ty-charH*.155);ctx.lineTo(tx,ty-charH*.21);ctx.stroke();
- ctx.restore();
+ const drawState=(k,alpha)=>{
+  const gg=SPRITES[k]||g,im=sprites[k];
+  ctx.save();ctx.globalAlpha=alpha;
+  if(im&&im.complete&&im.naturalWidth&&!badKeys.has(k)){
+   const tick=animOn?Math.floor(now/1000*(gg.fps||24)):0;
+   const frame=gg.seq&&gg.seq.length?gg.seq[tick%gg.seq.length]:(tick%(gg.frames||1));
+   ctx.drawImage(im,(frame%gg.cols)*gg.fw,Math.floor(frame/gg.cols)*gg.fh,gg.fw,gg.fh,dx,dy,cropW,cropH);
+  }else{loadSprite(k);const st=imgs[k]||loadStill(k);
+   if(st&&st.complete&&st.naturalWidth)ctx.drawImage(st,dx,dy,cropW,cropH);}
+  ctx.restore();};
+ const fade=prevKey&&prevKey!==key?Math.min(1,(now-fadeStart)/FADE_MS):1;
+ if(fade<1)drawState(prevKey,1-fade);
+ drawState(key,fade);
+ if(fade>=1)prevKey=null;
+ /* chuva/neve: só precipitação da cena; nenhum prop solto sobre o corpo */
 }
 function loop(now){rafId=requestAnimationFrame(loop);if(!document.hidden&&visible)draw(now);}
 function startLoop(){if(!rafId&&animOn)rafId=requestAnimationFrame(loop);}
@@ -1280,11 +1303,16 @@ function init(cv){
 }
 function setState(s){
  if(!ctx)return;
+ lastAuto=s;
+ if(debugOverride)s=Object.assign({},s,debugOverride);
+ const oldKey=started?vkey():null;
  outfit=outfitOf(s.temp??11,s.rainMm||0,s.snowCm||0,s.code||0);
  isDay=s.isDay!==false;windKmh=s.windKmh||0;
  target={x:s.targetX??.84,y:s.groundY??.725,h:s.scale??.16};
  animOn=s.anim!==false;
  gender=(s.customization&&s.customization.gender==='homem')?'homem':'mulher';
+ person=gender==='homem'?'user':'spouse';
+ if(oldKey&&oldKey!==vkey()){prevKey=oldKey;fadeStart=performance.now();loadSprite(prevKey);}
  visible=true;canvas.style.display='block';
  canvas.style.filter=isDay?'':'brightness(.94) saturate(1.05)';
  canvas.style.transform='';started=true;
@@ -1292,11 +1320,12 @@ function setState(s){
  if(animOn)startLoop();else{stopLoop();draw(performance.now());}
 }
 function hide(){visible=false;if(canvas)canvas.style.display='none';stopLoop();}
-return{init,setState,hide,set onFail(fn){onFail=fn;},
+function setDebug(o){debugOverride=o;if(lastAuto)setState(lastAuto);}
+return{init,setState,hide,setDebug,states:STATES,set onFail(fn){onFail=fn;},
  debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,windKmh,
   spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth),
   keys:Object.keys(SPRITES).sort(),stillKeys:Object.keys(ASSETS).sort(),
-  umbrella:raining&&!snow,heightM:gender==='homem'?1.76:1.50,
+  person,bandLabel:BANDS[band][0],crossfade:!!prevKey,debug:!!debugOverride,heightM:STATES[person].heightM,
   seqLen:(SPRITES[vkey()]&&SPRITES[vkey()].seq||[]).length,fps:(SPRITES[vkey()]||{}).fps||0})};
 })();
 window.Ceu3D=Ceu3D;
@@ -2455,7 +2484,7 @@ const Sky = (() => {
   const cv = document.getElementById("sky"); let ctx = cv.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, DPR = 1, P = null, clouds = [], drops = [], glass = [], flakes = [], stars = [], fogs = [];
-  let lastKey = "", flash = 0, nextBolt = 0, bolt = null, shoot = null, last = 0, raf = 0, t0 = performance.now();
+  let lastKey = "", flash = 0, nextBolt = 0, bolt = null, shoot = null, last = 0, raf = 0, t0 = performance.now(), sceneT = 0; /* cena travada: ambiente pintado num instante fixo, só precipitação mexe */
   const PAL = {
     "clear-day": ["#1d5bb8", "#5c9ee0"], "partly-day": ["#2f5f9e", "#7aa3cf"], "cloudy-day": ["#3c4757", "#6a7586"], "rain-day": ["#2a3546", "#58677c"],
     "storm-day": ["#1d1a2b", "#3f3a58"], "snow-day": ["#4a5c76", "#7e90a8"], "fog-day": ["#525a66", "#7c838d"],
@@ -2486,6 +2515,7 @@ const Sky = (() => {
     return c;
   }
   function build(){
+    sceneT = 4000; /* instante fixo da cena: monumento/chão/nuvens/relva não tremem */
     const k = P.kind, day = P.day, wet = ["rain","heavy","drizzle","storm"].includes(k);
     const tint = !day ? (wet || k === "cloudy" ? "70,78,95" : "95,105,125") : (wet || k === "storm" ? "150,160,175" : k === "cloudy" || k === "fog" ? "182,190,202" : "245,248,252");
     const cover = Math.max(P.cloud, k === "cloudy" ? 85 : wet ? 90 : k === "partly" ? 45 : 0);
@@ -4629,9 +4659,10 @@ const Sky = (() => {
     return list.reduce((b, m) => (Math.hypot(m.lat - lat, (m.lon - lon) * Math.cos(lat * Math.PI / 180)) < Math.hypot(b.lat - lat, (b.lon - lon) * Math.cos(lat * Math.PI / 180)) ? m : b)).id;
   }
 
-  function draw(t){
+  function draw(tReal){
     if(!P) return;
-    const dt = Math.min(50, t - (last || t)); last = t; const f = dt / 16.7;
+    const t = sceneT; /* ambiente travado; gotas/flocos usam tReal abaixo */
+    const dt = Math.min(50, tReal - (last || tReal)); last = tReal; const f = dt / 16.7;
     const [c1, c2] = (P.scene === "gothic" ? BPAL : PAL)[P.sky] || PAL["cloudy-day"];
     const g = ctx.createLinearGradient(0, 0, 0, H);
     if(P.scene && P.scene !== "sky" && P.scene !== "gothic"){ const [a1, a2, a3] = PAL3[P.sky] || PAL3["cloudy-day"]; g.addColorStop(0, a1); g.addColorStop(.32, a2); g.addColorStop(.545, a3); g.addColorStop(1, a3); }
@@ -4651,13 +4682,13 @@ const Sky = (() => {
     if(!bur && P.day && ["cloudy","drizzle"].includes(k) && P.cloud < 95) sun(t, true);
     if(!P.day && ["clear","partly"].includes(k)) bur ? bMoon() : moon();
     clouds.forEach(c => {
-      c.x += c.v * wind * .35 * f; const w = c.sp.width * c.s;
+      /* nuvens travadas (sem deriva = sem tremor do ambiente) */ const w = c.sp.width * c.s;
       if(c.x > W + 40) c.x = -w - rnd(0, 120);
       ctx.globalAlpha = c.a; ctx.drawImage(c.sp, c.x, c.y, w, c.sp.height * c.s);
     });
     ctx.globalAlpha = 1;
     if(land){ (land.burton ? drawBurton : ({ sea: drawSea, city: drawCity, field: drawField, village: drawVillage, monument: drawMonument }[land.type] || drawLand))(t, f, wind); drawExtras(t, f, wind); }
-    fogs.forEach(o => { o.x += o.v * f; if(o.x > W) o.x = -o.w;
+    fogs.forEach(o => { /* nevoeiro travado */ if(o.x > W) o.x = -o.w;
       const fg = ctx.createRadialGradient(o.x + o.w / 2, o.y, 0, o.x + o.w / 2, o.y, o.w / 2); fg.addColorStop(0, "rgba(220,224,230,.22)"); fg.addColorStop(1, "rgba(220,224,230,0)");
       ctx.save(); ctx.translate(0, o.y); ctx.scale(1, o.h / o.w * 2); ctx.translate(0, -o.y); ctx.fillStyle = fg; ctx.fillRect(o.x, o.y - o.w / 2, o.w, o.w); ctx.restore(); });
     if(drops.length){
