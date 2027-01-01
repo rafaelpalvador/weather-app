@@ -1143,9 +1143,12 @@ html.wmode #frost{display:none}
 <script src="char-mulher2.js"></script>
 <script src="char-mulher2b.js"></script>
 <script>
-/* Klima sprite 120 fps: atlas WebP com alfa, 120 frames por estado, movimento aprovado v2 parado no lugar.
-   Roupa sempre pela sensação térmica; chuva usa o visual de chuva da temperatura (frio até 18°, regata de 19° para cima), nunca casaco no calor.
-   Sem vídeo VP9 (frame transparente no WebView Android), sem warp/tremor. */
+/* Klima sprite v3: atlas WebP com alfa, frames únicos + sequência a 60 fps (loop longo e fechado,
+   5-8 s por estado, movimentos v3 aprovados, parado no lugar, sem tremor nem warp do corpo todo).
+   Roupa sempre pela sensação térmica (bandas 0-8); chuva usa o visual de chuva da temperatura
+   (banda >=5 regata, senão casaco), nunca casaco no calor. Cada estado tem still de fallback:
+   se o atlas falhar ou for rejeitado, a personagem continua visível parada.
+   Sem vídeo VP9 (frame transparente no WebView Android). */
 const Ceu3D = (() => {
 'use strict';
 const ASSETS={}, SPRITES={};
@@ -1175,7 +1178,7 @@ function alphaCoverage(img,g){
  }catch(e){return -1;}
 }
 function loadStill(k){
- if(imgs[k])return imgs[k]; const im=new Image();
+ if(imgs[k]||!ASSETS[k])return imgs[k]||null; const im=new Image();
  im.onload=()=>{if(visible)draw(performance.now());};
  im.onerror=()=>{badKeys.add(k+':still');};
  im.src=ASSETS[k];imgs[k]=im;return im;
@@ -1186,7 +1189,7 @@ function loadSprite(k){
  const im=new Image();sprites[k]=im;
  im.onload=()=>{
   if(!checked.has(k)){checked.add(k);const cov=alphaCoverage(im,SPRITES[k]);
-   if(cov>=0&&(cov<.03||cov>.80))badKeys.add(k);}
+   if(cov>=0&&(cov<.01||cov>.95))badKeys.add(k);}
   if(visible)draw(performance.now());
  };
  im.onerror=()=>{badKeys.add(k);if(visible)draw(performance.now());};
@@ -1211,7 +1214,12 @@ function draw(now){
  if(!ctx||!visible)return;
  ctx.setTransform(dpr,0,0,dpr,-box.x*dpr,-box.y*dpr);
  ctx.clearRect(box.x,box.y,box.w,box.h);
- const key=vkey(),g=SPRITES[key];if(!g)return;
+ let key=vkey(),g=SPRITES[key];
+ if(!g){ /* estado sem atlas: usa o still da banda mais próxima com a geometria padrão */
+  const p=gender==='homem'?'m':'f';
+  key=ASSETS[key]?key:(ASSETS[p+band]?p+band:p+'3');
+  g={ratio:128/192,charFrac:gender==='homem'?262/288:223/288,feetFrac:1,centerFrac:.5,cols:1,frames:1,fw:128,fh:192,fps:60};
+ }
  const charH=viewH*target.h*effScale(),cropH=charH/g.charFrac,cropW=cropH*g.ratio;
  const cx=viewW*target.x,feetY=viewH*target.y;
  ctx.save();ctx.fillStyle='rgba(0,0,0,.48)';ctx.beginPath();
@@ -1219,11 +1227,12 @@ function draw(now){
  const dx=cx-cropW*g.centerFrac,dy=feetY-cropH*g.feetFrac;
  const im=sprites[key];
  if(im&&im.complete&&im.naturalWidth&&!badKeys.has(key)){
-  const frame=animOn?Math.floor(now/1000*(g.fps||4))%(g.frames||14):0;
+  const tick=animOn?Math.floor(now/1000*(g.fps||60)):0;
+  const frame=g.seq&&g.seq.length?g.seq[tick%g.seq.length]:(tick%(g.frames||1));
   ctx.drawImage(im,(frame%g.cols)*g.fw,Math.floor(frame/g.cols)*g.fh,g.fw,g.fh,dx,dy,cropW,cropH);
  }else{
   loadSprite(key);
-  const st=imgs[key];
+  const st=imgs[key]||loadStill(key);
   if(st&&st.complete&&st.naturalWidth)ctx.drawImage(st,dx,dy,cropW,cropH);
  }
 }
@@ -1256,7 +1265,9 @@ function setState(s){
 function hide(){visible=false;if(canvas)canvas.style.display='none';stopLoop();}
 return{init,setState,hide,set onFail(fn){onFail=fn;},
  debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,windKmh,
-  spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth)})};
+  spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth),
+  keys:Object.keys(SPRITES).sort(),stillKeys:Object.keys(ASSETS).sort(),
+  seqLen:(SPRITES[vkey()]&&SPRITES[vkey()].seq||[]).length,fps:(SPRITES[vkey()]||{}).fps||0})};
 })();
 window.Ceu3D=Ceu3D;
 </script>
