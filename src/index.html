@@ -1185,7 +1185,9 @@ html.wmode #frost{display:none}
    leves do casal: ele cabelo liso escuro repartido de lado e barba; ela cabelo longo
    escuro ondulado e pinta na bochecha. Roupa pelas 9 bandas de sensação térmica
    (mapeamento aprovado); chuva mantém a roupa da banda e acrescenta guarda-chuva na
-   mão (nunca casaco no calor, sem chapéu/boné/leque sob o guarda-chuva);
+   mão (nunca casaco no calor, sem chapéu/boné/leque sob o guarda-chuva),
+   animada com 4 poses desenhadas por banda em arco A-B-C-D-C-B; descansos
+   neutros no máximo 0,8 s para o boneco nunca parecer congelado;
    neve só com sensação <9° e ar ≤5° (bandas 0-2, mesma roupa seca da banda),
    acumulação só com ar ≤2°; código de neve inconsistente cai para chuva/seco
    da mesma banda, zero neve no calor. Alturas: ele 1,76 m, ela
@@ -5238,11 +5240,11 @@ function makeWidgetScenes(force){
 function widgetPlace(){ return cfg.wplace === "gps" ? store.get("ceu.lastAuto") : (favs().find(f => pkey(f) === cfg.wplace) || store.get("ceu.lastAuto")); }
 function exportWidgetChar(wex){
   if(!TAURI || WMODE || !IS_ANDROID || !cfg.wchar || exportWidgetChar.busy) return;
-  if(store.get("ceu.wcharV") === "v15-1") return;
+  if(store.get("ceu.wcharV") === "v16-1") return;
   const keys = Object.keys(wex || {}); if(keys.length < 42) return;
   exportWidgetChar.busy = true;
   const step = () => { const k = keys.shift();
-    if(!k){ exportWidgetChar.busy = false; store.set("ceu.wcharV", "v15-1"); return; }
+    if(!k){ exportWidgetChar.busy = false; store.set("ceu.wcharV", "v16-1"); return; }
     TAURI.invoke("save_widget_image", { name: `ceu-char-${k}.png`, b64: wex[k].src }).then(step, () => { exportWidgetChar.busy = false; }); };
   step();
 }
