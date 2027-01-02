@@ -43,7 +43,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -644,20 +643,34 @@ object CeuWidgetData {
     private var charAtlasKey: String? = null
     private var charAtlas: Bitmap? = null
 
+    /* temperaturas do widget podem vir em °F (tu=f); bandas/limiares são em °C */
+    private fun toC(ctx: Context, v: Double): Double =
+        if (v.isNaN() || settings(ctx)?.optString("tu", "c") != "f") v else (v - 32.0) * 5.0 / 9.0
+
+    /* neve só é plausível com sensação <9°C e ar <=5°C; fora disso o código
+     * de neve é dado inconsistente e não pode mostrar neve/casaco forçado */
+    private fun snowPlausible(ctx: Context, feel: Double, temp: Double, code: Int): Boolean {
+        if (code !in intArrayOf(71, 73, 75, 77, 85, 86)) return false
+        val f = toC(ctx, if (!feel.isNaN()) feel else temp)
+        val a = toC(ctx, if (!temp.isNaN()) temp else feel)
+        return !f.isNaN() && !a.isNaN() && f < 9.0 && a <= 5.0
+    }
+
     private fun charKey(ctx: Context, feel: Double, temp: Double, code: Int): String? {
         val s = settings(ctx) ?: return null
         if (!s.optBoolean("wchar", true)) return null
-        val t = if (!feel.isNaN()) feel else temp
+        val t = toC(ctx, if (!feel.isNaN()) feel else temp)
         if (t.isNaN()) return null
-        var band = when {
+        val band = when {
             t < -5 -> 0; t < 3 -> 1; t < 9 -> 2; t < 14 -> 3; t < 19 -> 4
             t < 24 -> 5; t < 28 -> 6; t < 33 -> 7; else -> 8
         }
-        val snow = code in intArrayOf(71, 73, 75, 77, 85, 86)
-        if (snow) band = min(band, 2)
-        val rain = code in intArrayOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99)
         val p = if (s.optString("wgender", "mulher") == "homem") "m" else "f"
-        return if (rain && !snow) p + if (band <= 4) "raincold" else "rainhot" else p + band
+        if (snowPlausible(ctx, feel, temp, code)) return p + "snow" + band
+        /* chuva (ou neve inconsistente, que implica precipitação a cair):
+         * mesma roupa da banda + guarda-chuva, em todas as bandas */
+        val rain = code in intArrayOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99)
+        return if (rain) p + "rain" + band else p + band
     }
 
     private fun charPose(ctx: Context, key: String): Int {
@@ -874,12 +887,13 @@ object CeuWidgetData {
         val hiToday = tmax?.optDouble(d0, Double.NaN) ?: Double.NaN
         val loToday = tmin?.optDouble(d0, Double.NaN) ?: Double.NaN
 
-        val light = applyStyle(ctx, v, type, style, code, day, wDp, hDp)
+        val effCode = if (kind(code) == "snow" && !snowPlausible(ctx, feel, temp, code)) 61 else code
+        val light = applyStyle(ctx, v, type, style, effCode, day, wDp, hDp)
         val rawCity = j.optString("_name", "").ifEmpty { "Klima" }
         v.setTextViewText(R.id.w_city, if (style == "nothing") rawCity.uppercase(widgetLocale(lang)) else rawCity)
         v.setTextViewText(R.id.w_temp, deg(temp))
-        setWeatherIcon(v, R.id.w_icon, code, day, light)
-        v.setTextViewText(R.id.w_cond, cond(code, day, lang))
+        setWeatherIcon(v, R.id.w_icon, effCode, day, light)
+        v.setTextViewText(R.id.w_cond, cond(effCode, day, lang))
 
         val feelSuffix = if (!feel.isNaN() && !temp.isNaN() && abs(feel - temp) >= 2.0) " · ${tr(lang, "Sensação")} ${deg(feel)}" else ""
         val hiloTxt = when (type) {
@@ -906,8 +920,10 @@ object CeuWidgetData {
                     continue
                 }
                 v.setTextViewText(CELLS[k][0], safeSub(ht.optString(i), 11, 16))
-                val hc = hCode?.optInt(i, 3) ?: 3
+                val hc0 = hCode?.optInt(i, 3) ?: 3
                 val hd = (hDay?.optInt(i, 1) ?: 1) == 1
+                val htC = toC(ctx, hTemp?.optDouble(i, Double.NaN) ?: Double.NaN)
+                val hc = if (kind(hc0) == "snow" && !htC.isNaN() && htC > 5.0) 61 else hc0
                 setWeatherIcon(v, CELLS[k][1], hc, hd, light)
                 v.setTextViewText(CELLS[k][2], deg(hTemp?.optDouble(i, Double.NaN) ?: Double.NaN))
             }
@@ -922,8 +938,10 @@ object CeuWidgetData {
                 }
                 val hr = safeSub(ht.optString(i), 11, 13)
                 v.setTextViewText(CELLS[k][0], if (hr.isNotEmpty()) "${hr}h" else "")
-                val hc = hCode?.optInt(i, 3) ?: 3
+                val hc0 = hCode?.optInt(i, 3) ?: 3
                 val hd = (hDay?.optInt(i, 1) ?: 1) == 1
+                val htC = toC(ctx, hTemp?.optDouble(i, Double.NaN) ?: Double.NaN)
+                val hc = if (kind(hc0) == "snow" && !htC.isNaN() && htC > 5.0) 61 else hc0
                 setWeatherIcon(v, CELLS[k][1], hc, hd, light)
                 v.setTextViewText(CELLS[k][2], deg(hTemp?.optDouble(i, Double.NaN) ?: Double.NaN))
                 val p = hProb?.optInt(i, 0) ?: 0
