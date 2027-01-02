@@ -98,3 +98,7 @@ linux/atualizar-ceu            # Linux install/update helper
 ```
 
 Run locally: install Rust and Tauri 2 prerequisites, `npm install`, `npm run dev`.
+
+The character's outfit always follows the feels-like temperature band: rain
+only adds an umbrella over that outfit, and snow effects appear only when it
+is actually snowing in cold weather.
