@@ -1156,7 +1156,7 @@ html.wmode #frost{display:none}
  function apply(){
   document.getElementById('charDebugState').textContent=
    ' '+(person==='user'?'Eu 1,76m':'Esposa 1,50m')+' · sensação '+feels+'°'+(rain?' · chuva':'')+(snow?' · neve':'');
-  if(window.Ceu3D)Ceu3D.setDebug({temp:feels,rainMm:rain?2:0,snowCm:snow?1:0,code:snow?73:rain?61:0,
+  if(window.Ceu3D)Ceu3D.setDebug({temp:feels,airTemp:feels,precipMm:(rain||snow)?2:0,rainMm:rain?2:0,snowCm:snow?1:0,code:snow?73:rain?61:0,
    customization:{gender:person==='user'?'homem':'mulher'}});
  }
  panel.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.cd;if(!a)return;
@@ -1173,9 +1173,11 @@ html.wmode #frost{display:none}
 <script src="char-homem.js"></script>
 <script src="char-homem2.js"></script>
 <script src="char-homem2b.js"></script>
+<script src="char-homem3.js"></script>
 <script src="char-mulher.js"></script>
 <script src="char-mulher2.js"></script>
 <script src="char-mulher2b.js"></script>
+<script src="char-mulher3.js"></script>
 <script>
 /* Klima cartoon v11 aprovado: movimentos lentos 30s por estado, ritmo normal, 24-28 desenhos por estado, held drawings a 120fps, sem warp/flow. Frames genéricos anteriores substituídos. (todos-v4, segmento parado do
    protótipo v92) em atlas WebP com alfa, sequência ping-pong a 24 fps nativos, sem
@@ -1183,15 +1185,20 @@ html.wmode #frost{display:none}
    leves do casal: ele cabelo liso escuro repartido de lado e barba; ela cabelo longo
    escuro ondulado e pinta na bochecha. Roupa pelas 9 bandas de sensação térmica
    (mapeamento aprovado); chuva mantém a roupa da banda e acrescenta guarda-chuva na
-   mão (nunca casaco no calor); neve limita à banda fria. Alturas: ele 1,76 m, ela
+   mão (nunca casaco no calor, sem chapéu/boné/leque sob o guarda-chuva);
+   neve só com sensação <9° e ar ≤5° (bandas 0-2, mesma roupa seca da banda),
+   acumulação só com ar ≤2°; código de neve inconsistente cai para chuva/seco
+   da mesma banda, zero neve no calor. Alturas: ele 1,76 m, ela
    1,50 m (0,852x). Cada estado tem still de fallback: se o atlas falhar, a personagem
    continua visível parada. Sem vídeo VP9 (frame transparente no WebView Android). */
 const Ceu3D = (() => {
 'use strict';
 const ASSETS={}, SPRITES={};
-[window.KLIMA_HOMEM,window.KLIMA_HOMEM2,window.KLIMA_HOMEM2B,window.KLIMA_MULHER,window.KLIMA_MULHER2,window.KLIMA_MULHER2B].forEach(o=>{if(o){Object.assign(SPRITES,o.sprites);Object.assign(ASSETS,o.assets);}});
+[window.KLIMA_HOMEM,window.KLIMA_HOMEM2,window.KLIMA_HOMEM2B,window.KLIMA_HOMEM3,window.KLIMA_MULHER,window.KLIMA_MULHER2,window.KLIMA_MULHER2B,window.KLIMA_MULHER3].forEach(o=>{if(o){Object.assign(SPRITES,o.sprites);Object.assign(ASSETS,o.assets);}});
+/* neve bandas 0-2: mesma animação/roupa da banda seca; a cena põe os flocos/manto */
+['m','f'].forEach(p=>{for(let b=0;b<3;b++){if(SPRITES[p+b])SPRITES[p+'snow'+b]=SPRITES[p+b];if(ASSETS[p+b])ASSETS[p+'snow'+b]=ASSETS[p+b];}});
 let canvas=null,ctx=null,visible=false,animOn=true,failed=false,onFail=null;
-let outfit='3',band=3,isDay=true,windKmh=0,snow=false,raining=false,gender='mulher';
+let outfit='3',band=3,isDay=true,windKmh=0,snow=false,snowOk=false,snowAccum=false,raining=false,gender='mulher',airTemp=null,precipMm=0;
 /* Estados fechados: pessoa x 9 bandas de sensação térmica aprovadas.
    O app só escolhe (pessoa, banda) e toca a animação pronta desse estado.
    Proibido: shake/tremor procedural, braços/props soltos sobre corpo parado,
@@ -1204,13 +1211,24 @@ const FADE_MS=350;
 let target={x:.84,y:.725,h:.16},viewW=0,viewH=0,dpr=1,rafId=0,started=false;
 let box={x:0,y:0,w:0,h:0};
 const imgs={},sprites={},badKeys=new Set(),checked=new Set();
-function vkey(){if(raining)return (person==='user'?'m':'f')+(band<=4?'raincold':'rainhot');return STATES[person].bands[band].key;}
+function vkey(){const p=person==='user'?'m':'f';if(snowOk)return p+'snow'+band;if(raining)return p+'rain'+band;return STATES[person].bands[band].key;}
 function effScale(){return STATES[person].heightM/1.76;}
 function bandOf(t){return t<-5?0:t<3?1:t<9?2:t<14?3:t<19?4:t<24?5:t<28?6:t<33?7:8;}
-function outfitOf(temp,rainMm,snowCm,code){
- raining=rainMm>.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
- snow=snowCm>0||[71,73,75,77,85,86].includes(code);
- band=bandOf(temp); if(snow)band=Math.min(band,2);
+function outfitOf(feels,rainMm,snowCm,code,air,precip){
+ /* roupa SEMPRE pela sensação (9 bandas); precipitação nunca troca a banda */
+ band=bandOf(feels);
+ airTemp=(typeof air==='number'&&isFinite(air))?air:feels;
+ precipMm=(typeof precip==='number'&&isFinite(precip))?precip:Math.max(rainMm||0,snowCm||0);
+ const snowCode=snowCm>0||[71,73,75,77,85,86].includes(code);
+ const rainCode=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
+ /* neve só se estiver mesmo a nevar E frio: sensação <9 (bandas 0-2) e ar <=5;
+    manto/acumulação só com ar <=2; ar 3..5 = neve molhada, flocos sem manto */
+ snowOk=snowCode&&feels<9&&airTemp<=5;
+ snowAccum=snowOk&&airTemp<=2;
+ snow=snowOk;
+ /* código de neve inconsistente (ex.: 30°): chuva da mesma banda se houver
+    precipitação, senão seco da mesma banda; zero flocos/manto */
+ raining=!snowOk&&(rainCode||precipMm>.1||rainMm>.1);
  return String(band);
 }
 function alphaCoverage(img,g){
@@ -1305,7 +1323,7 @@ function setState(s){
  lastAuto=s;
  if(debugOverride)s=Object.assign({},s,debugOverride);
  const oldKey=started?vkey():null;
- outfit=outfitOf(s.temp??11,s.rainMm||0,s.snowCm||0,s.code||0);
+ outfit=outfitOf(s.temp??11,s.rainMm||0,s.snowCm||0,s.code||0,s.airTemp,s.precipMm);
  isDay=s.isDay!==false;windKmh=s.windKmh||0;
  target={x:s.targetX??.84,y:s.groundY??.725,h:s.scale??.16};
  animOn=s.anim!==false;
@@ -1332,7 +1350,7 @@ addEventListener('scroll',()=>{if(visible)applyHeroClip();},{passive:true});
 function hide(){visible=false;if(canvas)canvas.style.display='none';stopLoop();}
 function setDebug(o){debugOverride=o;if(lastAuto)setState(lastAuto);}
 return{init,setState,hide,setDebug,states:STATES,widgetExport:()=>{const o={};for(const k in SPRITES){const g=SPRITES[k],runs=[];for(const f of (g.seq||[])){if(runs.length&&runs[runs.length-1][0]===f)runs[runs.length-1][1]++;else runs.push([f,1]);}o[k]={src:g.src,cols:g.cols,fw:g.fw,fh:g.fh,runs};}return o;},set onFail(fn){onFail=fn;},
- debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,windKmh,
+ debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,snowOk,snowAccum,airTemp,precipMm,windKmh,
   spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth),
   keys:Object.keys(SPRITES).sort(),stillKeys:Object.keys(ASSETS).sort(),
   person,bandLabel:BANDS[band][0],crossfade:!!prevKey,debug:!!debugOverride,heightM:STATES[person].heightM,
@@ -2453,6 +2471,14 @@ function kindOf(c){
   if(c === 65 || c === 67 || c === 82) return "heavy"; if((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "rain";
   if((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow"; if(c >= 95) return "storm"; return "cloudy";
 }
+/* código efetivo para cena/ícone/texto do hero: neve só com sensação <9 e
+   ar <=5; inconsistente vira chuva (61) com precipitação, nublado (3) sem */
+function effCodeOf(c){
+  if(kindOf(c.weather_code) !== "snow" && !(c.snowfall > 0)) return c.weather_code;
+  const feels = c.apparent_temperature ?? c.temperature_2m, air = c.temperature_2m ?? feels;
+  if(feels < 9 && air <= 5) return c.weather_code;
+  return (c.precipitation || 0) > .1 || (c.rain || 0) > .1 ? 61 : 3;
+}
 function skyOf(c, day){
   const k = kindOf(c); const g = {clear:"clear",partly:"partly",cloudy:"cloudy",fog:"fog",drizzle:"rain",rain:"rain",heavy:"rain",snow:"snow",storm:"storm"}[k];
   return g + (day ? "-day" : "-night");
@@ -2538,7 +2564,7 @@ const Sky = (() => {
     const rainN = !wet ? 0 : Math.min(420, Math.round(90 + (P.precip || .5) * 90 * (k === "heavy" || k === "storm" ? 1.6 : 1)));
     drops = Array.from({ length: rainN }, () => ({ x: rnd(0, W), y: rnd(-H, H), l: rnd(10, 22), v: rnd(11, 17), a: rnd(.15, .4) }));
     glass = wet ? Array.from({ length: 22 }, () => ({ x: rnd(0, W), y: rnd(0, H * .85), r: rnd(1.5, 4.5), v: Math.random() < .3 ? rnd(.15, .6) : 0 })) : [];
-    flakes = k === "snow" ? Array.from({ length: 140 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.2), v: rnd(.4, 1.3), p: rnd(0, 6) })) : [];
+    flakes = k === "snow" ? Array.from({ length: P.snowAccum === false ? 70 : 140 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.2), v: rnd(.4, 1.3), p: rnd(0, 6) })) : [];
     stars = !day && cover < 85 ? Array.from({ length: 140 }, () => ({ x: rnd(0, W), y: rnd(0, H * .6), r: rnd(.3, 1.2), p: rnd(0, 6), s: rnd(.5, 2) })) : [];
     fogs = k === "fog" ? Array.from({ length: 5 }, (_, i) => ({ x: rnd(-W, 0), y: H * (.15 + i * .12), w: W * rnd(1.4, 2.2), h: H * rnd(.1, .18), v: rnd(.1, .3) })) : [];
     land = null; extras = null;
@@ -2580,7 +2606,7 @@ const Sky = (() => {
     "rain-night": ["#080c12", "#19212c", "#2b3543"], "storm-night": ["#060509", "#1a1626", "#2e2840"], "snow-night": ["#111927", "#2b3951", "#4b5b76"], "fog-night": ["#101318", "#262a31", "#3b4048"]
   };
   function landPal(){
-    const k = P.kind, night = !P.day, wet = ["rain", "heavy", "drizzle", "storm"].includes(k), snow = k === "snow";
+    const k = P.kind, night = !P.day, wet = ["rain", "heavy", "drizzle", "storm"].includes(k), snow = k === "snow" && P.snowAccum !== false;
     const dull = wet || k === "cloudy" || k === "fog";
     const m = (P.month ?? new Date().getMonth());
     const season = m <= 1 || m === 11 ? "w" : m <= 4 ? "sp" : m <= 7 ? "su" : "au";
@@ -2615,8 +2641,8 @@ const Sky = (() => {
       if(snowCap){ mx.fillStyle = rgba("#ffffff", P.day ? .8 : .35); for(let x = 0; x <= W; x += 2){ const y = fn(x), lim = hz - H * .085; if(y < lim) mx.fillRect(x, y, 2, (lim - y) * (.45 + .25 * Math.sin(x * .2)) + 1); } }
       mx.restore();
     };
-    layer(ridgeFn(hz - H * .07, H * .05, false), pal.m1, .6, pal.season === "w" || P.kind === "snow");
-    layer(ridgeFn(hz - H * .045, H * .04, false), pal.m2, 1, P.kind === "snow");
+    layer(ridgeFn(hz - H * .07, H * .05, false), pal.m1, .6, pal.season === "w" || (P.kind === "snow" && P.snowAccum !== false));
+    layer(ridgeFn(hz - H * .045, H * .04, false), pal.m2, 1, P.kind === "snow" && P.snowAccum !== false);
     layer(ridgeFn(hz - H * .012, H * .02, false), pal.m3, 1.2, false);
     const hzg = mx.createLinearGradient(0, hz - H * .05, 0, hz); hzg.addColorStop(0, rgba(pal.hzc, 0)); hzg.addColorStop(1, rgba(pal.hzc, P.day ? .35 : .15));
     mx.fillStyle = hzg; mx.fillRect(0, hz - H * .05, W, H * .05 + 2);
@@ -2660,7 +2686,7 @@ const Sky = (() => {
     const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, h * .4); sh.addColorStop(0, "rgba(0,0,0,.28)"); sh.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 0, h * .4, h * .06, 0, 0, 7); ctx.fill();
     ctx.fillStyle = dim("#5a3e2a"); ctx.fillRect(-h * .04, -h * .1, h * .08, h * .1);
     for(let k = 0; k < 4; k++){ const yb = -h * (.08 + k * .2), w = h * (.36 - k * .075), yt = yb - h * .3, g = ctx.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, dim("#1f4a2c")); g.addColorStop(.6, dim("#2f6a3c")); g.addColorStop(1, dim("#24553a"));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w, yb); ctx.quadraticCurveTo(0, yb + h * .05, w, yb); ctx.lineTo(0, yt); ctx.closePath(); ctx.fill(); if(P.kind === "snow"){ ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(-w * .6, yb - h * .06); ctx.lineTo(0, yt); ctx.lineTo(w * .6, yb - h * .06); ctx.quadraticCurveTo(0, yb - h * .12, -w * .6, yb - h * .06); ctx.fill(); } }
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w, yb); ctx.quadraticCurveTo(0, yb + h * .05, w, yb); ctx.lineTo(0, yt); ctx.closePath(); ctx.fill(); if(P.kind === "snow" && P.snowAccum !== false){ ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(-w * .6, yb - h * .06); ctx.lineTo(0, yt); ctx.lineTo(w * .6, yb - h * .06); ctx.quadraticCurveTo(0, yb - h * .12, -w * .6, yb - h * .06); ctx.fill(); } }
     const cols = ["#ff4a3a", "#ffd23a", "#3ab8ff", "#ff8a2a", "#ffffff", "#7aff7a"];
     for(let k = 0; k < 34; k++){ const v = (k * 0.6180339) % 1, yy = -h * (.12 + v * .78), half = h * .34 * (1 - v * .92) * .9, xx = Math.sin(k * 2.39) * half, on = .55 + .45 * Math.sin(t * .004 + k * 1.7);
       if(night){ ctx.fillStyle = rgba(cols[k % 6], .22 * on); ctx.beginPath(); ctx.arc(xx, yy, h * .03, 0, 7); ctx.fill(); } ctx.fillStyle = rgba(cols[k % 6], night ? on : .9); ctx.beginPath(); ctx.arc(xx, yy, h * .011, 0, 7); ctx.fill(); }
@@ -2762,7 +2788,7 @@ const Sky = (() => {
     "storm-night": ["#060509", "#1d1729"], "snow-night": ["#14121f", "#383650"], "fog-night": ["#0f0e14", "#28262f"]
   };
   function bPal(){
-    const night = !P.day, snow = P.kind === "snow";
+    const night = !P.day, snow = P.kind === "snow" && P.snowAccum !== false;
     return {
       hillFar: snow ? (night ? "#4a4860" : "#c8c9d6") : night ? "#1c1530" : "#3f3d52",
       hillNear: snow ? (night ? "#2f2d40" : "#a9abbb") : night ? "#0e0b18" : "#26242f",
@@ -2980,7 +3006,7 @@ const Sky = (() => {
 
   /* --- MAR --- */
   function buildSea(){
-    const pal = landPal(), hz = Math.round(H * .54), sb = Math.round(H * .655), snow = P.kind === "snow";
+    const pal = landPal(), hz = Math.round(H * .54), sb = Math.round(H * .655), snow = P.kind === "snow" && P.snowAccum !== false;
     const seaT = mixc(pal.lakeB, pal.hzc, P.day ? .4 : .2), seaB = mixc(pal.lakeB, "#06223c", .35);
     const [hc, hx2] = mkc(W, hz + 2);
     const head = x => hz - H * .03 * Math.exp(-Math.pow(x / (W * .3), 2)) - H * .012 * Math.exp(-Math.pow((x - W * .2) / (W * .08), 2));
@@ -3043,7 +3069,7 @@ const Sky = (() => {
 
   /* --- CIDADE junto ao rio --- */
   function buildCity(){
-    const pal = landPal(), hz = Math.round(H * .565), lb = Math.round(H * .635), snow = P.kind === "snow";
+    const pal = landPal(), hz = Math.round(H * .565), lb = Math.round(H * .635), snow = P.kind === "snow" && P.snowAccum !== false;
     const [sc, sx] = mkc(W, hz + 4);
     const far = mixc(pal.m2, pal.hzc, .5), near = P.day ? mixc("#3a4556", pal.hzc, .18) : "#0c111e";
     const wins = [];
@@ -3102,7 +3128,7 @@ const Sky = (() => {
 
   /* --- CAMPO com moinho e eólicas --- */
   function buildField(){
-    const pal = landPal(), hz = Math.round(H * .56), lb = Math.round(H * .645), m = P.month ?? new Date().getMonth(), snow = P.kind === "snow";
+    const pal = landPal(), hz = Math.round(H * .56), lb = Math.round(H * .645), m = P.month ?? new Date().getMonth(), snow = P.kind === "snow" && P.snowAccum !== false;
     const [hc, hx2] = mkc(W, lb + 20);
     const hills = [
       { fn: smoothRidge(hz - H * .02, H * .025, 1.1), c: mixc(pal.m2, pal.hzc, .45) },
@@ -3134,7 +3160,7 @@ const Sky = (() => {
     ctx.save(); ctx.translate(M.x, M.y);
     const wg = ctx.createLinearGradient(-mw, 0, mw, 0); wg.addColorStop(0, nd("#d4d6d8", .55)); wg.addColorStop(1, nd("#ffffff", .55));
     ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(-mw * .55, 0); ctx.lineTo(-mw * .45, -mh); ctx.lineTo(mw * .45, -mh); ctx.lineTo(mw * .55, 0); ctx.fill();
-    ctx.fillStyle = nd(P.kind === "snow" ? "#eef2f7" : "#7b4a33", .5); ctx.beginPath(); ctx.moveTo(-mw * .55, -mh); ctx.lineTo(0, -mh - mw * .55); ctx.lineTo(mw * .55, -mh); ctx.fill();
+    ctx.fillStyle = nd(P.kind === "snow" && P.snowAccum !== false ? "#eef2f7" : "#7b4a33", .5); ctx.beginPath(); ctx.moveTo(-mw * .55, -mh); ctx.lineTo(0, -mh - mw * .55); ctx.lineTo(mw * .55, -mh); ctx.fill();
     ctx.fillStyle = nd("#3a3330", .5); ctx.fillRect(-mw * .12, -mh * .35, mw * .24, mh * .35);
     if(!P.day){ ctx.fillStyle = "#ffd68a"; ctx.fillRect(-mw * .1, -mh * .7, mw * .2, mh * .12); }
     const a0 = t * .0009 * spd, R = mh * .85; ctx.translate(-mw * .15, -mh * .9);
@@ -3150,7 +3176,7 @@ const Sky = (() => {
 
   /* --- ALDEIA de serra --- */
   function buildVillage(){
-    const pal = landPal(), hz = Math.round(H * .53), lb = Math.round(H * .64), snow = P.kind === "snow";
+    const pal = landPal(), hz = Math.round(H * .53), lb = Math.round(H * .64), snow = P.kind === "snow" && P.snowAccum !== false;
     const [vc, vx] = mkc(W, lb + 30);
     const r1 = ridgeFn(hz - H * .07, H * .05, false), r2 = ridgeFn(hz - H * .02, H * .035, false);
     [[r1, mixc(pal.m1, pal.hzc, .2), pal.season === "w" || snow], [r2, pal.m2, snow]].forEach(([fn, c, cap]) => { vx.beginPath(); vx.moveTo(0, lb + 30); for(let x = 0; x <= W; x += 3) vx.lineTo(x, fn(x)); vx.lineTo(W, lb + 30); vx.closePath();
@@ -4577,7 +4603,7 @@ const Sky = (() => {
   );
   function buildMonument(){
     const M = MONUMENTS.find(m => m.id === P.monument); if(!M){ buildLand(); return; }
-    const pal = landPal(), u = H / 1000, snow = P.kind === "snow";
+    const pal = landPal(), u = H / 1000, snow = P.kind === "snow" && P.snowAccum !== false;
     const water = ["water", "sea", "falls"].includes(M.ground);
     const by = Math.round(H * (water ? .575 : .635)), lb = Math.round(H * .645);
     const [mc, mx] = mkc(W, by + 6);
@@ -5212,11 +5238,11 @@ function makeWidgetScenes(force){
 function widgetPlace(){ return cfg.wplace === "gps" ? store.get("ceu.lastAuto") : (favs().find(f => pkey(f) === cfg.wplace) || store.get("ceu.lastAuto")); }
 function exportWidgetChar(wex){
   if(!TAURI || WMODE || !IS_ANDROID || !cfg.wchar || exportWidgetChar.busy) return;
-  if(store.get("ceu.wcharV") === "v11-1") return;
-  const keys = Object.keys(wex || {}); if(keys.length < 22) return;
+  if(store.get("ceu.wcharV") === "v15-1") return;
+  const keys = Object.keys(wex || {}); if(keys.length < 42) return;
   exportWidgetChar.busy = true;
   const step = () => { const k = keys.shift();
-    if(!k){ exportWidgetChar.busy = false; store.set("ceu.wcharV", "v11-1"); return; }
+    if(!k){ exportWidgetChar.busy = false; store.set("ceu.wcharV", "v15-1"); return; }
     TAURI.invoke("save_widget_image", { name: `ceu-char-${k}.png`, b64: wex[k].src }).then(step, () => { exportWidgetChar.busy = false; }); };
   step();
 }
@@ -5423,10 +5449,12 @@ function renderHeader(){
   $("#dots").innerHTML = n < 2 ? "" : (cfg.showGps ? pin.replace("%", state.sel < 0 ? "on" : "") : "") + f.map((_, i) => `<i class="${i === state.sel ? "on" : ""}"></i>`).join("");
 }
 function outfitOf(c){
-  const at = c.apparent_temperature ?? c.temperature_2m, k = kindOf(c.weather_code);
-  const wet = ["rain", "heavy", "drizzle", "storm"].includes(k) || ((c.precipitation || 0) >= .1 && k !== "snow");
+  const at = c.apparent_temperature ?? c.temperature_2m, air = c.temperature_2m ?? at, k0 = kindOf(c.weather_code);
+  const snowOk = k0 === "snow" && at < 9 && air <= 5; /* neve inconsistente não força casaco */
+  const k = snowOk ? "snow" : k0;
+  const wet = ["rain", "heavy", "drizzle", "storm"].includes(k) || (c.precipitation || 0) >= .1;
   let o;
-  if(k === "snow" || at < 6) o = { coat: "#2f4a6b", long: true, scarf: true, scarfc: "#c9503c", hat: "beanie", hatc: "#d8c9a8", pants: "#2b2f3a" };
+  if(at < 6) o = { coat: "#2f4a6b", long: true, scarf: true, scarfc: "#c9503c", hat: "beanie", hatc: "#d8c9a8", pants: "#2b2f3a" };
   else if(at < 13) o = { coat: "#a8743f", long: true, scarf: at < 9, scarfc: "#e0b04a", pants: "#3a3530" };
   else if(at < 19) o = { coat: "#4f7a64", long: false, pants: "#3d4352" };
   else if(at < 26) o = { coat: "#ece6d8", long: false, pants: "#5a6c84" };
@@ -5444,7 +5472,15 @@ function renderAll(){
   const fc = d.fc, cur = fc.current, H = fc.hourly;
   const key = cur.time.slice(0, 13), di = todayIndex(fc);
   let idx = H.time.findIndex(t => t.slice(0, 13) === key); if(idx < 0) idx = 0;
-  const skyKey = skyOf(cur.weather_code, cur.is_day);
+  /* neve só com sensação <9 e ar <=5; código inconsistente vira chuva (com
+     precipitação) ou nublado seco, sem flocos/manto; manto só com ar <=2 */
+  const feelsNow = cur.apparent_temperature ?? cur.temperature_2m, airNow = cur.temperature_2m ?? feelsNow;
+  const precipNow = Math.max(cur.precipitation || 0, cur.rain || 0, cur.showers || 0, (H.precipitation && H.precipitation[idx]) || 0);
+  const snowCodeNow = kindOf(cur.weather_code) === "snow" || (cur.snowfall || 0) > 0;
+  const snowOkNow = snowCodeNow && feelsNow < 9 && airNow <= 5;
+  const snowAccumNow = snowOkNow && airNow <= 2;
+  const effKind = snowCodeNow && !snowOkNow ? (precipNow > .1 ? "rain" : "cloudy") : kindOf(cur.weather_code);
+  const skyKey = (effKind === "drizzle" || effKind === "heavy" ? "rain" : effKind) + (cur.is_day ? "-day" : "-night");
   document.body.dataset.sky = skyKey; applyKlimaMode(cur.is_day);
   const nc0 = nowcastInfo(fc);
   const p0 = state.place || {}; koppenEnsure(p0);
@@ -5456,7 +5492,7 @@ function renderAll(){
      Se o WebGL falhar, fica a personagem 2D de sempre (fallback). */
   const ceu3dOn = cfg.person && !WMODE && cfg.anim !== "off" && sceneNow !== "gothic" && sceneNow !== "sky"
     && typeof Ceu3D !== "undefined" && Ceu3D.init($("#sky3d"));
-  const skyParams = { sky: skyKey, kind: kindOf(cur.weather_code), day: !!cur.is_day, cloud: cur.cloud_cover ?? 50, wind: cur.wind_speed_10m,
+  const skyParams = { sky: skyKey, kind: effKind, snowAccum: snowAccumNow, day: !!cur.is_day, cloud: cur.cloud_cover ?? 50, wind: cur.wind_speed_10m,
     precip: Math.max(cur.precipitation || 0, nc0 ? (nc0[0].v || 0) * 4 : 0, (H.precipitation && H.precipitation[idx]) || 0), moonTh: moonInfo().th, still: cfg.anim === "static", off: cfg.anim === "off",
     scene: sceneNow, monument: monId, xmas: isXmas(), person: cfg.person && !WMODE, person3d: !!ceu3dOn, outfit: outfitOf(cur), warm: goldenHour(fc, di), month: seasonMonth(p0.lat) };
   try{ Sky.set(skyParams); document.body.classList.toggle("land", cfg.scene !== "sky" && cfg.anim !== "off"); }catch(e){ console.error(e); }
@@ -5471,6 +5507,9 @@ function renderAll(){
       const pd = (cur.time || "").slice(0, 10).split("-").map(Number);
       Ceu3D.setState({
         temp: cur.apparent_temperature ?? cur.temperature_2m,
+        airTemp: cur.temperature_2m,
+        precipMm: Math.max(cur.precipitation || 0, cur.rain || 0, cur.showers || 0,
+          nc0 ? (nc0[0].v || 0) * 4 : 0, (H.precipitation && H.precipitation[idx]) || 0),
         rainMm: Math.max(cur.rain || 0, cur.showers || 0, cur.precipitation || 0,
           nc0 ? (nc0[0].v || 0) * 4 : 0, (H.precipitation && H.precipitation[idx]) || 0),
         snowCm: Math.max(cur.snowfall || 0, (H.snowfall && H.snowfall[idx]) || 0),
@@ -5548,7 +5587,7 @@ function renderHero(fc, idx, di, w){
   $("#heroTxt").innerHTML = `
     <div class="h-a">
       <div class="h-temp">${RT(c.temperature_2m)}<sup>°</sup></div>
-      <div class="h-cond">${icon(c.weather_code, c.is_day)}<span>${esc(condTxt(c.weather_code, c.is_day))}</span></div>
+      <div class="h-cond">${icon(effCodeOf(c), c.is_day)}<span>${esc(condTxt(effCodeOf(c), c.is_day))}</span></div>
       ${koppenBadgeHTML()}
     </div>
     <div class="h-b">
@@ -7454,10 +7493,10 @@ function renderDesktopWidget(fc, idx){
   $("#dwCity").textContent = (state.place && state.place.name) || "Klima";
   $("#dwUpd").textContent = state.data && state.data.ts ? new Date(state.data.ts).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) : "";
   $("#dwTemp").textContent = RT(c.temperature_2m) + "°";
-  $("#dwCond").textContent = condTxt(c.weather_code, c.is_day);
+  $("#dwCond").textContent = condTxt(effCodeOf(c), c.is_day);
   const di = Math.max(0, D.time.indexOf(String(c.time || H.time[idx]).slice(0, 10)));
   $("#dwHilo").textContent = `↑ ${RT(D.temperature_2m_max[di])}°   ↓ ${RT(D.temperature_2m_min[di])}°`;
-  $("#dwIco").innerHTML = icon(c.weather_code, c.is_day);
+  $("#dwIco").innerHTML = icon(effCodeOf(c), c.is_day);
   const autoN = Math.max(3, Math.min(8, Math.floor((innerWidth - 30) / 60)));
   const nh = KDE && KO.nh && !KO.nhAuto ? Math.max(3, Math.min(8, +KO.nh)) : autoN; $("#dwHours").style.gridTemplateColumns = `repeat(${nh},1fr)`;
   let h = ""; for(let k = 1; k <= nh && idx + k < H.time.length; k++){ const i = idx + k; h += `<div><span>${H.time[i].slice(11, 13)}h</span>${icon(H.weather_code[i], H.is_day[i])}<b>${RT(H.temperature_2m[i])}°</b></div>`; }
