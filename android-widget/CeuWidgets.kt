@@ -697,7 +697,7 @@ object CeuWidgetData {
             charAtlasKey = key
         }
         val atlas = charAtlas ?: return null
-        val fw = if (key.startsWith("m")) 192 else 168
+        val fw = when { key.startsWith("m") -> 192; key.contains("rain") -> 224; else -> 168 }
         val fh = if (key.startsWith("m")) 276 else 328
         val cols = max(1, atlas.width / fw)
         val x = (pose % cols) * fw
