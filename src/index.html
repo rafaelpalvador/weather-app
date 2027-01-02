@@ -374,7 +374,7 @@ body.glass .h-temp{text-shadow:0 2px 30px rgba(0,0,0,.25)}
 .hero{text-shadow:0 1px 3px rgba(0,0,0,.28),0 2px 22px rgba(0,0,0,.3)!important}
 body.corner .top{display:flex;gap:8px}
 body.corner .ttl{order:-1;flex:1;text-align:left}
-body.corner #cityBtn{order:1} body.corner #shareBtn{order:2} body.corner #setBtn{order:3}
+body.corner #cityBtn{order:1} body.corner #mapBtn{order:2} body.corner #setBtn{order:3}
 body.corner .city{font-size:21px}
 body.corner .dots,body.corner .sub{justify-content:flex-start}
 body.corner .dots{margin-left:22px}
@@ -1073,7 +1073,7 @@ html.wmode #frost{display:none}
       <div class="dots" id="dots"></div>
       <div class="sub loading" id="sub"><span id="subTxt">Getting your location…</span></div>
     </div>
-    <button class="ib" id="shareBtn" aria-label="Share the weather"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-7"/></svg></button>
+    <button class="ib" id="mapBtn" aria-label="Map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
     <button class="ib" id="setBtn" aria-label="More options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg></button>
   </header>
 
@@ -2369,7 +2369,7 @@ function setLang(l){
 function applyStaticI18n(){
   const set = (sel, txt) => { const el = document.querySelector(sel); if(el) el.textContent = txt; };
   const setA = (sel, txt) => { const el = document.querySelector(sel); if(el) el.setAttribute("aria-label", txt); };
-  setA("#cityBtn", t("Cidades")); setA("#setBtn", t("Mais opções")); setA("#shareBtn", t("Partilhar o tempo"));
+  setA("#cityBtn", t("Cidades")); setA("#setBtn", t("Mais opções")); setA("#mapBtn", t("Mapa"));
   if(typeof renderDash === "function") renderDash();
   const q = $("#q"); if(q) q.placeholder = t("Adicionar cidade (ex.: Joinville)");
   const h3s = document.querySelectorAll("#searchSheet h3"); if(h3s[0]) h3s[0].textContent = t("Locais");
@@ -6721,7 +6721,7 @@ $("#results").addEventListener("click", e => {
   }
 });
 $("#cityBtn").addEventListener("click", () => { $("#q").value = ""; renderResults(null); openSheet("#searchSheet"); fetchListNow(); });
-$("#shareBtn").addEventListener("click", () => shareWeather());
+$("#mapBtn").addEventListener("click", () => MX.open());
 $("#ttl").addEventListener("click", () => $("#cityBtn").click());
 
 /* deslizar entre locais */
