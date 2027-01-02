@@ -808,7 +808,6 @@ body.glass #bbar{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(25
 .dash-btn.drop-target{background:rgba(94,230,168,.28);color:#fff;outline:2px solid rgba(94,230,168,.75)}
 body.has-warn .dash-btn[data-page="home"]::after{content:"";position:absolute;top:5px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:#ffb340;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
 
-.dash-map{flex:0 0 48px}
 /* Liquid Glass: lente de seleção (protótipo aprovado pelo Rafa 27/12/2026)
    Uma só cópia dentro da bolha; itens reais recortados por máscara sob a
    elipse da bolha, sem fragmentos nem duplicação. Assentada, a bolha é uma
@@ -862,7 +861,6 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
   .dash-btn svg{width:18px;height:18px}
   .dash-btn:hover{background:rgba(138,184,255,.14);color:#fff}
   .dash-btn.on:hover{background:rgba(138,184,255,.26)}
-  .dash-map{flex:0 0 auto}
   body.has-warn .dash-btn[data-page="home"]::after{top:7px;right:8px}
   .eb-only-wide{display:inline-flex}
 }
@@ -877,7 +875,7 @@ html.wmode #bbar,html.wmode #editBar,html.wmode #pageHead{display:none!important
   .cd{padding:13px 13px 14px}
   .cl{gap:6px;letter-spacing:.05em;font-size:calc(10.5px*var(--fsm))}
   .cl svg{width:13px;height:13px;padding:4px;border-radius:8px}
-  .dash-btn{font-size:9.5px}.dash-map{flex-basis:44px}
+  .dash-btn{font-size:9.5px}
   .wp-grid{grid-template-columns:1fr}
   .cd[data-sz="2x1"] .cb.cb-split,.cd[data-sz="full"] .cb.cb-split{gap:10px 12px}
 }
@@ -7530,8 +7528,7 @@ function lgLetters(label){
 function lgCloneRow(){
   const warn = document.body.classList.contains("has-warn") ? `<span class="lg-warn"></span>` : "";
   return `<div class="lg-clone" aria-hidden="true">` +
-    PAGES.map(([id, label, icon]) => `<div class="dash-btn" data-lg="${id}">${ci(icon, 20)}<span>${lgLetters(t(label))}</span>${id === "home" ? warn : ""}</div>`).join("") +
-    `<div class="dash-btn dash-map" data-lg="map">${ci("map", 20)}<span>${lgLetters(t("Mapa"))}</span></div></div>`;
+    PAGES.map(([id, label, icon]) => `<div class="dash-btn" data-lg="${id}">${ci(icon, 20)}<span>${lgLetters(t(label))}</span>${id === "home" ? warn : ""}</div>`).join("") + `</div>`;
 }
 function lgLensHTML(){
   return `<div class="lg-bubble" id="lgBubble" aria-hidden="true"><div class="lg-lenswrap">${lgCloneRow()}</div><div class="lg-sheen"></div></div>`;
@@ -7572,9 +7569,9 @@ function lgMeasure(){
   LG.padX = wrap ? wrap.offsetLeft : 5; LG.padY = wrap ? wrap.offsetTop : 5;
   LG.allItems = [...bar.querySelectorAll(".lg-items .dash-btn")].map(b => {
     const r = b.getBoundingClientRect();
-    return { id: b.dataset.page || "map", cx: r.left - br.left + r.width / 2, w: r.width };
+    return { id: b.dataset.page, cx: r.left - br.left + r.width / 2, w: r.width };
   });
-  LG.items = LG.allItems.filter(i => i.id !== "map");
+  LG.items = LG.allItems;
   LG.cloneItems = [...bar.querySelectorAll(".lg-clone .dash-btn")];
   return { bar, br, items: LG.items };
 }
@@ -7739,8 +7736,7 @@ function renderDash(){
   const bar = $("#bbar"); if(!bar) return;
   document.body.dataset.page = activePage;
   bar.innerHTML = `<div class="lg-items">` + PAGES.map(([id, label, icon]) =>
-    `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" title="${t(label)} (Ctrl+${PAGE_KEYS.indexOf(id) + 1})" aria-keyshortcuts="Control+${PAGE_KEYS.indexOf(id) + 1}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 20)}<span>${t(label)}</span></button>`).join("") +
-    `<button type="button" class="dash-btn dash-map" id="dashMap" aria-label="${t("Mapa")}">${ci("map", 20)}<span>${t("Mapa")}</span></button></div>` + lgLensHTML();
+    `<button type="button" class="dash-btn${id === activePage ? " on" : ""}" data-page="${id}" title="${t(label)} (Ctrl+${PAGE_KEYS.indexOf(id) + 1})" aria-keyshortcuts="Control+${PAGE_KEYS.indexOf(id) + 1}" aria-current="${id === activePage ? "page" : "false"}">${ci(icon, 20)}<span>${t(label)}</span></button>`).join("") + `</div>` + lgLensHTML();
   lgInitDrag(); requestAnimationFrame(lgTarget);
   const title = $("#pageTitle"); if(title) title.textContent = pageLabel(activePage);
   const edit = $("#editCards");
@@ -7886,7 +7882,6 @@ function openWidgetPicker(){ renderWidgetPicker(); openSheet("#widgetSheet"); }
 
 $("#bbar").addEventListener("click", e => {
   if(LG.suppressClick) return;
-  if(e.target.closest("#dashMap")){ MX.open(); return; }
   const b = e.target.closest("[data-page]"); if(b) setPage(b.dataset.page);
 });
 $("#editCards").addEventListener("click", () => setEditingCards(true));
