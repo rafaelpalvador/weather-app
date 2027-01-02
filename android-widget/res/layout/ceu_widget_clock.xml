@@ -22,4 +22,5 @@
             <TextView android:id="@+id/w_hilo" android:layout_width="0dp" android:layout_height="wrap_content" android:text="↑24° ↓14°" android:textColor="#C2FFFFFF" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#38000000" android:shadowDy="1" android:shadowRadius="2" android:layout_marginStart="8dp" android:layout_weight="1" />
         </LinearLayout>
     </LinearLayout>
+    <ImageView android:id="@+id/w_char" android:layout_width="62dp" android:layout_height="90dp" android:layout_gravity="bottom|end" android:layout_marginEnd="4dp" android:layout_marginBottom="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
 </FrameLayout>

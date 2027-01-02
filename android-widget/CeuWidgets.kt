@@ -1,5 +1,6 @@
 package app.ceu.tempo
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,8 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.location.Location
 import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -53,6 +56,7 @@ import kotlin.math.sqrt
  * mau tempo (IPMA/MeteoAlarm) e o resumo da manhã, se ligados nas definições. */
 object CeuWidgetData {
     const val ACTION_REFRESH = "app.ceu.tempo.WIDGET_REFRESH"
+    const val ACTION_CHAR_TICK = "app.ceu.tempo.WIDGET_CHAR_TICK"
     private const val PREFS = "ceu_widget"
     private const val FILE = "ceu-widget.json"
     /* Mantém cada bitmap ARGB_8888 abaixo de ~840 KB para nunca exceder o limite de 1 MB do Binder nos RemoteViews */
@@ -632,6 +636,143 @@ object CeuWidgetData {
         v.setInt(id, "setColorFilter", tint)
     }
 
+    /* Personagem animado no widget: RemoteViews nao corre animacao livre, por
+     * isso o boneco move-se trocando o frame do atlas exportado pelo app
+     * (ceu-char-<estado>.png) a cada 500 ms via alarme, so com o ecra ligado.
+     * O ritmo lento v11 (gesto 2-2,8 s, descanso neutro) le-se bem a 2 fps.
+     * Pessoa escolhida e roupa pela sensacao/tempo vem de ceu-widget.json. */
+    private var charAtlasKey: String? = null
+    private var charAtlas: Bitmap? = null
+
+    private fun charKey(ctx: Context, feel: Double, temp: Double, code: Int): String? {
+        val s = settings(ctx) ?: return null
+        if (!s.optBoolean("wchar", true)) return null
+        val t = if (!feel.isNaN()) feel else temp
+        if (t.isNaN()) return null
+        var band = when {
+            t < -5 -> 0; t < 3 -> 1; t < 9 -> 2; t < 14 -> 3; t < 19 -> 4
+            t < 24 -> 5; t < 28 -> 6; t < 33 -> 7; else -> 8
+        }
+        val snow = code in intArrayOf(71, 73, 75, 77, 85, 86)
+        if (snow) band = min(band, 2)
+        val rain = code in intArrayOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99)
+        val p = if (s.optString("wgender", "mulher") == "homem") "m" else "f"
+        return if (rain && !snow) p + if (band <= 4) "raincold" else "rainhot" else p + band
+    }
+
+    private fun charPose(ctx: Context, key: String): Int {
+        val runs = settings(ctx)?.optJSONObject("wcharSeq")?.optJSONArray(key) ?: return 0
+        var total = 0
+        for (i in 0 until runs.length()) total += runs.optJSONArray(i)?.optInt(1, 0) ?: 0
+        if (total <= 0) return 0
+        var at = ((SystemClock.elapsedRealtime() / 1000.0 * 120) % total).toInt()
+        for (i in 0 until runs.length()) {
+            val r = runs.optJSONArray(i) ?: continue
+            val hold = r.optInt(1, 0)
+            if (at < hold) return r.optInt(0, 0)
+            at -= hold
+        }
+        return 0
+    }
+
+    private fun charBitmap(ctx: Context, key: String, pose: Int): Bitmap? = try {
+        if (charAtlasKey != key || charAtlas == null) {
+            val dir = settingsFile(ctx)?.parentFile
+            val f = dir?.let { File(it, "ceu-char-$key.png") }
+            charAtlas = if (f != null && f.exists() && f.length() > 0L) decodeArgb(f) else null
+            charAtlasKey = key
+        }
+        val atlas = charAtlas ?: return null
+        val fw = if (key.startsWith("m")) 192 else 168
+        val fh = if (key.startsWith("m")) 276 else 328
+        val cols = max(1, atlas.width / fw)
+        val x = (pose % cols) * fw
+        val y = (pose / cols) * fh
+        if (x + fw > atlas.width || y + fh > atlas.height) null
+        else {
+            val cell = Bitmap.createBitmap(atlas, x, y, fw, fh)
+            val th = 220
+            val tw = max(1, fw * th / fh)
+            val out = Bitmap.createScaledBitmap(cell, tw, th, true)
+            if (out !== cell) cell.recycle()
+            out
+        }
+    } catch (_: Throwable) { null }
+
+    private fun applyChar(ctx: Context, v: RemoteViews, feel: Double, temp: Double, code: Int) {
+        try {
+            val key = charKey(ctx, feel, temp, code)
+            val bmp = key?.let { charBitmap(ctx, it, charPose(ctx, it)) }
+            if (bmp != null) {
+                v.setImageViewBitmap(R.id.w_char, bmp)
+                v.setViewVisibility(R.id.w_char, View.VISIBLE)
+            } else {
+                v.setViewVisibility(R.id.w_char, View.GONE)
+            }
+        } catch (_: Throwable) {
+            try { v.setViewVisibility(R.id.w_char, View.GONE) } catch (_: Throwable) {}
+        }
+    }
+
+    private fun applyOpacity(ctx: Context, v: RemoteViews) {
+        val o = (settings(ctx)?.optInt("wopacity", 100) ?: 100).coerceIn(40, 100) / 100f
+        try { v.setFloat(R.id.w_root, "setAlpha", o) } catch (_: Throwable) {}
+    }
+
+    fun scheduleCharTick(ctx: Context) {
+        try {
+            val s = settings(ctx) ?: return
+            if (!s.optBoolean("wchar", true)) return
+            val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            if (pm != null && !pm.isInteractive) return
+            val mgr = AppWidgetManager.getInstance(ctx)
+            val any = listOf(CeuWidgetMini::class.java, CeuWidgetSmall::class.java, CeuWidgetHours::class.java,
+                CeuWidgetDays::class.java, CeuWidgetScene::class.java, CeuWidgetClock::class.java,
+                CeuWidgetCompact::class.java).any {
+                try { mgr.getAppWidgetIds(ComponentName(ctx, it)).isNotEmpty() } catch (_: Throwable) { false }
+            }
+            if (!any) return
+            val intent = Intent(ctx, CeuWidgetSmall::class.java).setAction(ACTION_CHAR_TICK)
+            val pi = PendingIntent.getBroadcast(ctx, 977, intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 500, pi)
+        } catch (_: Throwable) {}
+    }
+
+    fun charTick(ctx: Context) {
+        try {
+            val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            if (pm != null && !pm.isInteractive) return
+            val j = cached(ctx) ?: return
+            val cur = j.optJSONObject("current")
+            val feel = cur?.optDouble("apparent_temperature", Double.NaN) ?: Double.NaN
+            val temp = cur?.optDouble("temperature_2m", Double.NaN) ?: Double.NaN
+            val code = cur?.optInt("weather_code", 3) ?: 3
+            val key = charKey(ctx, feel, temp, code) ?: return
+            val bmp = charBitmap(ctx, key, charPose(ctx, key)) ?: return
+            val mgr = AppWidgetManager.getInstance(ctx)
+            val all = listOf(
+                Pair(CeuWidgetMini::class.java, "mini"), Pair(CeuWidgetSmall::class.java, "small"),
+                Pair(CeuWidgetHours::class.java, "hours"), Pair(CeuWidgetDays::class.java, "days"),
+                Pair(CeuWidgetScene::class.java, "scene"), Pair(CeuWidgetClock::class.java, "clock"),
+                Pair(CeuWidgetCompact::class.java, "compact"))
+            for ((cls, type) in all) {
+                val ids = try { mgr.getAppWidgetIds(ComponentName(ctx, cls)) } catch (_: Throwable) { IntArray(0) }
+                for (id in ids) {
+                    try {
+                        val (wDp, hDp) = widgetSizeDp(ctx, mgr.getAppWidgetOptions(id), type)
+                        val v = RemoteViews(ctx.packageName, layoutFor(type, wDp, hDp))
+                        v.setImageViewBitmap(R.id.w_char, bmp)
+                        v.setViewVisibility(R.id.w_char, View.VISIBLE)
+                        mgr.partiallyUpdateAppWidget(id, v)
+                    } catch (_: Throwable) {}
+                }
+            }
+            scheduleCharTick(ctx)
+        } catch (_: Throwable) {}
+    }
+
     fun render(ctx: Context, type: String, opts: Bundle? = null): RemoteViews {
         val style = settings(ctx)?.optString("wstyle", "liquid") ?: "liquid"
         val lang = widgetLang(ctx)
@@ -671,6 +812,9 @@ object CeuWidgetData {
             setWeatherIcon(v, R.id.w_icon, 3, true, light)
             v.setTextViewText(R.id.w_cond, if (settings(ctx) == null) tr(lang, "Abre o app para definir o local") else tr(lang, "A obter a previsão…"))
             v.setTextViewText(R.id.w_hilo, "")
+            applyOpacity(ctx, v)
+            applyChar(ctx, v, Double.NaN, 11.0, 3)
+            scheduleCharTick(ctx)
             return v
         }
 
@@ -790,6 +934,9 @@ object CeuWidgetData {
                 v.setTextViewText(CELLS[k][3], if (p >= 20) "$p%" else "")
             }
         }
+        applyOpacity(ctx, v)
+        applyChar(ctx, v, feel, temp, code)
+        scheduleCharTick(ctx)
         return v
     }
 
@@ -1269,6 +1416,10 @@ abstract class CeuWidgetBase(private val widgetType: String) : AppWidgetProvider
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
         if (intent.action == CeuWidgetData.ACTION_REFRESH) refreshAsync(ctx)
+        if (intent.action == CeuWidgetData.ACTION_CHAR_TICK) {
+            val app = ctx.applicationContext
+            thread { try { CeuWidgetData.charTick(app) } catch (_: Throwable) {} }
+        }
     }
 }
 
