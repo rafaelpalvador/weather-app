@@ -1177,7 +1177,7 @@ html.wmode #frost{display:none}
 <script src="char-mulher2.js"></script>
 <script src="char-mulher2b.js"></script>
 <script>
-/* Klima cartoon v9 aprovado: 15s por estado, 24-28 desenhos por estado, held drawings a 120fps, sem warp/flow. Frames genéricos anteriores substituídos. (todos-v4, segmento parado do
+/* Klima cartoon v11 aprovado: movimentos lentos 30s por estado, ritmo normal, 24-28 desenhos por estado, held drawings a 120fps, sem warp/flow. Frames genéricos anteriores substituídos. (todos-v4, segmento parado do
    protótipo v92) em atlas WebP com alfa, sequência ping-pong a 24 fps nativos, sem
    interpolação, sem warp, sem tremor e sem redesenhar o rosto frame a frame. Só traços
    leves do casal: ele cabelo liso escuro repartido de lado e barba; ela cabelo longo
@@ -1275,7 +1275,7 @@ function draw(now){
   const gg=SPRITES[k]||g,im=sprites[k];
   ctx.save();ctx.globalAlpha=alpha;
   if(im&&im.complete&&im.naturalWidth&&!badKeys.has(k)){
-   const tick=animOn?Math.floor(now/1000*(gg.fps||24)*1.4):0; /* holds mais curtos: movimento mais fluido */
+   const tick=animOn?Math.floor(now/1000*(gg.fps||24)):0; /* v11: ritmo normal, gesto 2-2,8s e descanso neutro */
    const frame=gg.seq&&gg.seq.length?gg.seq[tick%gg.seq.length]:(tick%(gg.frames||1));
    ctx.drawImage(im,(frame%gg.cols)*gg.fw,Math.floor(frame/gg.cols)*gg.fh,gg.fw,gg.fh,dx,dy,cropW,cropH);
   }else{loadSprite(k);const st=imgs[k]||loadStill(k);
@@ -1331,7 +1331,7 @@ function applyHeroClip(){
 addEventListener('scroll',()=>{if(visible)applyHeroClip();},{passive:true});
 function hide(){visible=false;if(canvas)canvas.style.display='none';stopLoop();}
 function setDebug(o){debugOverride=o;if(lastAuto)setState(lastAuto);}
-return{init,setState,hide,setDebug,states:STATES,set onFail(fn){onFail=fn;},
+return{init,setState,hide,setDebug,states:STATES,widgetExport:()=>{const o={};for(const k in SPRITES){const g=SPRITES[k],runs=[];for(const f of (g.seq||[])){if(runs.length&&runs[runs.length-1][0]===f)runs[runs.length-1][1]++;else runs.push([f,1]);}o[k]={src:g.src,cols:g.cols,fw:g.fw,fh:g.fh,runs};}return o;},set onFail(fn){onFail=fn;},
  debug:()=>({outfit,gender,band,key:vkey(),badKeys:[...badKeys],visible,animOn,target,raining,snow,windKmh,
   spriteReady:!!(sprites[vkey()]&&sprites[vkey()].complete&&sprites[vkey()].naturalWidth),
   keys:Object.keys(SPRITES).sort(),stillKeys:Object.keys(ASSETS).sort(),
@@ -1348,7 +1348,7 @@ const $ = s => document.querySelector(s);
 const isNum = v => typeof v === "number" && isFinite(v);
 const R = v => isNum(v) ? Math.round(v) : "–";
 /* definições guardadas */
-const CFG0 = { lang: "en", units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, personGender: "mulher", skinTone: 1, hairColor: "castanho", hairStyle: "curto", beard: true, clothColor: null, autoEvents: true, design: "koppen", klima: "auto", wstyle: "liquid", wblur: false, hidden: [], cardOrder: [], cardLayout: null, fsize: "normal", hiAcc: false, wplace: "gps", showGps: true, ntfRain: false, ntfWarn: false, ntfMorn: false, ntfMornH: 7 };
+const CFG0 = { lang: "en", units: { t: "c", w: "kmh", p: "mm", pr: "hpa" }, sync: 15, wsync: 30, anim: "on", scene: "monument", monument: "auto", xmas: "auto", layout: "corner", person: true, personGender: "mulher", skinTone: 1, hairColor: "castanho", hairStyle: "curto", beard: true, clothColor: null, autoEvents: true, design: "koppen", klima: "auto", wstyle: "liquid", wblur: false, wopacity: 100, wchar: true, wcharPos: "a", hidden: [], cardOrder: [], cardLayout: null, fsize: "normal", hiAcc: false, wplace: "gps", showGps: true, ntfRain: false, ntfWarn: false, ntfMorn: false, ntfMornH: 7 };
 const cfg = (() => { const c = store0("ceu.cfg") || {}; const m = { ...CFG0, ...c, units: { ...CFG0.units, ...(c.units || {}) } };
   if(c.autoEvents === undefined) m.autoEvents = c.xmas !== "off"; /* migração: Natal desligado -> datas automáticas Não */
   return m; })();
@@ -5210,14 +5210,27 @@ function makeWidgetScenes(force){
   setTimeout(step, 900);
 }
 function widgetPlace(){ return cfg.wplace === "gps" ? store.get("ceu.lastAuto") : (favs().find(f => pkey(f) === cfg.wplace) || store.get("ceu.lastAuto")); }
+function exportWidgetChar(wex){
+  if(!TAURI || WMODE || !IS_ANDROID || !cfg.wchar || exportWidgetChar.busy) return;
+  if(store.get("ceu.wcharV") === "v11-1") return;
+  const keys = Object.keys(wex || {}); if(keys.length < 22) return;
+  exportWidgetChar.busy = true;
+  const step = () => { const k = keys.shift();
+    if(!k){ exportWidgetChar.busy = false; store.set("ceu.wcharV", "v11-1"); return; }
+    TAURI.invoke("save_widget_image", { name: `ceu-char-${k}.png`, b64: wex[k].src }).then(step, () => { exportWidgetChar.busy = false; }); };
+  step();
+}
 function saveWidget(){
   if(!TAURI || WMODE || !IS_ANDROID) return;
   const p = widgetPlace();
   if(!p) return;
   /* cc/região e preferências de notificação: o código dos widgets usa-os para
      publicar avisos (chuva, mau tempo, resumo da manhã) com o app fechado */
-  TAURI.invoke("save_widget_data", { json: JSON.stringify({ lat: p.lat, lon: p.lon, name: p.name, region: p.region || "", cc: p.cc || "", source: state.source, tu: cfg.units.t, wmin: cfg.wsync, wstyle: cfg.wstyle, wblur: !!cfg.wblur, lang: cfg.lang || "en",
+  const wex = cfg.wchar && window.Ceu3D && Ceu3D.widgetExport ? Ceu3D.widgetExport() : {};
+  const wcharSeq = {}; for(const k in wex) wcharSeq[k] = wex[k].runs;
+  TAURI.invoke("save_widget_data", { json: JSON.stringify({ lat: p.lat, lon: p.lon, name: p.name, region: p.region || "", cc: p.cc || "", source: state.source, tu: cfg.units.t, wmin: cfg.wsync, wstyle: cfg.wstyle, wblur: !!cfg.wblur, wopacity: cfg.wopacity, wchar: !!cfg.wchar, wpos: cfg.wcharPos || "a", wgender: cfg.personGender, wcharSeq, lang: cfg.lang || "en",
     ntf: { rain: !!cfg.ntfRain, warn: !!cfg.ntfWarn, morn: !!cfg.ntfMorn, mornH: cfg.ntfMornH }, ts: Date.now() }) }).catch(() => {});
+  exportWidgetChar(wex);
 }
 
 /* ---------- notificações: chuva em breve, avisos laranja/vermelho, resumo da manhã ----------
@@ -6880,8 +6893,8 @@ function parseBackup(text){
   if(!["corner", "center"].includes(c.layout)) c.layout = "corner";
   if(c.wstyle === "glass") c.wstyle = "liquid";
   if(!["liquid", "frost", "frost_dark", "nothing", "clean", "minimal", "classic", "scene"].includes(c.wstyle)) c.wstyle = CFG0.wstyle;
-  ["sync", "wsync"].forEach(k => { if(!isNum(c[k]) || c[k] < 0) c[k] = CFG0[k]; });
-  ["person", "hiAcc", "showGps", "wblur", "ntfRain", "ntfWarn", "ntfMorn"].forEach(k => { c[k] = !!c[k]; });
+  ["sync", "wsync"].forEach(k => { if(!isNum(c[k]) || c[k] < 0) c[k] = CFG0[k]; }); if(![40,60,80,100].includes(c.wopacity)) c.wopacity = 100; if(!["a","b","original"].includes(c.wcharPos)) c.wcharPos = "a";
+  ["person", "hiAcc", "showGps", "wblur", "wchar", "ntfRain", "ntfWarn", "ntfMorn"].forEach(k => { c[k] = !!c[k]; });
   if(j.cfg.autoEvents === undefined) c.autoEvents = j.cfg.xmas !== "off";
   sanitizePersonCfg(c);
   if(!isNum(c.ntfMornH) || c.ntfMornH < 0 || c.ntfMornH > 23) c.ntfMornH = 7;
@@ -7064,6 +7077,9 @@ function renderSettings(){ setTimeout(glassDraw, 30);
     ${IS_ANDROID || !TAURI || window.__DEMO__ ? `<div class="set-sec">${t("Widgets do ecrã inicial")}</div>
     ${widgetPreviewHTML()}
     ${isGlassWStyle(cfg.wstyle) ? row("ws.wblur", "ws.wblur.sub", seg("wblur", [[1, "Sim"], [0, "Não"]], cfg.wblur ? 1 : 0)) : ""}
+    ${row("Personagem no widget", "Animado, veste-se conforme o tempo", seg("wchar", [[1, "Sim"], [0, "Não"]], cfg.wchar ? 1 : 0))}
+    ${cfg.wchar ? row("Posição no widget", "A: canto superior com nuvem · B: só o boneco no canto · Original: boneco à direita", seg("wcharPos", [["a", "A"], ["b", "B"], ["original", "Original"]], cfg.wcharPos || "a")) : ""}
+    ${row("Opacidade do widget", "", seg("wopacity", [[40, "40%"], [60, "60%"], [80, "80%"], [100, "100%"]], cfg.wopacity))}
     ${row("Local", "", sel("wplace", wopts, cfg.wplace))}
     ${row("Atualizar", "Aplica-se automaticamente ao voltar ao ecrã inicial", seg("wsync", [[30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"]], cfg.wsync))}
     ${isGlassWStyle(cfg.wstyle) && cfg.wblur ? glassSection() : ""}` : ""}
@@ -7117,13 +7133,13 @@ $("#setBody").addEventListener("click", e => {
       return;
     }
     if(k.startsWith("u.")) cfg.units[k.slice(2)] = v;
-    else if(k === "sync" || k === "wsync") cfg[k] = +v;
+    else if(k === "sync" || k === "wsync" || k === "wopacity") cfg[k] = +v;
     else if(k === "lang"){ setLang(v); return; }
-    else if(k === "showGps" || k === "hiAcc" || k === "person" || k === "wblur" || k === "beard" || k === "autoEvents") cfg[k] = v === "1";
+    else if(k === "showGps" || k === "hiAcc" || k === "person" || k === "wblur" || k === "wchar" || k === "beard" || k === "autoEvents") cfg[k] = v === "1";
     else cfg[k] = v;
     saveCfg(); renderSettings();
     if(k === "showGps"){ if(!cfg.showGps && state.sel < 0 && favs().length){ state.sel = 0; refresh(false); } renderHeader(); }
-    if(k === "wsync" || k === "u.t" || k === "wstyle" || k === "wblur") saveWidget();
+    if(k === "wsync" || k === "u.t" || k === "wstyle" || k === "wblur" || k === "wchar" || k === "wcharPos" || k === "wopacity" || k === "personGender") saveWidget();
     if(k === "design" || k === "klima" || k === "layout" || k === "fsize"){ applyDesign(); if(state.data) applyKlimaMode(state.data.fc.current.is_day); }
     if(k === "sync") setupSync();
     if(state.data) renderAll();
