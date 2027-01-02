@@ -699,16 +699,38 @@ object CeuWidgetData {
         }
     } catch (_: Throwable) { null }
 
+    /* Variantes do personagem no widget (escolha nas definições do app, "wpos"):
+     *  - "a": canto superior direito, no sítio desenhado, mantendo nuvem,
+     *    atualizar e temperaturas;
+     *  - "b": só o boneco nesse canto, substituindo nuvem, atualizar e
+     *    máxima/mínima;
+     *  - "original": o primeiro widget, boneco à direita e informação à esquerda. */
+    private fun charPos(ctx: Context): String =
+        when (settings(ctx)?.optString("wpos", "a")) { "b" -> "b"; "original" -> "original"; else -> "a" }
+
+    private fun charViewId(pos: String): Int = when (pos) {
+        "b" -> R.id.w_char_b; "original" -> R.id.w_char; else -> R.id.w_char_a
+    }
+
     private fun applyChar(ctx: Context, v: RemoteViews, feel: Double, temp: Double, code: Int) {
         try {
+            val pos = charPos(ctx)
             val key = charKey(ctx, feel, temp, code)
             val bmp = key?.let { charBitmap(ctx, it, charPose(ctx, it)) }
-            if (bmp != null) {
-                v.setImageViewBitmap(R.id.w_char, bmp)
-                v.setViewVisibility(R.id.w_char, View.VISIBLE)
-            } else {
-                v.setViewVisibility(R.id.w_char, View.GONE)
+            for (id in intArrayOf(R.id.w_char, R.id.w_char_a, R.id.w_char_b)) {
+                if (bmp != null && id == charViewId(pos)) {
+                    v.setImageViewBitmap(id, bmp)
+                    v.setViewVisibility(id, View.VISIBLE)
+                } else {
+                    v.setViewVisibility(id, View.GONE)
+                }
             }
+            val corner = if (bmp != null && pos == "b") View.GONE else View.VISIBLE
+            v.setViewVisibility(R.id.w_icon, corner)
+            v.setViewVisibility(R.id.w_refresh, corner)
+            v.setViewVisibility(R.id.w_hilo, corner)
+            /* Original: sem faixa de horas, informação à esquerda e boneco à direita */
+            v.setViewVisibility(R.id.w_tray, if (bmp != null && pos == "original") View.GONE else View.VISIBLE)
         } catch (_: Throwable) {
             try { v.setViewVisibility(R.id.w_char, View.GONE) } catch (_: Throwable) {}
         }
@@ -763,8 +785,15 @@ object CeuWidgetData {
                     try {
                         val (wDp, hDp) = widgetSizeDp(ctx, mgr.getAppWidgetOptions(id), type)
                         val v = RemoteViews(ctx.packageName, layoutFor(type, wDp, hDp))
-                        v.setImageViewBitmap(R.id.w_char, bmp)
-                        v.setViewVisibility(R.id.w_char, View.VISIBLE)
+                        val showId = charViewId(charPos(ctx))
+                        for (cid in intArrayOf(R.id.w_char, R.id.w_char_a, R.id.w_char_b)) {
+                            if (cid == showId) {
+                                v.setImageViewBitmap(cid, bmp)
+                                v.setViewVisibility(cid, View.VISIBLE)
+                            } else {
+                                v.setViewVisibility(cid, View.GONE)
+                            }
+                        }
                         mgr.partiallyUpdateAppWidget(id, v)
                     } catch (_: Throwable) {}
                 }

@@ -44,4 +44,6 @@
         </LinearLayout>
     </LinearLayout>
     <ImageView android:id="@+id/w_char" android:layout_width="62dp" android:layout_height="90dp" android:layout_gravity="bottom|end" android:layout_marginEnd="4dp" android:layout_marginBottom="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
+    <ImageView android:id="@+id/w_char_a" android:layout_width="62dp" android:layout_height="90dp" android:layout_gravity="top|end" android:layout_marginEnd="64dp" android:layout_marginTop="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
+    <ImageView android:id="@+id/w_char_b" android:layout_width="62dp" android:layout_height="90dp" android:layout_gravity="top|end" android:layout_marginEnd="6dp" android:layout_marginTop="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
 </FrameLayout>

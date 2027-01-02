@@ -11,4 +11,6 @@
         <TextView android:id="@+id/w_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°" android:textColor="#FFFFFFFF" android:textSize="34sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#38000000" android:shadowDy="1" android:shadowRadius="2.5" android:fontFamily="sans-serif-light" android:layout_marginStart="6dp" />
     </LinearLayout>
     <ImageView android:id="@+id/w_char" android:layout_width="46dp" android:layout_height="66dp" android:layout_gravity="bottom|end" android:layout_marginEnd="4dp" android:layout_marginBottom="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
+    <ImageView android:id="@+id/w_char_a" android:layout_width="46dp" android:layout_height="66dp" android:layout_gravity="top|end" android:layout_marginEnd="46dp" android:layout_marginTop="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
+    <ImageView android:id="@+id/w_char_b" android:layout_width="46dp" android:layout_height="66dp" android:layout_gravity="top|end" android:layout_marginEnd="6dp" android:layout_marginTop="2dp" android:scaleType="fitEnd" android:visibility="gone" android:contentDescription="Personagem" />
 </FrameLayout>
