@@ -1277,7 +1277,7 @@ function draw(now){
   const gg=SPRITES[k]||g,im=sprites[k];
   ctx.save();ctx.globalAlpha=alpha;
   if(im&&im.complete&&im.naturalWidth&&!badKeys.has(k)){
-   const tick=animOn?Math.floor(now/1000*(gg.fps||24)):0;
+   const tick=animOn?Math.floor(now/1000*(gg.fps||24)*1.4):0; /* holds mais curtos: movimento mais fluido */
    const frame=gg.seq&&gg.seq.length?gg.seq[tick%gg.seq.length]:(tick%(gg.frames||1));
    ctx.drawImage(im,(frame%gg.cols)*gg.fw,Math.floor(frame/gg.cols)*gg.fh,gg.fw,gg.fh,dx,dy,cropW,cropH);
   }else{loadSprite(k);const st=imgs[k]||loadStill(k);
@@ -1289,7 +1289,7 @@ function draw(now){
  if(fade>=1)prevKey=null;
  /* chuva/neve: só precipitação da cena; nenhum prop solto sobre o corpo */
 }
-function loop(now){rafId=requestAnimationFrame(loop);if(!document.hidden&&visible)draw(now);}
+function loop(now){rafId=requestAnimationFrame(loop);if(!document.hidden&&visible){applyHeroClip();draw(now);}}
 function startLoop(){if(!rafId&&animOn)rafId=requestAnimationFrame(loop);}
 function stopLoop(){if(rafId)cancelAnimationFrame(rafId);rafId=0;}
 function init(cv){
@@ -1316,10 +1316,21 @@ function setState(s){
  if(oldKey&&oldKey!==vkey()){prevKey=oldKey;fadeStart=performance.now();loadSprite(prevKey);}
  visible=true;canvas.style.display='block';
  canvas.style.filter=isDay?'':'brightness(.94) saturate(1.05)';
- canvas.style.transform='';started=true;
+ started=true;applyHeroClip();
  loadSprite(vkey());resize();draw(performance.now());
  if(animOn)startLoop();else{stopLoop();draw(performance.now());}
 }
+function applyHeroClip(){
+ if(!canvas)return;
+ const hero=document.querySelector('.hero');
+ const hb=hero?hero.getBoundingClientRect().bottom:innerHeight;
+ const y=Math.max(0,scrollY||0);
+ const fade=Math.max(0,Math.min(1,(hb-innerHeight*.38)/(innerHeight*.27)));
+ canvas.style.transform='translateY('+(-y)+'px)';
+ canvas.style.opacity=fade.toFixed(3);
+ canvas.style.visibility=fade<=0.01?'hidden':'visible';
+}
+addEventListener('scroll',()=>{if(visible)applyHeroClip();},{passive:true});
 function hide(){visible=false;if(canvas)canvas.style.display='none';stopLoop();}
 function setDebug(o){debugOverride=o;if(lastAuto)setState(lastAuto);}
 return{init,setState,hide,setDebug,states:STATES,set onFail(fn){onFail=fn;},
